@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
-import '../../constants/app_colors.dart';
+import '../admin/admin_dashboard_page.dart';
+import '../admin/admin_kelola_akun_page.dart';
 import '../dashboard/dashboard_page.dart';
 import '../register/register_page.dart';
+import '../pembimbing/dashboard/pembimbing_dashboard_page.dart';
+import '../user/dashboard/user_dashboard_page.dart';
 import 'login_widgets.dart';
 
 class LoginPage extends StatefulWidget {
@@ -24,217 +27,409 @@ class _LoginPageState extends State<LoginPage> {
     super.dispose();
   }
 
+  void _handleLogin() {
+    final inputUser = _emailController.text.trim().toLowerCase();
+    final inputPassword = _passwordController.text.trim();
+
+    if (inputUser.isEmpty || inputPassword.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Harap masukkan Email/NIM dan Password'),
+          backgroundColor: Colors.orangeAccent,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+
+    // 1. Akun Admin -> Mengarah ke Dashboard Admin Baru
+    if ((inputUser == 'admin' ||
+            inputUser == 'admin@pltu.com' ||
+            inputUser.startsWith('admin@')) &&
+        (inputPassword == 'admin123' || inputPassword == 'admin')) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (context) => const AdminDashboardPage(
+            nama: 'Admin PLTU',
+            email: 'admin@pltu.com',
+            role: 'Administrator',
+          ),
+        ),
+      );
+    }
+    // 2. Akun Super Admin -> Mengarah ke Halaman Kelola Akun Awal
+    else if ((inputUser == 'superadmin' ||
+            inputUser == 'superadmin@pltu.com' ||
+            inputUser.startsWith('superadmin@')) &&
+        (inputPassword == 'admin123' || inputPassword == 'admin')) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (context) => const AdminKelolaAkunPage(
+            nama: 'Super Admin PLTU',
+            email: 'superadmin@pltu.com',
+            role: 'Super Admin',
+          ),
+        ),
+      );
+    }
+    // 3. Akses Akun Khusus User Peserta Magang (Rian Pratama - Gambar 1 & 2)
+    else if ((inputUser == 'rian.pratama@pltu.com' ||
+            inputUser == 'rian' ||
+            inputUser == 'rian.pratama' ||
+            inputUser.startsWith('rian@')) &&
+        (inputPassword == 'mhs123' || inputPassword == 'mhs123!' || inputPassword == 'mhs')) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (context) => const UserDashboardPage(
+            nama: 'Rian Pratama',
+            nim: '2311102001',
+            kampus: 'Telkom University',
+            prodi: 'Sistem Informasi',
+            email: 'rian.pratama@pltu.com',
+            role: 'Peserta Magang',
+          ),
+        ),
+      );
+    }
+    // 4. Akses Akun Mahasiswa Magang (Nabila)
+    else if (inputUser == 'nabila' ||
+        inputUser == 'nabila.ayu@students.undip.ac.id') {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (context) => const DashboardPage(
+            nama: 'Nabila',
+            email: 'nabila.ayu@students.undip.ac.id',
+            role: 'Mahasiswa Magang',
+          ),
+        ),
+      );
+    }
+    // 4. Akses Akun Pembimbing Lapangan (Kang Cihuy)
+    else if ((inputUser == 'pembimbing' ||
+            inputUser == 'pembimbing@pltu.com' ||
+            inputUser.startsWith('pembimbing@')) &&
+        (inputPassword == 'pembimbing123!' || inputPassword == 'pembimbing123')) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (context) => const PembimbingDashboardPage(
+            nama: 'Kang Cihuy',
+            email: 'pembimbing@pltu.com',
+            role: 'Pembimbing Lapangan',
+          ),
+        ),
+      );
+    }
+    // 4. Jika Kredensial Salah
+    else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Email/NIM atau Password salah'),
+          backgroundColor: Colors.redAccent,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+  }
+
+  void _handleForgotPassword() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        title: const Row(
+          children: [
+            Icon(Icons.lock_reset, color: Color(0xFF00A2B9)),
+            SizedBox(width: 8),
+            Text('Lupa Kata Sandi?', style: TextStyle(fontSize: 18)),
+          ],
+        ),
+        content: const Text(
+          'Untuk pemulihan kata sandi, silakan hubungi tim Administrator SDM PLTU Adipala melalui menu "Tanya Kami" atau kirim email ke sdm.adipala@indonesiapower.co.id.',
+          style: TextStyle(fontSize: 13, height: 1.4),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Tutup', style: TextStyle(color: Color(0xFF00A2B9), fontWeight: FontWeight.bold)),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.primaryTeal,
+      backgroundColor: Colors.white,
       body: SafeArea(
-        bottom: false,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Panggil Header dari File Widgets
-            LoginWidgets.buildHeaderSection(),
-
-            // Area Form Putih
-            Expanded(
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 24.0,
-                  vertical: 32.0,
-                ),
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(24),
-                    topRight: Radius.circular(24),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 20.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Header Atas: Logo PLN Indonesia Power & Tombol Tanya Kami
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Image.asset(
+                    'assets/logo-pln.png',
+                    height: 42,
+                    fit: BoxFit.contain,
                   ),
-                ),
-                child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Selamat datang kembali',
-                        style: TextStyle(
-                          color: AppColors.textDark,
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                        ),
+                  // Tombol Tanya Kami (sesuai tombol robot di web)
+                  InkWell(
+                    onTap: () => LoginWidgets.showTanyaKamiBottomSheet(context),
+                    borderRadius: BorderRadius.circular(20),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
                       ),
-                      const SizedBox(height: 6),
-                      const Text(
-                        'Masuk untuk melanjutkan aktivitas magangmu.',
-                        style: TextStyle(
-                          color: AppColors.textGrey,
-                          fontSize: 14,
-                        ),
-                      ),
-                      const SizedBox(height: 28),
-
-                      // Input Email
-                      LoginWidgets.buildLabel('Email mahasiswa'),
-                      TextField(
-                        controller: _emailController,
-                        keyboardType: TextInputType.emailAddress,
-                        decoration: LoginWidgets.inputDecoration(
-                          hint: 'nabila.ayu@students.undip.ac.id',
-                          suffixIcon: Icons.mail_outline,
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-
-                      // Input Password
-                      LoginWidgets.buildLabel('Kata sandi'),
-                      TextField(
-                        controller: _passwordController,
-                        obscureText: _obscurePassword,
-                        decoration: LoginWidgets.inputDecoration(
-                          hint: '••••••••••••',
-                          suffixWidget: IconButton(
-                            icon: Icon(
-                              _obscurePassword
-                                  ? Icons.visibility_off
-                                  : Icons.visibility,
-                              color: AppColors.textGrey,
-                              size: 20,
-                            ),
-                            onPressed: () => setState(
-                              () => _obscurePassword = !_obscurePassword,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-
-                      // Checkbox & Lupa Sandi
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Row(
-                            children: [
-                              SizedBox(
-                                width: 24,
-                                height: 24,
-                                child: Checkbox(
-                                  value: _rememberMe,
-                                  activeColor: AppColors.primaryTeal,
-                                  side: const BorderSide(
-                                    color: AppColors.primaryTeal,
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(4),
-                                  ),
-                                  onChanged: (value) => setState(
-                                    () => _rememberMe = value ?? false,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              const Text(
-                                'Ingat saya',
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  color: AppColors.textGrey,
-                                ),
-                              ),
-                            ],
-                          ),
-                          GestureDetector(
-                            onTap: () {},
-                            child: const Text(
-                              'Lupa kata sandi?',
-                              style: TextStyle(
-                                color: AppColors.primaryTeal,
-                                fontSize: 13,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF00A2B9),
+                        borderRadius: BorderRadius.circular(20),
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(0xFF00A2B9).withValues(alpha: 0.3),
+                            blurRadius: 6,
+                            offset: const Offset(0, 2),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 32),
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.smart_toy_outlined,
+                            color: Colors.white,
+                            size: 16,
+                          ),
+                          SizedBox(width: 6),
+                          Text(
+                            'Tanya Kami',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          SizedBox(width: 4),
+                          Icon(
+                            Icons.more_vert,
+                            color: Colors.white70,
+                            size: 14,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
 
-                      // Tombol Masuk
-                      SizedBox(
-                        width: double.infinity,
-                        height: 50,
-                        child: ElevatedButton(
-                          onPressed: () {
-                            Navigator.pushReplacement(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => const DashboardPage(),
-                              ),
-                            );
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.primaryTeal,
-                            foregroundColor: Colors.white,
+              // Banner Hero (Monitoring Mahasiswa Magang/PKL & UBP Adipala)
+              LoginWidgets.buildHeroBanner(context),
+              const SizedBox(height: 24),
+
+              // Judul & Subjudul persis desain web
+              const Text(
+                'Masuk ke Sistem',
+                style: TextStyle(
+                  color: Color(0xFF0F172A),
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                'Gunakan email atau NIM untuk mengakses portal',
+                style: TextStyle(
+                  color: Color(0xFF64748B),
+                  fontSize: 13,
+                ),
+              ),
+              const SizedBox(height: 24),
+
+              // Input Email atau NIM
+              LoginWidgets.buildLabel('Email atau NIM'),
+              TextField(
+                controller: _emailController,
+                keyboardType: TextInputType.emailAddress,
+                textCapitalization: TextCapitalization.none,
+                autocorrect: false,
+                style: const TextStyle(fontSize: 14, color: Color(0xFF1E293B)),
+                decoration: LoginWidgets.inputDecoration(
+                  hint: 'pembimbing@pltu.com, admin@pltu.com, dll',
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              // Input Password
+              LoginWidgets.buildLabel('Password'),
+              TextField(
+                controller: _passwordController,
+                obscureText: _obscurePassword,
+                textCapitalization: TextCapitalization.none,
+                autocorrect: false,
+                style: const TextStyle(fontSize: 14, color: Color(0xFF1E293B)),
+                decoration: LoginWidgets.inputDecoration(
+                  hint: '••••••••',
+                  suffixWidget: IconButton(
+                    icon: Icon(
+                      _obscurePassword
+                          ? Icons.visibility_off_outlined
+                          : Icons.visibility_outlined,
+                      color: const Color(0xFF64748B),
+                      size: 20,
+                    ),
+                    onPressed: () => setState(
+                      () => _obscurePassword = !_obscurePassword,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+
+              // Opsi: Ingat Saya & Lupa Kata Sandi
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Flexible(
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: Checkbox(
+                            value: _rememberMe,
+                            activeColor: const Color(0xFF00A2B9),
+                            side: const BorderSide(color: Color(0xFF94A3B8)),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(4),
                             ),
-                            elevation: 0,
-                          ),
-                          child: const Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(Icons.arrow_forward, size: 20),
-                              SizedBox(width: 8),
-                              Text(
-                                'Masuk',
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ],
+                            onChanged: (val) => setState(() => _rememberMe = val ?? false),
                           ),
                         ),
+                        const SizedBox(width: 8),
+                        const Flexible(
+                          child: Text(
+                            'Ingat saya',
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              color: Color(0xFF64748B),
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  GestureDetector(
+                    onTap: _handleForgotPassword,
+                    child: const Text(
+                      'Lupa kata sandi?',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF00A2B9),
                       ),
-                      const SizedBox(height: 24),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 24),
 
-                      // Link Daftar Mahasiswa (Revisi sesuai permintaan)
-                      Center(
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const Text(
-                              'Belum punya akun? ',
-                              style: TextStyle(
-                                fontSize: 13,
-                                color: AppColors.textGrey,
-                              ),
-                            ),
-                            GestureDetector(
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) => const RegisterPage(),
-                                  ),
-                                );
-                              },
-                              child: const Text(
-                                'Daftar mahasiswa',
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppColors.primaryTeal,
-                                ),
-                              ),
-                            ),
-                          ],
+              // Tombol Masuk ke Dashboard (Cyan #00A2B9)
+              SizedBox(
+                width: double.infinity,
+                height: 48,
+                child: ElevatedButton(
+                  onPressed: _handleLogin,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF00A2B9),
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    elevation: 0,
+                  ),
+                  child: const Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.login_rounded, size: 20),
+                      SizedBox(width: 8),
+                      Text(
+                        'Masuk ke Dashboard',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
-                      const SizedBox(height: 32),
                     ],
                   ),
                 ),
               ),
-            ),
-          ],
+              const SizedBox(height: 24),
+
+              // Divider "Belum terdaftar sebagai peserta?"
+              LoginWidgets.buildDividerWithText('Belum terdaftar sebagai peserta?'),
+              const SizedBox(height: 20),
+
+              // Tombol Ajukan Magang Baru (Outlined Button)
+              SizedBox(
+                width: double.infinity,
+                height: 48,
+                child: OutlinedButton(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const RegisterPage(),
+                      ),
+                    );
+                  },
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    side: const BorderSide(
+                      color: Color(0xFF00A2B9),
+                      width: 1.5,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                  child: const Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.assignment_ind_outlined,
+                        size: 20,
+                        color: Color(0xFF00A2B9),
+                      ),
+                      SizedBox(width: 8),
+                      Text(
+                        'Ajukan Magang Baru',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF00A2B9),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 24),
+            ],
+          ),
         ),
       ),
     );

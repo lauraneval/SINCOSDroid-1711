@@ -1,6 +1,6 @@
 {
-    "name": "sincos",
-    "short_name": "sincos",
+    "name": "Sincos Mobile",
+    "short_name": "Sincos Mobile",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

@@ -8,7 +8,16 @@ import '../profil/profil_page.dart';
 import 'dashboard_widgets.dart';
 
 class DashboardPage extends StatefulWidget {
-  const DashboardPage({super.key});
+  final String nama;
+  final String email;
+  final String role;
+
+  const DashboardPage({
+    super.key,
+    this.nama = 'Nabila',
+    this.email = 'nabila.ayu@students.undip.ac.id',
+    this.role = 'Mahasiswa Magang',
+  });
 
   @override
   State<DashboardPage> createState() => _DashboardPageState();
@@ -84,7 +93,7 @@ class _DashboardPageState extends State<DashboardPage> {
           children: [
             // 1. Header Section (Warna Hijau Tua #005944)
             DashboardWidgets.buildHeaderSection(
-              nama: 'Nabila',
+              nama: widget.nama,
               tanggal: 'Selasa, 20 Oktober 2026',
               // Navigasi ke halaman Notifikasi saat ikon lonceng diklik
               onNotificationTap: _navigateToNotifikasi,

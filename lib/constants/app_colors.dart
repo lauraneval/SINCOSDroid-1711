@@ -23,4 +23,20 @@ class AppColors {
   static const Color activeGreenBg = Color(0xFFE6F4EA);
   static const Color accentAmber = Color(0xFFFEF3C7);
   static const Color accentAmberText = Color(0xFFD97706);
+
+  // Warna Khusus Panel Admin & Aksi
+  static const Color adminCyan = Color(0xFF00A2B9);
+  static const Color adminCyanLight = Color(0xFFE0F7FA);
+  static const Color dangerRed = Color(0xFFEF4444);
+  static const Color dangerRedLight = Color(0xFFFEE2E2);
+
+  // Warna Khusus Portal Peserta Magang (Dark Theme - Gambar 1 & 2)
+  static const Color userDarkBg = Color(0xFF181B20);
+  static const Color userCardBg = Color(0xFF22262C);
+  static const Color userCardBorder = Color(0xFF2E343E);
+  static const Color userCardSubtle = Color(0xFF1B1E24);
+  static const Color userLimeAccent = Color(0xFFC4F224);
+  static const Color userLimeBg = Color(0x26C4F224);
+  static const Color userTextWhite = Color(0xFFF1F5F9);
+  static const Color userTextMuted = Color(0xFF8B949E);
 }

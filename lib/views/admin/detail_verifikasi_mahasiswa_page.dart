@@ -1,0 +1,1005 @@
+import 'package:flutter/material.dart';
+import '../../constants/app_colors.dart';
+import 'admin_dashboard_widgets.dart';
+import 'edit_mahasiswa_page.dart';
+import '../login/login_page.dart';
+
+class DetailVerifikasiMahasiswaPage extends StatefulWidget {
+  final Map<String, dynamic> mahasiswa;
+
+  const DetailVerifikasiMahasiswaPage({
+    super.key,
+    required this.mahasiswa,
+  });
+
+  @override
+  State<DetailVerifikasiMahasiswaPage> createState() => _DetailVerifikasiMahasiswaPageState();
+}
+
+class _DetailVerifikasiMahasiswaPageState extends State<DetailVerifikasiMahasiswaPage> {
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+  late Map<String, dynamic> _mhs;
+
+  void _confirmLogout() {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Konfirmasi Keluar'),
+        content: const Text('Apakah Anda yakin ingin keluar?'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Batal')),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(ctx);
+              Navigator.pushAndRemoveUntil(
+                context,
+                MaterialPageRoute(builder: (_) => const LoginPage()),
+                (route) => false,
+              );
+            },
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.dangerRed),
+            child: const Text('Keluar', style: TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  final List<String> _listPembimbingWithEmail = [
+    'Budi Santoso, S.T. (budi.santoso@pltu.com)',
+    'Kang Cihuy (pembimbing@pltu.com)',
+    'Ahmad Fauzi, M.T. (ahmad.fauzi@pltu.com)',
+    'Siti Rahmawati, S.Kom. (siti.rahma@pltu.com)',
+  ];
+
+  final List<String> _listDivisi = [
+    'SDM & Umum',
+    'Sistem Informasi',
+    'Pemeliharaan & Enjiniring',
+    'Operasi PLTU',
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _mhs = Map<String, dynamic>.from(widget.mahasiswa);
+  }
+
+  String _formatDateDisplay(String? dateStr) {
+    if (dateStr == null || dateStr.isEmpty) return '01 Oktober 2026';
+    final parsed = DateTime.tryParse(dateStr);
+    if (parsed == null) return dateStr;
+    const months = [
+      'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+      'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+    ];
+    return '${parsed.day.toString().padLeft(2, '0')} ${months[parsed.month - 1]} ${parsed.year}';
+  }
+
+  // Dialog Ploting Pembimbing Sesuai Image 2: "Terima Pendaftaran & Ploting"
+  void _bukaModalPloting() {
+    String selectedPembimbing = _listPembimbingWithEmail.firstWhere(
+      (e) => e.contains(_mhs['pembimbing'] ?? 'Budi Santoso'),
+      orElse: () => _listPembimbingWithEmail.first,
+    );
+    String selectedDivisi = _mhs['divisi'] ?? 'SDM & Umum';
+    final tglMulaiCtrl = TextEditingController(text: _mhs['tglMulai'] ?? '2026-10-01');
+    final tglSelesaiCtrl = TextEditingController(text: _mhs['tglSelesai'] ?? '2027-01-31');
+    final catatanCtrl = TextEditingController();
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return Dialog(
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+              backgroundColor: Colors.white,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 520),
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Header Dialog: Ikon Check Hijau & Judul & Tombol Tutup
+                      Row(
+                        children: [
+                          const Icon(Icons.check_circle, color: AppColors.activeGreen, size: 22),
+                          const SizedBox(width: 8),
+                          const Expanded(
+                            child: Text(
+                              'Terima Pendaftaran & Ploting',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.textDark,
+                              ),
+                            ),
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.close, size: 20, color: AppColors.textGrey),
+                            onPressed: () => Navigator.pop(ctx),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+
+                      // Student Card (Warna Cyan Light Sesuai Tema)
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: AppColors.adminCyanLight,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: AppColors.adminCyan.withValues(alpha: 0.3)),
+                        ),
+                        child: Row(
+                          children: [
+                            CircleAvatar(
+                              radius: 20,
+                              backgroundColor: AppColors.adminCyan,
+                              child: Text(
+                                (_mhs['nama'] != null && _mhs['nama'].isNotEmpty)
+                                    ? _mhs['nama'][0].toUpperCase()
+                                    : 'S',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 16,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    _mhs['nama'] ?? 'Siti Nurhaliza',
+                                    style: const TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.bold,
+                                      color: AppColors.textDark,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    'NIM: ${_mhs['nim'] ?? '2311102002'} • ${_mhs['universitas'] ?? 'Telkom University'}',
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      color: AppColors.textGrey,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+
+                      // Form 1: Pilih Pembimbing Lapangan *
+                      const Text(
+                        'Pilih Pembimbing Lapangan *',
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textDark),
+                      ),
+                      const SizedBox(height: 6),
+                      DropdownButtonFormField<String>(
+                        initialValue: selectedPembimbing,
+                        isExpanded: true,
+                        decoration: InputDecoration(
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            borderSide: const BorderSide(color: AppColors.cardBorder),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            borderSide: const BorderSide(color: AppColors.adminCyan, width: 1.5),
+                          ),
+                        ),
+                        items: _listPembimbingWithEmail.map((item) {
+                          return DropdownMenuItem(
+                            value: item,
+                            child: Text(item, style: const TextStyle(fontSize: 13), overflow: TextOverflow.ellipsis),
+                          );
+                        }).toList(),
+                        onChanged: (val) {
+                          if (val != null) setDialogState(() => selectedPembimbing = val);
+                        },
+                      ),
+                      const SizedBox(height: 4),
+                      const Text(
+                        'Pembimbing akan menerima notifikasi otomatis dan berwenang memonitor presensi serta logbook peserta.',
+                        style: TextStyle(fontSize: 11, color: AppColors.textGrey),
+                      ),
+                      const SizedBox(height: 14),
+
+                      // Form 2: Divisi Penempatan Magang *
+                      const Text(
+                        'Divisi Penempatan Magang *',
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textDark),
+                      ),
+                      const SizedBox(height: 6),
+                      DropdownButtonFormField<String>(
+                        initialValue: selectedDivisi,
+                        isExpanded: true,
+                        decoration: InputDecoration(
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            borderSide: const BorderSide(color: AppColors.cardBorder),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            borderSide: const BorderSide(color: AppColors.adminCyan, width: 1.5),
+                          ),
+                        ),
+                        items: _listDivisi.map((item) {
+                          return DropdownMenuItem(value: item, child: Text(item, style: const TextStyle(fontSize: 13)));
+                        }).toList(),
+                        onChanged: (val) {
+                          if (val != null) setDialogState(() => selectedDivisi = val);
+                        },
+                      ),
+                      const SizedBox(height: 14),
+
+                      // Form 3: Tanggal Mulai & Tanggal Selesai Magang
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'Tanggal Mulai Magang *',
+                                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textDark),
+                                ),
+                                const SizedBox(height: 6),
+                                TextField(
+                                  controller: tglMulaiCtrl,
+                                  style: const TextStyle(fontSize: 13),
+                                  decoration: InputDecoration(
+                                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                                    enabledBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(8),
+                                      borderSide: const BorderSide(color: AppColors.cardBorder),
+                                    ),
+                                    focusedBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(8),
+                                      borderSide: const BorderSide(color: AppColors.adminCyan, width: 1.5),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'Tanggal Selesai Magang *',
+                                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textDark),
+                                ),
+                                const SizedBox(height: 6),
+                                TextField(
+                                  controller: tglSelesaiCtrl,
+                                  style: const TextStyle(fontSize: 13),
+                                  decoration: InputDecoration(
+                                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                                    enabledBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(8),
+                                      borderSide: const BorderSide(color: AppColors.cardBorder),
+                                    ),
+                                    focusedBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(8),
+                                      borderSide: const BorderSide(color: AppColors.adminCyan, width: 1.5),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+
+                      // Form 4: Catatan / Arahan (Opsional)
+                      const Text(
+                        'Catatan / Arahan (Opsional)',
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textDark),
+                      ),
+                      const SizedBox(height: 6),
+                      TextField(
+                        controller: catatanCtrl,
+                        maxLines: 3,
+                        style: const TextStyle(fontSize: 13),
+                        decoration: InputDecoration(
+                          hintText: 'Contoh: Harap hadir hari pertama pukul 07.30 WIB...',
+                          hintStyle: const TextStyle(fontSize: 12, color: AppColors.textLightGrey),
+                          contentPadding: const EdgeInsets.all(12),
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            borderSide: const BorderSide(color: AppColors.cardBorder),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            borderSide: const BorderSide(color: AppColors.adminCyan, width: 1.5),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+
+                      // Tombol Aksi: Batal & Konfirmasi Terima
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(ctx),
+                            style: TextButton.styleFrom(
+                              backgroundColor: AppColors.surfaceGrey,
+                              foregroundColor: AppColors.textDark,
+                              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                            ),
+                            child: const Text('Batal'),
+                          ),
+                          const SizedBox(width: 10),
+                          ElevatedButton.icon(
+                            onPressed: () {
+                              final cleanPembimbing = selectedPembimbing.split(' (').first;
+                              setState(() {
+                                _mhs['pembimbing'] = cleanPembimbing;
+                                _mhs['divisi'] = selectedDivisi;
+                                _mhs['tglMulai'] = tglMulaiCtrl.text.trim();
+                                _mhs['tglSelesai'] = tglSelesaiCtrl.text.trim();
+                              });
+                              Navigator.pop(ctx);
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Pendaftaran diterima & pembimbing berhasil di-ploting!'),
+                                  backgroundColor: AppColors.adminCyan,
+                                  behavior: SnackBarBehavior.floating,
+                                ),
+                              );
+                            },
+                            icon: const Icon(Icons.check, size: 18),
+                            label: const Text('Konfirmasi Terima'),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.adminCyan,
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  // Navigasi ke Edit Data Mahasiswa
+  Future<void> _bukaEditData() async {
+    final updated = await Navigator.push<Map<String, dynamic>>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => EditMahasiswaPage(mahasiswa: _mhs),
+      ),
+    );
+    if (updated != null) {
+      setState(() {
+        _mhs = updated;
+      });
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Data mahasiswa berhasil diperbarui!'),
+            backgroundColor: AppColors.adminCyan,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop) {
+          Navigator.pop(context, _mhs);
+        }
+      },
+      child: Scaffold(
+        key: _scaffoldKey,
+        backgroundColor: AppColors.scaffoldBackground,
+        endDrawer: AdminDashboardWidgets.buildDrawer(context, currentRoute: 'data_mahasiswa'),
+        body: Column(
+          children: [
+            // TopBar dengan Logo PLN Indonesia Power (Sesuai Dashboard)
+            AdminDashboardWidgets.buildHeader(
+              context: context,
+              onLogoutTap: _confirmLogout,
+              scaffoldKey: _scaffoldKey,
+              title: 'Detail & Verifikasi',
+              subtitle: 'Informasi lengkap calon/peserta, verifikasi berkas, dan ploting.',
+              showBackButton: true,
+              onBackTap: () => Navigator.pop(context, _mhs),
+            ),
+
+            // Konten Scrollable
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Status & Info Banner Card
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: AppColors.cardBorder),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Color(0x04000000),
+                            blurRadius: 8,
+                            offset: Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              CircleAvatar(
+                                radius: 20,
+                                backgroundColor: AppColors.adminCyanLight,
+                                child: Text(
+                                  (_mhs['nama'] != null && _mhs['nama'].isNotEmpty)
+                                      ? _mhs['nama'][0].toUpperCase()
+                                      : 'M',
+                                  style: const TextStyle(
+                                    color: AppColors.adminCyan,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 16,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      _mhs['nama'] ?? 'Peserta Magang',
+                                      style: const TextStyle(
+                                        fontSize: 14.5,
+                                        fontWeight: FontWeight.bold,
+                                        color: AppColors.textDark,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      'NIM: ${_mhs['nim'] ?? '-'} • ${_mhs['universitas'] ?? '-'}',
+                                      style: const TextStyle(
+                                        fontSize: 11.5,
+                                        color: AppColors.textGrey,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: AppColors.activeGreenBg,
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(color: AppColors.activeGreen.withValues(alpha: 0.3)),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(Icons.check_circle_outline, color: AppColors.activeGreen, size: 13),
+                                const SizedBox(width: 4),
+                                Text(
+                                  _mhs['status'] ?? 'Sedang Magang',
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold,
+                                    color: AppColors.activeGreen,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+
+              // ==========================================
+              // CARD 1: INFORMASI PRIBADI
+              // ==========================================
+              Container(
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: AppColors.cardBorder),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x04000000),
+                      blurRadius: 8,
+                      offset: Offset(0, 2),
+                    ),
+                  ],
+                ),
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildSectionHeader(
+                      icon: Icons.person_outline,
+                      title: 'Informasi Pribadi',
+                    ),
+                    const SizedBox(height: 12),
+                    const Divider(height: 1, color: AppColors.cardBorder),
+                    const SizedBox(height: 12),
+
+                    // Grid Field Data Pribadi Terstruktur
+                    _buildInfoTile('Nama Lengkap', _mhs['nama'] ?? 'Siti Nurhaliza', isBold: true),
+                    const SizedBox(height: 10),
+                    _buildInfoTile('NIM / NIS', _mhs['nim'] ?? '2311102002'),
+                    const SizedBox(height: 10),
+                    _buildInfoTile('Jenis Kelamin', _mhs['jenisKelamin'] ?? 'Perempuan'),
+                    const SizedBox(height: 10),
+                    _buildInfoTile('Universitas / Kampus Asal', _mhs['universitas'] ?? 'Telkom University'),
+                    const SizedBox(height: 10),
+                    _buildInfoTile('Jurusan / Program Studi', _mhs['jurusan'] ?? 'S1 Sistem Informasi'),
+                    const SizedBox(height: 10),
+                    _buildInfoTile('Email', _mhs['email'] ?? 'siti.nurhaliza@pltu.com', isLink: true),
+                    const SizedBox(height: 10),
+                    _buildInfoTile('Nomor Telepon / WhatsApp', _mhs['noHp'] ?? '081234567802'),
+                    const SizedBox(height: 10),
+                    _buildInfoTile('Kontak Darurat', '${_mhs['kontakDarurat'] ?? 'Ibu Sri Wahyuni (Orang Tua)'} (${_mhs['noHpDarurat'] ?? '081298765002'})'),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
+
+              // ==========================================
+              // CARD 2: INFORMASI MAGANG & PEMBIMBING
+              // ==========================================
+              Container(
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: AppColors.cardBorder),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x04000000),
+                      blurRadius: 8,
+                      offset: Offset(0, 2),
+                    ),
+                  ],
+                ),
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildSectionHeader(
+                      icon: Icons.business_center_outlined,
+                      title: 'Informasi Magang & Pembimbing',
+                    ),
+                    const SizedBox(height: 12),
+                    const Divider(height: 1, color: AppColors.cardBorder),
+                    const SizedBox(height: 14),
+
+                    // Divisi Penempatan
+                    const Text('Divisi Penempatan', style: TextStyle(fontSize: 12, color: AppColors.textGrey, fontWeight: FontWeight.w500)),
+                    const SizedBox(height: 4),
+                    Text(
+                      _mhs['divisi'] ?? 'SDM & Umum',
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.adminCyan,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+
+                    // Pembimbing Lapangan dengan Kotak Khusus & Tombol Ganti
+                    const Text('Pembimbing Lapangan', style: TextStyle(fontSize: 12, color: AppColors.textGrey, fontWeight: FontWeight.w500)),
+                    const SizedBox(height: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: AppColors.adminCyanLight.withValues(alpha: 0.5),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: AppColors.adminCyan.withValues(alpha: 0.25)),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.person, color: AppColors.adminCyan, size: 20),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              _mhs['pembimbing'] ?? 'Budi Santoso, S.T.',
+                              style: const TextStyle(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.textDark,
+                              ),
+                            ),
+                          ),
+                          // Tombol Ganti Sesuai Image 1
+                          InkWell(
+                            onTap: _bukaModalPloting,
+                            borderRadius: BorderRadius.circular(6),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                              decoration: BoxDecoration(
+                                color: AppColors.adminCyan,
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: const Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(Icons.sync, color: Colors.white, size: 14),
+                                  SizedBox(width: 4),
+                                  Text(
+                                    'Ganti',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+
+                    // Tanggal Mulai Magang
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceGrey,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: AppColors.cardBorder),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.calendar_today_outlined, size: 16, color: AppColors.adminCyan),
+                          const SizedBox(width: 10),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text('Mulai Magang', style: TextStyle(fontSize: 11, color: AppColors.textGrey)),
+                              const SizedBox(height: 2),
+                              Text(
+                                _formatDateDisplay(_mhs['tglMulai']),
+                                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textDark),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    // Tanggal Selesai Magang
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceGrey,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: AppColors.cardBorder),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.event_available_outlined, size: 16, color: AppColors.adminCyan),
+                          const SizedBox(width: 10),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text('Selesai Magang', style: TextStyle(fontSize: 11, color: AppColors.textGrey)),
+                              const SizedBox(height: 2),
+                              Text(
+                                _formatDateDisplay(_mhs['tglSelesai']),
+                                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textDark),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
+
+              // ==========================================
+              // CARD 3: DOKUMEN PERSYARATAN
+              // ==========================================
+              Container(
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: AppColors.cardBorder),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x04000000),
+                      blurRadius: 8,
+                      offset: Offset(0, 2),
+                    ),
+                  ],
+                ),
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildSectionHeader(
+                      icon: Icons.folder_open_outlined,
+                      title: 'Dokumen Persyaratan',
+                    ),
+                    const SizedBox(height: 12),
+                    const Divider(height: 1, color: AppColors.cardBorder),
+                    const SizedBox(height: 14),
+
+                    // Daftar 3 Dokumen Vertikal yang Rapi untuk Mobile
+                    _buildDocItemMobile(
+                      icon: Icons.edit_document,
+                      title: 'Surat Pengantar Kampus',
+                      status: _mhs['suratPengantar'] ?? 'Belum dilampirkan',
+                    ),
+                    const SizedBox(height: 10),
+                    _buildDocItemMobile(
+                      icon: Icons.description_outlined,
+                      title: 'Proposal Magang',
+                      status: _mhs['proposal'] ?? 'Belum dilampirkan',
+                    ),
+                    const SizedBox(height: 10),
+                    _buildDocItemMobile(
+                      icon: Icons.badge_outlined,
+                      title: 'Curriculum Vitae (CV)',
+                      status: _mhs['cv'] ?? 'Belum dilampirkan',
+                    ),
+                  ],
+                ),
+              ),
+                    const SizedBox(height: 20),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+
+        // ==========================================
+        // PINNED BOTTOM ACTION BAR
+        // ==========================================
+        bottomNavigationBar: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            border: Border(top: BorderSide(color: AppColors.cardBorder)),
+            boxShadow: [
+              BoxShadow(
+                color: Color(0x08000000),
+                blurRadius: 10,
+                offset: Offset(0, -3),
+              ),
+            ],
+          ),
+          child: SafeArea(
+            top: false,
+            child: Row(
+              children: [
+                // Tombol Kembali
+                IconButton(
+                  onPressed: () => Navigator.pop(context, _mhs),
+                  icon: const Icon(Icons.arrow_back, size: 20, color: AppColors.textDark),
+                  tooltip: 'Kembali',
+                  style: IconButton.styleFrom(
+                    side: const BorderSide(color: AppColors.cardBorder),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    padding: const EdgeInsets.all(10),
+                  ),
+                ),
+                const SizedBox(width: 8),
+
+                // Tombol Plot Pembimbing
+                Expanded(
+                  child: ElevatedButton.icon(
+                    onPressed: _bukaModalPloting,
+                    icon: const Icon(Icons.person_add_alt_1, size: 15),
+                    label: const Text(
+                      'Plot Pembimbing',
+                      style: TextStyle(fontSize: 12),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.adminCyan,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 11),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+
+                // Tombol Edit Data
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: _bukaEditData,
+                    icon: const Icon(Icons.edit_outlined, size: 15),
+                    label: const Text(
+                      'Edit Data',
+                      style: TextStyle(fontSize: 12),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.adminCyan,
+                      side: const BorderSide(color: AppColors.adminCyan),
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 11),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSectionHeader({
+    required IconData icon,
+    required String title,
+  }) {
+    return Row(
+      children: [
+        Container(
+          padding: const EdgeInsets.all(6),
+          decoration: BoxDecoration(
+            color: AppColors.adminCyanLight,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Icon(icon, color: AppColors.adminCyan, size: 18),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            title,
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.bold,
+              color: AppColors.textDark,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildInfoTile(String label, String value, {bool isBold = false, bool isLink = false}) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceGrey.withValues(alpha: 0.6),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label.toUpperCase(),
+            style: const TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              color: AppColors.textGrey,
+              letterSpacing: 0.3,
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 13.5,
+              fontWeight: isBold ? FontWeight.bold : FontWeight.w500,
+              color: isLink ? AppColors.adminCyan : AppColors.textDark,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDocItemMobile({
+    required IconData icon,
+    required String title,
+    required String status,
+  }) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceGrey.withValues(alpha: 0.6),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: AppColors.cardBorder),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: AppColors.adminCyanLight,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Icon(icon, color: AppColors.adminCyan, size: 22),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textDark,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  status,
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    fontStyle: FontStyle.italic,
+                    color: AppColors.textGrey,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
