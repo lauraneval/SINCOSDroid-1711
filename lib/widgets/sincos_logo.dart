@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 /// Gaya tampilan untuk [SincosLogo].
@@ -75,8 +74,7 @@ class SincosLogo extends StatelessWidget {
   }
 
   Widget _buildHorizontal(BuildContext context) {
-    final titleColor = isDark ? Colors.white : const Color(0xFF0B253A);
-    final cosColor = isDark ? const Color(0xFF38BDF8) : const Color(0xFF00A2B9);
+    final cyanColor = isDark ? const Color(0xFF38BDF8) : const Color(0xFF00A2B9);
     final subColor = isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
 
     return Row(
@@ -93,24 +91,14 @@ class SincosLogo extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                RichText(
-                  text: TextSpan(
-                    style: TextStyle(
-                      fontFamily: 'Inter',
-                      fontSize: size * 0.52,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.6,
-                    ),
-                    children: [
-                      TextSpan(
-                        text: 'SIN',
-                        style: TextStyle(color: titleColor),
-                      ),
-                      TextSpan(
-                        text: 'COS',
-                        style: TextStyle(color: cosColor),
-                      ),
-                    ],
+                Text(
+                  'SINCOS',
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: size * 0.54,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 1.0,
+                    color: cyanColor,
                   ),
                 ),
                 SizedBox(width: size * 0.2),
@@ -120,9 +108,7 @@ class SincosLogo extends StatelessWidget {
                     vertical: size * 0.06,
                   ),
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFF00A2B9), Color(0xFF0891B2)],
-                    ),
+                    color: const Color(0xFF00A2B9),
                     borderRadius: BorderRadius.circular(size * 0.2),
                     boxShadow: [
                       BoxShadow(
@@ -163,8 +149,7 @@ class SincosLogo extends StatelessWidget {
   }
 
   Widget _buildVertical(BuildContext context) {
-    final titleColor = isDark ? Colors.white : const Color(0xFF0B253A);
-    final cosColor = isDark ? const Color(0xFF38BDF8) : const Color(0xFF00A2B9);
+    final cyanColor = isDark ? const Color(0xFF38BDF8) : const Color(0xFF00A2B9);
     final subColor = isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
 
     return Column(
@@ -177,24 +162,14 @@ class SincosLogo extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            RichText(
-              text: TextSpan(
-                style: TextStyle(
-                  fontFamily: 'Inter',
-                  fontSize: size * 0.34,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 0.8,
-                ),
-                children: [
-                  TextSpan(
-                    text: 'SIN',
-                    style: TextStyle(color: titleColor),
-                  ),
-                  TextSpan(
-                    text: 'COS',
-                    style: TextStyle(color: cosColor),
-                  ),
-                ],
+            Text(
+              'SINCOS',
+              style: TextStyle(
+                fontFamily: 'Inter',
+                fontSize: size * 0.36,
+                fontWeight: FontWeight.w900,
+                letterSpacing: 1.2,
+                color: cyanColor,
               ),
             ),
             SizedBox(width: size * 0.12),
@@ -204,9 +179,7 @@ class SincosLogo extends StatelessWidget {
                 vertical: size * 0.05,
               ),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF00A2B9), Color(0xFF0891B2)],
-                ),
+                color: const Color(0xFF00A2B9),
                 borderRadius: BorderRadius.circular(size * 0.14),
                 boxShadow: [
                   BoxShadow(
@@ -246,8 +219,7 @@ class SincosLogo extends StatelessWidget {
   }
 }
 
-/// Ikon squircle vektor custom painter yang menggabungkan gelombang
-/// Sinusoidal & Cosinusoidal (Sin-Cos) dan kilat energi emas PLN.
+/// Komponen ikon/badge logo berbasis tipografi "SINCOS" berwarna Cyan.
 class SincosLogoIcon extends StatelessWidget {
   final double size;
 
@@ -259,194 +231,34 @@ class SincosLogoIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: size,
+      width: size * 1.5,
       height: size,
+      padding: EdgeInsets.symmetric(
+        horizontal: size * 0.14,
+        vertical: size * 0.08,
+      ),
       decoration: BoxDecoration(
+        color: const Color(0xFFE0F7FA),
         borderRadius: BorderRadius.circular(size * 0.24),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF00A2B9).withValues(alpha: 0.25),
-            blurRadius: size * 0.2,
-            offset: Offset(0, size * 0.08),
+        border: Border.all(
+          color: const Color(0xFF00A2B9).withValues(alpha: 0.35),
+          width: 1.2,
+        ),
+      ),
+      child: const Center(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            'SINCOS',
+            style: TextStyle(
+              fontFamily: 'Inter',
+              color: Color(0xFF00A2B9),
+              fontWeight: FontWeight.w900,
+              letterSpacing: 1.2,
+            ),
           ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(size * 0.24),
-        child: CustomPaint(
-          size: Size(size, size),
-          painter: _SincosMarkPainter(),
         ),
       ),
     );
   }
-}
-
-class _SincosMarkPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-    final cx = w / 2;
-    final cy = h / 2;
-
-    // 1. Background gradient (Deep Navy PLN)
-    final bgPaint = Paint()
-      ..shader = const LinearGradient(
-        colors: [Color(0xFF06182B), Color(0xFF0A2E4C), Color(0xFF08436A)],
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-      ).createShader(Rect.fromLTWH(0, 0, w, h));
-    canvas.drawRect(Rect.fromLTWH(0, 0, w, h), bgPaint);
-
-    // 2. Cyan ambient radial glow di tengah
-    final glowPaint = Paint()
-      ..shader = RadialGradient(
-        colors: [
-          const Color(0xFF00E5FF).withValues(alpha: 0.35),
-          const Color(0xFF00A2B9).withValues(alpha: 0.15),
-          Colors.transparent,
-        ],
-      ).createShader(Rect.fromCircle(center: Offset(cx, cy), radius: w * 0.45));
-    canvas.drawCircle(Offset(cx, cy), w * 0.45, glowPaint);
-
-    // 3. Subtle background sine waves (sin & cos AC)
-    final wavePaint1 = Paint()
-      ..color = const Color(0xFF00E5FF).withValues(alpha: 0.22)
-      ..strokeWidth = w * 0.02
-      ..style = PaintingStyle.stroke;
-    final wavePath1 = Path();
-    for (double x = w * 0.1; x <= w * 0.9; x += 2) {
-      final phase = (x - cx) / (w * 0.32) * math.pi;
-      final y = cy + math.sin(phase) * (w * 0.14);
-      if (x == w * 0.1) {
-        wavePath1.moveTo(x, y);
-      } else {
-        wavePath1.lineTo(x, y);
-      }
-    }
-    canvas.drawPath(wavePath1, wavePaint1);
-
-    // 4. Border rim squircle
-    final borderPaint = Paint()
-      ..color = const Color(0xFF00E5FF).withValues(alpha: 0.5)
-      ..strokeWidth = w * 0.03
-      ..style = PaintingStyle.stroke;
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTWH(w * 0.015, h * 0.015, w * 0.97, h * 0.97),
-        Radius.circular(w * 0.22),
-      ),
-      borderPaint,
-    );
-
-    // 5. Stylized "S" wave curves (Sine wave top & Cosine wave bottom)
-    final radius = w * 0.33;
-    final th = radius * 0.28;
-
-    // Top loop arc (Electric Cyan)
-    final topPaint = Paint()
-      ..shader = const LinearGradient(
-        colors: [Color(0xFF00E5FF), Color(0xFF00A2B9)],
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-      ).createShader(Rect.fromLTWH(cx - radius, cy - radius, radius * 2, radius))
-      ..strokeWidth = th
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round;
-
-    final topPath = Path()
-      ..addArc(
-        Rect.fromLTRB(
-          cx - radius * 0.8,
-          cy - radius * 0.95,
-          cx + radius * 0.8,
-          cy + radius * 0.05,
-        ),
-        math.pi,
-        math.pi,
-      );
-    canvas.drawPath(topPath, topPaint);
-
-    // Bottom loop arc (Teal to Mint)
-    final botPaint = Paint()
-      ..shader = const LinearGradient(
-        colors: [Color(0xFF00A2B9), Color(0xFF10B981)],
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-      ).createShader(Rect.fromLTWH(cx - radius, cy, radius * 2, radius))
-      ..strokeWidth = th
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round;
-
-    final botPath = Path()
-      ..addArc(
-        Rect.fromLTRB(
-          cx - radius * 0.8,
-          cy - radius * 0.05,
-          cx + radius * 0.8,
-          cy + radius * 0.95,
-        ),
-        0,
-        math.pi,
-      );
-    canvas.drawPath(botPath, botPaint);
-
-    // 6. Central Electric Lightning Bolt (PLN Gold)
-    final bw = radius * 0.40;
-    final bh = radius * 0.94;
-
-    final boltPath = Path()
-      ..moveTo(cx + bw * 0.72, cy - bh * 0.50)
-      ..lineTo(cx - bw * 0.14, cy - bh * 0.05)
-      ..lineTo(cx + bw * 0.38, cy - bh * 0.05)
-      ..lineTo(cx - bw * 0.72, cy + bh * 0.50)
-      ..lineTo(cx + bw * 0.14, cy + bh * 0.05)
-      ..lineTo(cx - bw * 0.38, cy + bh * 0.05)
-      ..close();
-
-    // Bolt glow shadow
-    final boltGlow = Paint()
-      ..color = const Color(0xFFFFD200).withValues(alpha: 0.45)
-      ..maskFilter = MaskFilter.blur(BlurStyle.normal, w * 0.03);
-    canvas.drawPath(boltPath, boltGlow);
-
-    // Main bolt
-    final boltPaint = Paint()
-      ..shader = const LinearGradient(
-        colors: [Color(0xFFFFEA00), Color(0xFFFFB300)],
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-      ).createShader(Rect.fromLTWH(cx - bw, cy - bh / 2, bw * 2, bh))
-      ..style = PaintingStyle.fill;
-    canvas.drawPath(boltPath, boltPaint);
-
-    // Inner bolt highlight
-    final corePath = Path()
-      ..moveTo(cx + bw * 0.60, cy - bh * 0.42)
-      ..lineTo(cx - bw * 0.04, cy - bh * 0.06)
-      ..lineTo(cx + bw * 0.26, cy - bh * 0.06)
-      ..lineTo(cx - bw * 0.60, cy + bh * 0.42)
-      ..lineTo(cx + bw * 0.04, cy + bh * 0.06)
-      ..lineTo(cx - bw * 0.26, cy + bh * 0.06)
-      ..close();
-    final corePaint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.8)
-      ..style = PaintingStyle.fill;
-    canvas.drawPath(corePath, corePaint);
-
-    // 7. Terminal node dots
-    final nodePaint = Paint()
-      ..color = const Color(0xFF00E5FF)
-      ..style = PaintingStyle.fill;
-    canvas.drawCircle(Offset(cx + radius * 0.8, cy - radius * 0.45), th * 0.45, nodePaint);
-
-    final botNodePaint = Paint()
-      ..color = const Color(0xFF10B981)
-      ..style = PaintingStyle.fill;
-    canvas.drawCircle(Offset(cx - radius * 0.8, cy + radius * 0.45), th * 0.45, botNodePaint);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

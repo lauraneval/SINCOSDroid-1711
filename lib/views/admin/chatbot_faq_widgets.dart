@@ -641,12 +641,16 @@ class ChatbotFaqWidgets {
       builder: (ctx) => StatefulBuilder(
         builder: (context, setModalState) => Dialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+          insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+          backgroundColor: Colors.white,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(18),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                 Row(
                   children: [
                     Container(
@@ -769,11 +773,18 @@ class ChatbotFaqWidgets {
                 ),
                 const SizedBox(height: 18),
 
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
+                Wrap(
+                  alignment: WrapAlignment.end,
+                  spacing: 10,
+                  runSpacing: 8,
                   children: [
-                    OutlinedButton(onPressed: () => Navigator.pop(ctx), child: const Text('Batal')),
-                    const SizedBox(width: 10),
+                    OutlinedButton(
+                      onPressed: () => Navigator.pop(ctx),
+                      style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                      ),
+                      child: const Text('Batal'),
+                    ),
                     ElevatedButton(
                       onPressed: () {
                         if (pertanyaanCtrl.text.trim().isEmpty) return;
@@ -788,7 +799,11 @@ class ChatbotFaqWidgets {
                         });
                         Navigator.pop(ctx);
                       },
-                      style: ElevatedButton.styleFrom(backgroundColor: AppColors.adminCyan, foregroundColor: Colors.white),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.adminCyan,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                      ),
                       child: const Text('Simpan FAQ'),
                     ),
                   ],
@@ -798,6 +813,7 @@ class ChatbotFaqWidgets {
           ),
         ),
       ),
-    );
+    ),
+  );
   }
 }

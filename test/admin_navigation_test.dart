@@ -214,10 +214,10 @@ void main() {
     await tester.tap(find.text('Tambah Siswa'));
     await tester.pumpAndSettle();
     expect(find.byType(TambahMahasiswaPage), findsOneWidget);
-    expect(find.text('Informasi Mahasiswa'), findsOneWidget);
-    expect(find.text('Informasi Akademik & Penempatan'), findsOneWidget);
-    expect(find.text('Periode Magang'), findsOneWidget);
-    expect(find.text('Dokumen Persyaratan Magang'), findsOneWidget);
+    expect(find.text('Tambah Peserta Magang'), findsOneWidget);
+    expect(find.text('1. Biodata Pribadi Mahasiswa'), findsOneWidget);
+    expect(find.text('2. Institusi Asal & Penempatan PLTU'), findsOneWidget);
+    expect(find.text('3. Dokumen Persyaratan (Opsional)'), findsOneWidget);
   });
 
   testWidgets('TambahMahasiswaPage renders PLN logo in topbar and revised modular layout cleanly on mobile', (tester) async {
@@ -237,29 +237,26 @@ void main() {
       (w) => w is Image && w.image is AssetImage && (w.image as AssetImage).assetName == 'assets/logo-pln.png',
     );
     expect(plnLogo, findsOneWidget);
-    expect(find.text('UBP ADIPALA'), findsOneWidget);
     expect(find.text('Tambah Siswa Magang'), findsOneWidget);
     expect(find.byIcon(Icons.arrow_back), findsOneWidget);
 
-    // 2. Verify Stepper and Cards
-    expect(find.text('Biodata'), findsOneWidget);
-    expect(find.text('Penempatan'), findsOneWidget);
-    expect(find.text('Periode'), findsOneWidget);
-    expect(find.text('Berkas'), findsOneWidget);
+    // 2. Verify Section Headers and Card Header
+    expect(find.text('Tambah Peserta Magang'), findsOneWidget);
+    expect(find.text('1. Biodata Pribadi Mahasiswa'), findsOneWidget);
 
-    // 3. Verify Gender selection chips
-    await tester.scrollUntilVisible(
-      find.text('Perempuan'),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    expect(find.text('Laki-laki'), findsOneWidget);
-    expect(find.text('Perempuan'), findsOneWidget);
-    await tester.tap(find.text('Perempuan'));
+    // 3. Verify Fields and Labels
+    expect(find.text('Pilih Jenis Kelamin'), findsOneWidget);
+
+    // Scroll down to see Section 2, 3 and buttons
+    await tester.drag(find.byType(SingleChildScrollView), const Offset(0, -600));
     await tester.pumpAndSettle();
+
+    expect(find.text('2. Institusi Asal & Penempatan PLTU'), findsOneWidget);
+    expect(find.text('3. Dokumen Persyaratan (Opsional)'), findsOneWidget);
+
     // 4. Verify Buttons
     expect(find.text('Batal'), findsOneWidget);
-    expect(find.text('Simpan Data Siswa'), findsOneWidget);
+    expect(find.text('Simpan Data Mahasiswa'), findsOneWidget);
   });
 
   testWidgets('SertifikatPklPage renders PLN logo topbar, filter card, and data card', (tester) async {
@@ -517,6 +514,38 @@ void main() {
     expect(find.text('Panduan Keselamatan & Kesehatan Kerja (K3) PLTU Adipala'), findsOneWidget);
   });
 
+  testWidgets('InfoPengumumanPage Tambah Informasi modal opens cleanly on mobile 360x640 without overflow', (tester) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: InfoPengumumanPage(),
+      ),
+    );
+
+    // Scroll down to find Tambah Informasi button
+    await tester.scrollUntilVisible(
+      find.text('Tambah Informasi'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Tambah Informasi'));
+    await tester.pumpAndSettle();
+
+    // Verify modal is open and has Batal & Simpan Informasi buttons
+    expect(find.text('Tambah Informasi / Pengumuman'), findsOneWidget);
+    expect(find.text('Kategori Informasi *'), findsOneWidget);
+    expect(find.text('Batal'), findsOneWidget);
+    expect(find.text('Simpan Informasi'), findsOneWidget);
+
+    // Tap Batal to close
+    await tester.tap(find.text('Batal'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tambah Informasi / Pengumuman'), findsNothing);
+  });
   testWidgets('ChatbotFaqPage renders PLN logo topbar, 4 stat cards, top 5, and 10 FAQ items', (tester) async {
     tester.view.physicalSize = const Size(1200, 1000);
     tester.view.devicePixelRatio = 1.0;
