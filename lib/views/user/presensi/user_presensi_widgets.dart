@@ -1,5 +1,13 @@
 import 'package:flutter/material.dart';
+import '../../common/app_header_bar.dart';
 import '../../../constants/app_colors.dart';
+import '../../../models/akun.dart';
+import '../../../models/peserta.dart';
+import '../../../services/lokasi_service.dart';
+import '../../../services/peserta_service.dart';
+import '../../../utils/formatters.dart';
+import '../../../utils/lampiran.dart';
+import '../user_common.dart';
 
 /// ============================================================================
 /// FILE: user_presensi_widgets.dart
@@ -30,43 +38,10 @@ class UserPresensiWidgets {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                IconButton(
-                  icon: const Icon(Icons.arrow_back, color: AppColors.userTextWhite, size: 20),
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
-                  tooltip: 'Kembali',
-                  onPressed: onBack,
-                ),
-                const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
-                  child: Image.asset('assets/logo-pln.png', height: 20, fit: BoxFit.contain),
-                ),
-                const Spacer(),
-                CircleAvatar(
-                  radius: 13,
-                  backgroundColor: AppColors.userLimeAccent,
-                  child: Text(
-                    nama.isNotEmpty ? nama[0].toUpperCase() : 'R',
-                    style: const TextStyle(color: Color(0xFF181B20), fontSize: 11, fontWeight: FontWeight.bold),
-                  ),
-                ),
-                const SizedBox(width: 6),
-                IconButton(
-                  icon: const Icon(Icons.menu_rounded, color: AppColors.userTextWhite, size: 22),
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
-                  tooltip: 'Menu Utama',
-                  onPressed: () => scaffoldKey.currentState?.openEndDrawer(),
-                ),
-              ],
-            ),
+            AppHeaderBar(onBack: onBack),
             const SizedBox(height: 12),
             const Text(
-              'Presensi & Kehadiran',
+              'Presensi (Kehadiran)',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.userTextWhite),
             ),
             const SizedBox(height: 3),
@@ -84,10 +59,10 @@ class UserPresensiWidgets {
   // 2. KARTU STATISTIK 4 METRIK KEHADIRAN (GAMBAR 1)
   // ===========================================================================
   static Widget buildMetricCardsGrid({
-    int totalHadir = 1,
+    int totalHadir = 0,
     int terlambat = 0,
     int izinSakit = 0,
-    int tanpaKeterangan = 0,
+    int koreksi = 0,
   }) {
     return Column(
       children: [
@@ -107,7 +82,7 @@ class UserPresensiWidgets {
                 title: 'TERLAMBAT',
                 value: '$terlambat Kali',
                 desc: 'Presensi lewat toleransi',
-                valueColor: const Color(0xFFFBBF24),
+                valueColor: const Color(0xFFD97706),
               ),
             ),
           ],
@@ -118,18 +93,18 @@ class UserPresensiWidgets {
             Expanded(
               child: _buildMetricCard(
                 title: 'IZIN / SAKIT',
-                value: '$izinSakit Hari',
-                desc: 'Dengan surat keterangan',
-                valueColor: const Color(0xFF60A5FA),
+                value: '$izinSakit Kali',
+                desc: 'Pengajuan disetujui',
+                valueColor: const Color(0xFF2563EB),
               ),
             ),
             const SizedBox(width: 10),
             Expanded(
               child: _buildMetricCard(
-                title: 'TANPA KETERANGAN',
-                value: '$tanpaKeterangan Hari',
-                desc: 'Tidak melakukan presensi',
-                valueColor: const Color(0xFFEF4444),
+                title: 'KOREKSI PRESENSI',
+                value: '$koreksi Pengajuan',
+                desc: 'Riwayat pengajuan koreksi',
+                valueColor: const Color(0xFF9333EA),
               ),
             ),
           ],
@@ -182,11 +157,83 @@ class UserPresensiWidgets {
   // ===========================================================================
   // 3. KARTU GPS RADIUS & AKSI CHECK-IN / CHECK-OUT
   // ===========================================================================
+  /// Banner status khusus (sama dengan web): alumni → presensi ditutup; cuti disetujui → presensi tidak diperlukan.
+  static Widget? buildStatusKhusus(AbsensiHariIni status) {
+    final (ikon, warna, judul, isi) = switch (status) {
+      AbsensiHariIni(alumni: true) => (
+          Icons.school_rounded,
+          const Color(0xFF7C3AED),
+          'Masa Magang Telah Selesai',
+          'Status Anda: ${status.statusMagang ?? 'Alumni'}. Presensi sudah ditutup, namun riwayat & rekap tetap dapat dilihat dan diunduh.',
+        ),
+      AbsensiHariIni(sedangCuti: true) => (
+          Icons.event_busy_rounded,
+          const Color(0xFFD97706),
+          'Hari Ini Anda Sedang ${status.cutiAktif?.jenisLabel ?? 'Cuti / Izin'}',
+          status.cutiAktif?.mulai != null && status.cutiAktif?.selesai != null
+              ? 'Pengajuan disetujui untuk ${Fmt.periode(status.cutiAktif!.mulai!, status.cutiAktif!.selesai!)}. Presensi hari ini tercatat otomatis, Anda tidak perlu check-in.'
+              : 'Pengajuan cuti/izin Anda telah disetujui. Presensi hari ini tercatat otomatis, Anda tidak perlu check-in.',
+        ),
+      _ => (null, null, null, null),
+    };
+    if (ikon == null) return null;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: warna!.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: warna.withValues(alpha: 0.35)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(color: warna.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(10)),
+            child: Icon(ikon, color: warna, size: 20),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(judul!, style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: warna)),
+                const SizedBox(height: 3),
+                Text(isi!, style: const TextStyle(fontSize: 11.5, color: AppColors.userTextMuted, height: 1.4)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   static Widget buildGpsStatusCard({
-    required bool isCheckedIn,
+    required AbsensiHariIni status,
+    required InfoGps gps,
+    required bool memproses,
     required VoidCallback onCheckIn,
     required VoidCallback onCheckOut,
+    required VoidCallback onPerbaruiGps,
   }) {
+    final kantor = status.kantor;
+    final absen = status.absensi;
+
+    final (teksGps, warnaGps) = switch (gps) {
+      InfoGps(mencari: true) => ('Mencari lokasi GPS...', AppColors.userTextMuted),
+      InfoGps(error: final String e) => (e, const Color(0xFFDC2626)),
+      InfoGps(jarak: final double j) when gps.dalamJangkauan(kantor.radiusMeter) =>
+        ('📍 Jarak ${LokasiService.formatJarak(j)} (Dalam jangkauan valid ${kantor.radiusMeter} m)', AppColors.userLimeAccent),
+      InfoGps(jarak: final double j) =>
+        ('📍 Jarak ${LokasiService.formatJarak(j)} — di luar radius ${kantor.radiusMeter} m', const Color(0xFFD97706)),
+      _ => ('Lokasi belum didapat', AppColors.userTextMuted),
+    };
+
+    final teksMasuk = absen?.checkInAt != null ? 'Masuk ${Fmt.jam(absen!.checkInAt!)}' : 'Check-In Masuk';
+    final teksPulang = absen?.checkOutAt != null ? 'Pulang ${Fmt.jam(absen!.checkOutAt!)}' : 'Check-Out Pulang';
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(14),
@@ -203,40 +250,48 @@ class UserPresensiWidgets {
               Container(
                 padding: const EdgeInsets.all(7),
                 decoration: BoxDecoration(
-                  color: AppColors.userLimeAccent.withValues(alpha: 0.15),
+                  color: warnaGps.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(Icons.my_location_rounded, color: AppColors.userLimeAccent, size: 18),
+                child: Icon(Icons.my_location_rounded, color: warnaGps, size: 18),
               ),
               const SizedBox(width: 10),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Area Kantor Utama PLTU Adipala',
-                      style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: AppColors.userTextWhite),
+                      kantor.nama,
+                      style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: AppColors.userTextWhite),
                     ),
-                    Text(
-                      '📍 Radius GPS: 15m (Dalam jangkauan valid)',
-                      style: TextStyle(fontSize: 10.5, color: AppColors.userLimeAccent),
-                    ),
+                    Text(teksGps, style: TextStyle(fontSize: 10.5, color: warnaGps)),
                   ],
                 ),
               ),
+              IconButton(
+                tooltip: 'Perbarui lokasi',
+                onPressed: gps.mencari ? null : onPerbaruiGps,
+                icon: const Icon(Icons.refresh_rounded, size: 18, color: AppColors.userTextMuted),
+              ),
             ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Jam kerja ${kantor.jamMulai} - ${kantor.jamSelesai} WIB · toleransi s/d ${kantor.batasTerlambat} WIB'
+            ' · check-in wajib selfie',
+            style: const TextStyle(fontSize: 10.5, color: AppColors.userTextMuted),
           ),
           const SizedBox(height: 12),
           Row(
             children: [
               Expanded(
                 child: ElevatedButton.icon(
-                  onPressed: isCheckedIn ? null : onCheckIn,
+                  onPressed: status.bisaCheckIn && !memproses ? onCheckIn : null,
                   icon: const Icon(Icons.login_rounded, size: 15),
-                  label: Text(isCheckedIn ? 'Sudah Check-In' : 'Check-In Masuk', style: const TextStyle(fontSize: 12)),
+                  label: Text(teksMasuk, style: const TextStyle(fontSize: 12)),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.userLimeAccent,
-                    foregroundColor: const Color(0xFF181B20),
+                    foregroundColor: Colors.white,
                     disabledBackgroundColor: AppColors.userCardSubtle,
                     disabledForegroundColor: AppColors.userTextMuted,
                     padding: const EdgeInsets.symmetric(vertical: 10),
@@ -247,12 +302,12 @@ class UserPresensiWidgets {
               const SizedBox(width: 8),
               Expanded(
                 child: OutlinedButton.icon(
-                  onPressed: isCheckedIn ? onCheckOut : null,
+                  onPressed: status.bisaCheckOut && !memproses ? onCheckOut : null,
                   icon: const Icon(Icons.logout_rounded, size: 15),
-                  label: const Text('Check-Out Pulang', style: TextStyle(fontSize: 12)),
+                  label: Text(teksPulang, style: const TextStyle(fontSize: 12)),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.userTextWhite,
-                    side: BorderSide(color: isCheckedIn ? AppColors.userLimeAccent : AppColors.userCardBorder),
+                    side: BorderSide(color: status.bisaCheckOut ? AppColors.userLimeAccent : AppColors.userCardBorder),
                     disabledForegroundColor: AppColors.userTextMuted,
                     padding: const EdgeInsets.symmetric(vertical: 10),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
@@ -261,6 +316,10 @@ class UserPresensiWidgets {
               ),
             ],
           ),
+          if (memproses) ...[
+            const SizedBox(height: 10),
+            const LinearProgressIndicator(color: AppColors.userLimeAccent, backgroundColor: AppColors.userCardBorder),
+          ],
         ],
       ),
     );
@@ -270,9 +329,11 @@ class UserPresensiWidgets {
   // 4. HEADER RIWAYAT PRESENSI & TOMBOL "+ AJUKAN KOREKSI" (GAMBAR 1)
   // ===========================================================================
   static Widget buildRiwayatHeaderSection({
-    required VoidCallback onAjukanKoreksi,
-    required String? filterTanggal,
-    required VoidCallback onPickTanggal,
+    required BuildContext context,
+    required VoidCallback? onAjukanKoreksi,
+    required String? filterBulan,
+    required VoidCallback onPickBulan,
+    VoidCallback? onHapusBulan,
     required String selectedStatus,
     required List<String> statusList,
     required ValueChanged<String?> onStatusChanged,
@@ -323,16 +384,21 @@ class UserPresensiWidgets {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
+          // Export rekap absensi (sama dengan tombol export di web)
+          Align(
+            alignment: Alignment.centerRight,
+            child: UserUi.tombolExport(context, pdf: ExportService.absensiPdf, excel: ExportService.absensiExcel),
+          ),
+          const SizedBox(height: 10),
 
-          // Baris Filter Tanggal & Filter Status (Gambar 1)
+          // Baris Filter Bulan & Filter Status (filter bulan sama dengan web)
           Row(
             children: [
-              // Filter Tanggal
               Expanded(
                 flex: 3,
                 child: InkWell(
-                  onTap: onPickTanggal,
+                  onTap: onPickBulan,
                   borderRadius: BorderRadius.circular(8),
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -347,23 +413,26 @@ class UserPresensiWidgets {
                         const SizedBox(width: 6),
                         Expanded(
                           child: Text(
-                            filterTanggal ?? 'Pilih tanggal',
+                            filterBulan ?? 'Semua bulan',
                             style: TextStyle(
                               fontSize: 11.5,
-                              color: filterTanggal != null ? AppColors.userTextWhite : AppColors.userTextMuted,
+                              color: filterBulan != null ? AppColors.userTextWhite : AppColors.userTextMuted,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
+                        if (onHapusBulan != null)
+                          InkWell(
+                            onTap: onHapusBulan,
+                            child: const Icon(Icons.close_rounded, size: 14, color: AppColors.userTextMuted),
+                          ),
                       ],
                     ),
                   ),
                 ),
               ),
               const SizedBox(width: 8),
-
-              // Filter Status
               Expanded(
                 flex: 3,
                 child: Container(
@@ -397,19 +466,15 @@ class UserPresensiWidgets {
   // 5. KARTU DATA PRESENSI SESUAI TABEL GAMBAR 1
   // ===========================================================================
   static Widget buildPresensiItemCard({
-    required Map<String, dynamic> data,
+    required Absensi data,
     required VoidCallback onDetail,
   }) {
-    final String tanggal = data['tanggal'] ?? '-';
-    final String jamMasuk = data['jamMasuk'] ?? '--:--';
-    final String jamPulang = data['jamPulang'] ?? '--:--';
-    final String totalJam = data['totalJam'] ?? '8j 20m';
-    final String status = data['status'] ?? 'Hadir';
-    final String statusMasuk = data['statusMasuk'] ?? 'Tepat Waktu';
-    final String statusPulang = data['statusPulang'] ?? 'Tepat Waktu';
-    final String lokasi = data['lokasi'] ?? '📍 Kantor Utama PLTU Adipala';
-
-    final bool isHadir = (status == 'Hadir' || status == 'Hadir Tepat');
+    final warna = UserUi.warnaStatus(data.status);
+    final jamMasuk = data.checkInAt != null ? '${Fmt.jam(data.checkInAt!)} WIB' : '--:--';
+    final jamPulang = data.checkOutAt != null ? '${Fmt.jam(data.checkOutAt!)} WIB' : '--:--';
+    final totalJam = data.checkOutAt != null
+        ? '${data.totalMenitKerja ~/ 60}j ${data.totalMenitKerja % 60}m'
+        : (data.checkInAt != null ? 'Berjalan' : '-');
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -427,23 +492,19 @@ class UserPresensiWidgets {
             children: [
               Expanded(
                 child: Text(
-                  tanggal,
+                  data.tanggal != null ? Fmt.tanggalPanjang(data.tanggal!) : '-',
                   style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold, color: AppColors.userTextWhite),
                 ),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: isHadir ? const Color(0x2610B981) : const Color(0x26EF4444),
+                  color: warna.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
-                  status,
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    color: isHadir ? const Color(0xFF10B981) : const Color(0xFFEF4444),
-                  ),
+                  data.statusLabel,
+                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: warna),
                 ),
               ),
             ],
@@ -467,7 +528,10 @@ class UserPresensiWidgets {
                       const SizedBox(height: 2),
                       Text(jamMasuk, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.userTextWhite)),
                       const SizedBox(height: 2),
-                      Text(statusMasuk, style: const TextStyle(fontSize: 9.5, color: Color(0xFF10B981), fontWeight: FontWeight.bold)),
+                      Text(
+                        data.terlambat ? 'Telat ${data.menitTerlambat} mnt' : 'Tepat Waktu',
+                        style: TextStyle(fontSize: 9.5, color: data.terlambat ? const Color(0xFFD97706) : const Color(0xFF10B981), fontWeight: FontWeight.bold),
+                      ),
                     ],
                   ),
                 ),
@@ -479,7 +543,10 @@ class UserPresensiWidgets {
                       const SizedBox(height: 2),
                       Text(jamPulang, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.userTextWhite)),
                       const SizedBox(height: 2),
-                      Text(statusPulang, style: const TextStyle(fontSize: 9.5, color: Color(0xFF10B981), fontWeight: FontWeight.bold)),
+                      Text(
+                        data.checkOutAt != null ? 'Tercatat' : 'Belum Pulang',
+                        style: TextStyle(fontSize: 9.5, color: data.checkOutAt != null ? const Color(0xFF10B981) : AppColors.userTextMuted, fontWeight: FontWeight.bold),
+                      ),
                     ],
                   ),
                 ),
@@ -496,12 +563,12 @@ class UserPresensiWidgets {
           ),
           const SizedBox(height: 10),
 
-          // Footer: Lokasi & Tombol Detail (Gambar 1)
+          // Footer: Jarak & Tombol Detail
           Row(
             children: [
               Expanded(
                 child: Text(
-                  lokasi,
+                  data.jarakMasuk != null ? '📍 ${LokasiService.formatJarak(data.jarakMasuk!)} dari titik kantor' : '📍 Lokasi tidak tercatat',
                   style: const TextStyle(fontSize: 10.5, color: AppColors.userTextMuted),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -567,23 +634,112 @@ class UserPresensiWidgets {
   }
 
   // ===========================================================================
+  // 6b. RIWAYAT PENGAJUAN KOREKSI (sama dengan tabel koreksi di web)
+  // ===========================================================================
+  static Widget buildKoreksiCard({required KoreksiAbsensi data, required BuildContext context}) {
+    final jam = [
+      if (data.jamMasuk != null) 'Masuk ${data.jamMasuk}',
+      if (data.jamPulang != null) 'Pulang ${data.jamPulang}',
+    ].join(' · ');
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.userCardBg,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.userCardBorder),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  data.tanggal != null ? Fmt.tanggalPanjang(data.tanggal!) : '-',
+                  style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: AppColors.userTextWhite),
+                ),
+              ),
+              UserUi.badgeStatus(data.status, data.statusLabel),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(data.jenisLabel, style: const TextStyle(fontSize: 11, color: AppColors.userLimeAccent, fontWeight: FontWeight.w600)),
+          if (jam.isNotEmpty) Text(jam, style: const TextStyle(fontSize: 11, color: AppColors.userTextMuted)),
+          const SizedBox(height: 4),
+          Text(data.alasan, style: const TextStyle(fontSize: 11, color: Color(0xFF475569), height: 1.35)),
+          if ((data.catatanReview ?? '').isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text('Catatan pembimbing: ${data.catatanReview}', style: const TextStyle(fontSize: 10.5, color: Color(0xFFD97706))),
+          ],
+          if (data.lampiranUrl != null)
+            TextButton.icon(
+              onPressed: () => UserUi.bukaUrl(context, data.lampiranUrl!),
+              icon: const Icon(Icons.attach_file_rounded, size: 14),
+              label: const Text('Lihat bukti', style: TextStyle(fontSize: 11)),
+              style: TextButton.styleFrom(foregroundColor: AppColors.userLimeAccent, padding: EdgeInsets.zero),
+            ),
+        ],
+      ),
+    );
+  }
+
+  // ===========================================================================
   // 7. MODAL DIALOG "AJUKAN KOREKSI PRESENSI" (GAMBAR 2)
   // ===========================================================================
+  /// [onSubmit] mengirim ke server; kembalikan null jika berhasil atau pesan error.
   static void showAjukanKoreksiModal({
     required BuildContext context,
-    required Function(Map<String, dynamic> data) onSubmit,
+    required List<Opsi> jenisKoreksi,
+    required Future<String?> Function({
+      required DateTime tanggal,
+      required String jenis,
+      String? jamMasuk,
+      String? jamPulang,
+      required String alasan,
+      LampiranTerpilih? lampiran,
+    }) onSubmit,
   }) {
-    DateTime tglKoreksi = DateTime(2026, 11, 5);
-    String jenisKoreksi = 'Lupa Check-In';
-    final List<String> listJenis = [
-      'Lupa Check-In',
-      'Lupa Check-Out',
-      'Kendala Teknis / GPS Error',
-      'Koreksi Jam Kerja',
-    ];
-    final jamMasukCtrl = TextEditingController(text: '07:45 AM');
-    final jamPulangCtrl = TextEditingController(text: '04:00 PM');
+    final hariIni = Fmt.nowWib();
+    DateTime tglKoreksi = DateTime(hariIni.year, hariIni.month, hariIni.day);
+    String jenis = jenisKoreksi.isNotEmpty ? jenisKoreksi.first.value : 'check_in';
+    TimeOfDay? jamMasuk = const TimeOfDay(hour: 8, minute: 0);
+    TimeOfDay? jamPulang = const TimeOfDay(hour: 16, minute: 0);
+    LampiranTerpilih? lampiran;
     final alasanCtrl = TextEditingController();
+    bool mengirim = false;
+    String? error;
+
+    String fmtJam(TimeOfDay? t) => t == null ? '--:--' : '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+
+    InputDecoration dekorasi({String? hint}) => InputDecoration(
+          hintText: hint,
+          hintStyle: const TextStyle(color: AppColors.userTextMuted, fontSize: 11.5),
+          filled: true,
+          fillColor: AppColors.userCardSubtle,
+          contentPadding: const EdgeInsets.all(10),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: AppColors.userCardBorder)),
+          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: AppColors.userCardBorder)),
+        );
+
+    Widget kotakPilih({required String teks, required IconData icon, required VoidCallback onTap}) => InkWell(
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              color: AppColors.userCardSubtle,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: AppColors.userCardBorder),
+            ),
+            child: Row(
+              children: [
+                Expanded(child: Text(teks, style: const TextStyle(fontSize: 12.5, color: AppColors.userTextWhite))),
+                Icon(icon, size: 16, color: AppColors.userLimeAccent),
+              ],
+            ),
+          ),
+        );
 
     showModalBottomSheet(
       context: context,
@@ -591,11 +747,43 @@ class UserPresensiWidgets {
       backgroundColor: Colors.transparent,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setModalState) {
+          // Jam yang ditampilkan mengikuti jenis koreksi
+          final perluMasuk = jenis != 'check_out';
+          final perluPulang = jenis != 'check_in';
+
+          Future<void> kirim() async {
+            if (alasanCtrl.text.trim().length < 10) {
+              setModalState(() => error = 'Alasan minimal 10 karakter.');
+              return;
+            }
+            setModalState(() {
+              mengirim = true;
+              error = null;
+            });
+            final hasil = await onSubmit(
+              tanggal: tglKoreksi,
+              jenis: jenis,
+              jamMasuk: perluMasuk && jamMasuk != null ? fmtJam(jamMasuk) : null,
+              jamPulang: perluPulang && jamPulang != null ? fmtJam(jamPulang) : null,
+              alasan: alasanCtrl.text.trim(),
+              lampiran: lampiran,
+            );
+            if (!ctx.mounted) return;
+            if (hasil == null) {
+              Navigator.pop(ctx);
+            } else {
+              setModalState(() {
+                mengirim = false;
+                error = hasil;
+              });
+            }
+          }
+
           return Container(
             constraints: BoxConstraints(
               maxHeight: MediaQuery.of(context).size.height * 0.92,
             ),
-            margin: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+            margin: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
             decoration: const BoxDecoration(
               color: AppColors.userCardBg,
               borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -640,19 +828,19 @@ class UserPresensiWidgets {
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF1E2838),
+                          color: const Color(0xFFE0F2FE),
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(color: const Color(0xFF2563EB).withValues(alpha: 0.4)),
                         ),
                         child: const Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Icon(Icons.info_outline_rounded, color: Color(0xFF60A5FA), size: 16),
+                            Icon(Icons.info_outline_rounded, color: Color(0xFF2563EB), size: 16),
                             SizedBox(width: 8),
                             Expanded(
                               child: Text(
                                 'Pengajuan koreksi hanya untuk presensi yang terlewat atau terjadi kendala sistem pada saat absen. Koreksi akan diverifikasi oleh pembimbing.',
-                                style: TextStyle(fontSize: 11, color: Color(0xFFBFDBFE), height: 1.35),
+                                style: TextStyle(fontSize: 11, color: Color(0xFF1E40AF), height: 1.35),
                               ),
                             ),
                           ],
@@ -660,44 +848,25 @@ class UserPresensiWidgets {
                       ),
                       const SizedBox(height: 14),
 
-                      // 1. Tanggal yang Dikoreksi *
+                      // 1. Tanggal yang Dikoreksi * (tidak boleh setelah hari ini, sama dengan web)
                       const Text('Tanggal yang Dikoreksi *', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.userTextWhite)),
                       const SizedBox(height: 4),
-                      InkWell(
+                      kotakPilih(
+                        teks: Fmt.tanggalPanjang(tglKoreksi),
+                        icon: Icons.calendar_today_rounded,
                         onTap: () async {
                           final picked = await showDatePicker(
-                            context: context,
+                            context: ctx,
                             initialDate: tglKoreksi,
-                            firstDate: DateTime(2025),
-                            lastDate: DateTime(2030),
+                            firstDate: DateTime(hariIni.year - 1),
+                            lastDate: DateTime(hariIni.year, hariIni.month, hariIni.day),
                           );
-                          if (picked != null) {
-                            setModalState(() => tglKoreksi = picked);
-                          }
+                          if (picked != null) setModalState(() => tglKoreksi = picked);
                         },
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                          decoration: BoxDecoration(
-                            color: AppColors.userCardSubtle,
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: AppColors.userCardBorder),
-                          ),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  '${tglKoreksi.day.toString().padLeft(2, '0')}/${tglKoreksi.month.toString().padLeft(2, '0')}/${tglKoreksi.year}',
-                                  style: const TextStyle(fontSize: 12.5, color: AppColors.userTextWhite),
-                                ),
-                              ),
-                              const Icon(Icons.calendar_today_rounded, size: 16, color: AppColors.userLimeAccent),
-                            ],
-                          ),
-                        ),
                       ),
                       const SizedBox(height: 12),
 
-                      // 2. Jenis Koreksi *
+                      // 2. Jenis Koreksi * (opsi sama dengan web)
                       const Text('Jenis Koreksi *', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.userTextWhite)),
                       const SizedBox(height: 4),
                       Container(
@@ -709,113 +878,124 @@ class UserPresensiWidgets {
                         ),
                         child: DropdownButtonHideUnderline(
                           child: DropdownButton<String>(
-                            value: jenisKoreksi,
+                            value: jenis,
                             isExpanded: true,
                             dropdownColor: AppColors.userCardBg,
                             icon: const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.userTextMuted),
                             style: const TextStyle(fontSize: 12, color: AppColors.userTextWhite),
-                            items: listJenis.map((j) => DropdownMenuItem(value: j, child: Text(j))).toList(),
+                            items: jenisKoreksi.map((j) => DropdownMenuItem(value: j.value, child: Text(j.label))).toList(),
                             onChanged: (val) {
-                              if (val != null) setModalState(() => jenisKoreksi = val);
+                              if (val != null) setModalState(() => jenis = val);
                             },
                           ),
                         ),
                       ),
                       const SizedBox(height: 12),
 
-                      // 3. Jam Masuk & Jam Pulang Seharusnya * (Gambar 2)
+                      // 3. Jam Masuk & Jam Pulang Seharusnya
                       Row(
                         children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const Text('Jam Masuk Seharusnya *', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: AppColors.userTextWhite)),
-                                const SizedBox(height: 4),
-                                TextField(
-                                  controller: jamMasukCtrl,
-                                  style: const TextStyle(fontSize: 12, color: AppColors.userTextWhite),
-                                  decoration: InputDecoration(
-                                    filled: true,
-                                    fillColor: AppColors.userCardSubtle,
-                                    contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: AppColors.userCardBorder)),
-                                    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: AppColors.userCardBorder)),
+                          if (perluMasuk)
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text('Jam Masuk Seharusnya', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: AppColors.userTextWhite)),
+                                  const SizedBox(height: 4),
+                                  kotakPilih(
+                                    teks: fmtJam(jamMasuk),
+                                    icon: Icons.schedule_rounded,
+                                    onTap: () async {
+                                      final t = await showTimePicker(context: ctx, initialTime: jamMasuk ?? const TimeOfDay(hour: 8, minute: 0));
+                                      if (t != null) setModalState(() => jamMasuk = t);
+                                    },
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const Text('Jam Pulang Seharusnya *', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: AppColors.userTextWhite)),
-                                const SizedBox(height: 4),
-                                TextField(
-                                  controller: jamPulangCtrl,
-                                  style: const TextStyle(fontSize: 12, color: AppColors.userTextWhite),
-                                  decoration: InputDecoration(
-                                    filled: true,
-                                    fillColor: AppColors.userCardSubtle,
-                                    contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: AppColors.userCardBorder)),
-                                    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: AppColors.userCardBorder)),
+                          if (perluMasuk && perluPulang) const SizedBox(width: 10),
+                          if (perluPulang)
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text('Jam Pulang Seharusnya', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: AppColors.userTextWhite)),
+                                  const SizedBox(height: 4),
+                                  kotakPilih(
+                                    teks: fmtJam(jamPulang),
+                                    icon: Icons.schedule_rounded,
+                                    onTap: () async {
+                                      final t = await showTimePicker(context: ctx, initialTime: jamPulang ?? const TimeOfDay(hour: 16, minute: 0));
+                                      if (t != null) setModalState(() => jamPulang = t);
+                                    },
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
-                          ),
                         ],
                       ),
                       const SizedBox(height: 12),
 
-                      // 4. Alasan Pengajuan Koreksi * (Gambar 2)
+                      // 4. Alasan Pengajuan Koreksi * (min 10 karakter, sama dengan web)
                       const Text('Alasan Pengajuan Koreksi *', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.userTextWhite)),
                       const SizedBox(height: 4),
                       TextField(
                         controller: alasanCtrl,
                         maxLines: 3,
                         style: const TextStyle(fontSize: 12, color: AppColors.userTextWhite),
-                        decoration: InputDecoration(
-                          hintText: 'Jelaskan secara detail alasan mengapa koreksi ini diajukan...',
-                          hintStyle: const TextStyle(color: AppColors.userTextMuted, fontSize: 11.5),
-                          filled: true,
-                          fillColor: AppColors.userCardSubtle,
-                          contentPadding: const EdgeInsets.all(10),
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: AppColors.userCardBorder)),
-                          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: AppColors.userCardBorder)),
-                        ),
+                        decoration: dekorasi(hint: 'Jelaskan secara detail alasan mengapa koreksi ini diajukan...'),
                       ),
                       const SizedBox(height: 12),
 
                       // 5. Bukti Pendukung (Foto/Screenshot) (Gambar 2)
                       const Text('Bukti Pendukung (Foto/Screenshot)', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.userTextWhite)),
                       const SizedBox(height: 4),
-                      Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: AppColors.userCardSubtle,
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: AppColors.userCardBorder),
-                        ),
-                        child: Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                              decoration: BoxDecoration(color: const Color(0xFF333A44), borderRadius: BorderRadius.circular(6)),
-                              child: const Text('Choose File', style: TextStyle(fontSize: 11, color: AppColors.userTextWhite)),
-                            ),
-                            const SizedBox(width: 10),
-                            const Expanded(
-                              child: Text('No file chosen', style: TextStyle(fontSize: 11, color: AppColors.userTextMuted), overflow: TextOverflow.ellipsis),
-                            ),
-                          ],
+                      InkWell(
+                        onTap: () async {
+                          final dipilih = await Lampiran.pilih(
+                            ekstensi: PresensiService.ekstensiLampiran,
+                            maksByte: PresensiService.maksLampiranByte,
+                            onError: (pesan) => setModalState(() => error = pesan),
+                          );
+                          if (dipilih != null) setModalState(() => lampiran = dipilih);
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: AppColors.userCardSubtle,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: AppColors.userCardBorder),
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                decoration: BoxDecoration(color: const Color(0xFFF1F5F9), borderRadius: BorderRadius.circular(6)),
+                                child: const Text('Pilih File', style: TextStyle(fontSize: 11, color: AppColors.userTextWhite)),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  lampiran != null ? '${lampiran!.nama} (${lampiran!.ukuranTeks})' : 'Belum ada file',
+                                  style: TextStyle(fontSize: 11, color: lampiran != null ? AppColors.userTextWhite : AppColors.userTextMuted),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              if (lampiran != null)
+                                InkWell(
+                                  onTap: () => setModalState(() => lampiran = null),
+                                  child: const Icon(Icons.close_rounded, size: 16, color: AppColors.userTextMuted),
+                                ),
+                            ],
+                          ),
                         ),
                       ),
                       const SizedBox(height: 4),
                       const Text('Format: JPG, PNG, PDF. Maks 5MB.', style: TextStyle(fontSize: 10, color: AppColors.userTextMuted)),
+                      if (error != null) ...[
+                        const SizedBox(height: 10),
+                        Text(error!, style: const TextStyle(fontSize: 11.5, color: Color(0xFFDC2626))),
+                      ],
                     ],
                   ),
                 ),
@@ -826,35 +1006,30 @@ class UserPresensiWidgets {
                   decoration: const BoxDecoration(
                     border: Border(top: BorderSide(color: AppColors.userCardBorder)),
                   ),
-                  child: Row(
-                    children: [
-                      TextButton(
-                        onPressed: () => Navigator.pop(ctx),
-                        child: const Text('Batal', style: TextStyle(color: AppColors.userTextMuted)),
-                      ),
-                      const Spacer(),
-                      ElevatedButton.icon(
-                        onPressed: () {
-                          if (alasanCtrl.text.trim().isEmpty) return;
-                          onSubmit({
-                            'tanggal': '${tglKoreksi.day}/${tglKoreksi.month}/${tglKoreksi.year}',
-                            'jenis': jenisKoreksi,
-                            'jamMasuk': jamMasukCtrl.text.trim(),
-                            'jamPulang': jamPulangCtrl.text.trim(),
-                            'alasan': alasanCtrl.text.trim(),
-                          });
-                          Navigator.pop(ctx);
-                        },
-                        icon: const Icon(Icons.send_rounded, size: 14),
-                        label: const Text('Kirim Pengajuan', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.userLimeAccent,
-                          foregroundColor: const Color(0xFF181B20),
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  child: SafeArea(
+                    top: false,
+                    child: Row(
+                      children: [
+                        TextButton(
+                          onPressed: mengirim ? null : () => Navigator.pop(ctx),
+                          child: const Text('Batal', style: TextStyle(color: AppColors.userTextMuted)),
                         ),
-                      ),
-                    ],
+                        const Spacer(),
+                        ElevatedButton.icon(
+                          onPressed: mengirim ? null : kirim,
+                          icon: mengirim
+                              ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                              : const Icon(Icons.send_rounded, size: 14),
+                          label: const Text('Kirim Pengajuan', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.userLimeAccent,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],
@@ -870,8 +1045,10 @@ class UserPresensiWidgets {
   // ===========================================================================
   static void showDetailPresensiModal({
     required BuildContext context,
-    required Map<String, dynamic> data,
+    required Absensi data,
   }) {
+    final warna = UserUi.warnaStatus(data.status);
+
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -885,6 +1062,7 @@ class UserPresensiWidgets {
           borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
         ),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
             Container(
               margin: const EdgeInsets.only(top: 10, bottom: 6),
@@ -913,8 +1091,9 @@ class UserPresensiWidgets {
             ),
             const Divider(height: 1, color: AppColors.userCardBorder),
 
-            Expanded(
+            Flexible(
               child: ListView(
+                shrinkWrap: true,
                 padding: const EdgeInsets.all(16),
                 children: [
                   // Info Tanggal & Status (Gambar 3)
@@ -922,16 +1101,16 @@ class UserPresensiWidgets {
                     children: [
                       Expanded(
                         child: Text(
-                          data['tanggal'] ?? 'Senin, 02 November 2026',
+                          data.tanggal != null ? Fmt.tanggalPanjang(data.tanggal!) : '-',
                           style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.userTextWhite),
                         ),
                       ),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                        decoration: BoxDecoration(color: const Color(0x2610B981), borderRadius: BorderRadius.circular(6)),
-                        child: const Text(
-                          'Hadir - Tepat Waktu',
-                          style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF10B981)),
+                        decoration: BoxDecoration(color: warna.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(6)),
+                        child: Text(
+                          data.statusLabel,
+                          style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: warna),
                         ),
                       ),
                     ],
@@ -944,21 +1123,23 @@ class UserPresensiWidgets {
                     children: [
                       Expanded(
                         child: _buildDetailCheckBlock(
+                          context: ctx,
                           title: 'CHECK-IN MASUK',
-                          jam: data['jamMasuk'] ?? '07:45 WIB',
-                          status: 'Tepat Waktu',
-                          jarak: '12m dari titik pusat',
-                          koordinat: '-7.689201, 109.102345',
+                          jam: data.checkInAt != null ? '${Fmt.jam(data.checkInAt!)} WIB' : '--:--',
+                          status: data.terlambat ? 'Terlambat ${data.menitTerlambat} menit' : 'Tepat Waktu',
+                          jarak: data.jarakMasuk != null ? '${LokasiService.formatJarak(data.jarakMasuk!)} dari titik pusat' : 'Jarak tidak tercatat',
+                          selfieUrl: data.selfieMasukUrl,
                         ),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: _buildDetailCheckBlock(
+                          context: ctx,
                           title: 'CHECK-OUT PULANG',
-                          jam: data['jamPulang'] ?? '16:05 WIB',
-                          status: 'Tepat Waktu',
-                          jarak: '18m dari titik pusat',
-                          koordinat: '-7.689188, 109.102312',
+                          jam: data.checkOutAt != null ? '${Fmt.jam(data.checkOutAt!)} WIB' : '--:--',
+                          status: data.checkOutAt != null ? 'Tercatat' : 'Belum Pulang',
+                          jarak: '',
+                          selfieUrl: data.selfiePulangUrl,
                         ),
                       ),
                     ],
@@ -973,12 +1154,15 @@ class UserPresensiWidgets {
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(color: AppColors.userCardBorder),
                     ),
-                    child: const Row(
+                    child: Row(
                       children: [
-                        Expanded(
+                        const Expanded(
                           child: Text('Total Waktu Kerja:', style: TextStyle(fontSize: 12, color: AppColors.userTextMuted)),
                         ),
-                        Text('8 Jam 20 Menit', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.userLimeAccent)),
+                        Text(
+                          data.checkOutAt != null ? data.totalKerja : '-',
+                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.userLimeAccent),
+                        ),
                       ],
                     ),
                   ),
@@ -992,15 +1176,15 @@ class UserPresensiWidgets {
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(color: AppColors.userCardBorder),
                     ),
-                    child: const Row(
+                    child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(Icons.verified_rounded, size: 16, color: AppColors.userLimeAccent),
-                        SizedBox(width: 8),
+                        const Icon(Icons.verified_rounded, size: 16, color: AppColors.userLimeAccent),
+                        const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'Presensi terverifikasi otomatis via GPS geofence PLTU Adipala.',
-                            style: TextStyle(fontSize: 11, color: AppColors.userTextMuted, height: 1.35),
+                            (data.catatan ?? '').isNotEmpty ? data.catatan! : 'Presensi terverifikasi otomatis via GPS geofence PLTU Adipala.',
+                            style: const TextStyle(fontSize: 11, color: AppColors.userTextMuted, height: 1.35),
                           ),
                         ),
                       ],
@@ -1034,11 +1218,12 @@ class UserPresensiWidgets {
   }
 
   static Widget _buildDetailCheckBlock({
+    required BuildContext context,
     required String title,
     required String jam,
     required String status,
     required String jarak,
-    required String koordinat,
+    String? selfieUrl,
   }) {
     return Container(
       padding: const EdgeInsets.all(12),
@@ -1055,11 +1240,42 @@ class UserPresensiWidgets {
           Text(jam, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.userTextWhite)),
           const SizedBox(height: 2),
           Text(status, style: const TextStyle(fontSize: 10, color: Color(0xFF10B981), fontWeight: FontWeight.bold)),
-          const SizedBox(height: 6),
-          Text('📍 $jarak', style: const TextStyle(fontSize: 10, color: AppColors.userTextMuted)),
-          Text(koordinat, style: const TextStyle(fontSize: 9.5, color: Color(0xFF6B7280))),
+          if (jarak.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text('📍 $jarak', style: const TextStyle(fontSize: 10, color: AppColors.userTextMuted)),
+          ],
+          if (selfieUrl != null) ...[
+            const SizedBox(height: 8),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: GestureDetector(
+                onTap: () => UserUi.bukaUrl(context, selfieUrl),
+                child: Image.network(
+                  selfieUrl,
+                  height: 90,
+                  width: double.infinity,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) => const Text('Selfie tidak dapat dimuat', style: TextStyle(fontSize: 10, color: AppColors.userTextMuted)),
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );
   }
+}
+
+/// Status GPS di halaman presensi (jarak & akurasi dari titik kantor).
+class InfoGps {
+  final bool mencari;
+  final double? jarak;
+  final double? akurasi;
+  final String? error;
+  final bool bukaPengaturan;
+
+  const InfoGps({this.mencari = false, this.jarak, this.akurasi, this.error, this.bukaPengaturan = false});
+
+  /// Sama dengan aturan server: radius + akurasi GPS (maks 100 m).
+  bool dalamJangkauan(int radius) => jarak != null && jarak! <= radius + (akurasi ?? 20).clamp(0, 100);
 }

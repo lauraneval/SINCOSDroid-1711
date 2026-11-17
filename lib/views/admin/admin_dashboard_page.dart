@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import '../../constants/app_colors.dart';
+import '../../models/admin.dart';
+import '../../services/admin_service.dart';
+import '../../services/api_client.dart';
+import 'admin_common.dart';
 import 'admin_dashboard_widgets.dart';
-import '../login/login_page.dart';
 
 class AdminDashboardPage extends StatefulWidget {
   final String nama;
@@ -22,64 +26,78 @@ class AdminDashboardPage extends StatefulWidget {
 class _AdminDashboardPageState extends State<AdminDashboardPage> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
-  // Filter State Controller & Variabel Sesuai Image 1
+  // Filter State Controller & Variabel Sesuai Image 1 (nilai '' = semua)
   final TextEditingController _searchController = TextEditingController();
-  String _selectedJurusan = 'Semua Jurusan';
-  String _selectedUniversitas = 'Semua Universitas';
-  String _selectedDivisi = 'Semua Divisi';
-  String _selectedJenisKelamin = 'Semua Jenis Kelamin';
+  String _selectedJurusan = '';
+  String _selectedUniversitas = '';
+  String _selectedDivisi = '';
+  String _selectedJenisKelamin = '';
   DateTime? _tanggalMasuk;
   DateTime? _tanggalSelesai;
-  String _selectedTahun = 'Semua Tahun';
-  String _selectedStatus = 'Semua Status';
-  bool _isFilterExpanded = true;
+  String _selectedTahun = '';
+  String _selectedStatus = '';
+  bool _isFilterExpanded = false;
 
-  // Daftar Pilihan Dropdown
-  final List<String> _listJurusan = [
-    'Semua Jurusan',
-    'Sistem Informasi',
-    'Teknik Informatika',
-    'Teknik Elektro',
-    'Teknik Mesin',
-    'Manajemen SDM',
+  ReferensiAdmin? _ref;
+  DashboardAdmin? _data;
+  String? _error;
+  bool _memuat = true;
+
+  // Pilihan dropdown dari referensi API (value, label)
+  List<(String, String)> _opsi(List<ItemRef>? data, String semua) => [('', semua), ...?data?.map((e) => ('${e.id}', e.nama))];
+  List<(String, String)> get _listJurusan => _opsi(_ref?.jurusan, 'Semua Jurusan');
+  List<(String, String)> get _listUniversitas => _opsi(_ref?.universitas, 'Semua Universitas');
+  List<(String, String)> get _listDivisi => _opsi(_ref?.divisi, 'Semua Divisi');
+  final List<(String, String)> _listJenisKelamin = const [('', 'Semua Jenis Kelamin'), ('Laki-laki', 'Laki-laki'), ('Perempuan', 'Perempuan')];
+  List<(String, String)> get _listTahun => [('', 'Semua Tahun'), for (var t = DateTime.now().year + 1; t >= 2023; t--) ('$t', '$t')];
+  final List<(String, String)> _listStatus = const [
+    ('', 'Semua Status'),
+    ('Sedang Magang', 'Aktif'),
+    ('Akan Magang', 'Akan Datang'),
+    ('Selesai Magang', 'Selesai'),
+    ('Menunggu Verifikasi', 'Menunggu Verifikasi'),
   ];
 
-  final List<String> _listUniversitas = [
-    'Semua Universitas',
-    'Telkom University',
-    'Universitas Diponegoro',
-    'Politeknik Negeri Semarang',
-    'Universitas Gadjah Mada',
-  ];
+  Map<String, dynamic> get _filter => {
+        'search': _searchController.text.trim(),
+        'jurusan_id': _selectedJurusan,
+        'universitas_id': _selectedUniversitas,
+        'divisi_id': _selectedDivisi,
+        'jenis_kelamin': _selectedJenisKelamin,
+        'tahun': _selectedTahun,
+        'status': _selectedStatus,
+        if (_tanggalMasuk != null) 'tanggal_mulai': DateFormat('yyyy-MM-dd').format(_tanggalMasuk!),
+        if (_tanggalSelesai != null) 'tanggal_selesai': DateFormat('yyyy-MM-dd').format(_tanggalSelesai!),
+      };
 
-  final List<String> _listDivisi = [
-    'Semua Divisi',
-    'SDM & Umum',
-    'Sistem Informasi',
-    'Pemeliharaan & Enjiniring',
-    'Operasi PLTU',
-  ];
+  @override
+  void initState() {
+    super.initState();
+    _muat();
+  }
 
-  final List<String> _listJenisKelamin = [
-    'Semua Jenis Kelamin',
-    'Laki-laki',
-    'Perempuan',
-  ];
-
-  final List<String> _listTahun = [
-    'Semua Tahun',
-    '2026',
-    '2025',
-    '2024',
-    '2023',
-  ];
-
-  final List<String> _listStatus = [
-    'Semua Status',
-    'Aktif',
-    'Akan Datang',
-    'Selesai',
-  ];
+  Future<void> _muat() async {
+    setState(() {
+      _memuat = true;
+      _error = null;
+    });
+    try {
+      final ref = _ref ?? await AdminService.referensi();
+      final data = await AdminService.dashboard(filter: _filter);
+      if (!mounted) return;
+      setState(() {
+        _ref = ref;
+        _data = data;
+        _memuat = false;
+      });
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = e.message;
+        _memuat = false;
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -130,78 +148,84 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
   void _resetFilter() {
     setState(() {
       _searchController.clear();
-      _selectedJurusan = 'Semua Jurusan';
-      _selectedUniversitas = 'Semua Universitas';
-      _selectedDivisi = 'Semua Divisi';
-      _selectedJenisKelamin = 'Semua Jenis Kelamin';
+      _selectedJurusan = '';
+      _selectedUniversitas = '';
+      _selectedDivisi = '';
+      _selectedJenisKelamin = '';
       _tanggalMasuk = null;
       _tanggalSelesai = null;
-      _selectedTahun = 'Semua Tahun';
-      _selectedStatus = 'Semua Status';
+      _selectedTahun = '';
+      _selectedStatus = '';
     });
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Filter berhasil direset'),
-        backgroundColor: AppColors.adminCyan,
-        duration: Duration(seconds: 2),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
+    _muat();
+    AdminUi.pesan(context, 'Filter berhasil direset');
   }
 
   void _applyFilter() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Filter diterapkan: ${_searchController.text.isNotEmpty ? _searchController.text : "Semua Data"}',
-        ),
-        backgroundColor: AppColors.adminCyan,
-        duration: const Duration(seconds: 2),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
+    FocusScope.of(context).unfocus();
+    _muat();
   }
 
-  void _confirmLogout() {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        title: const Row(
-          children: [
-            Icon(Icons.logout, color: Colors.redAccent),
-            SizedBox(width: 8),
-            Text('Konfirmasi Keluar', style: TextStyle(fontSize: 18)),
-          ],
-        ),
-        content: const Text(
-          'Apakah Anda yakin ingin keluar dari Panel Administrator PLTU?',
-          style: TextStyle(fontSize: 13, height: 1.4),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Batal', style: TextStyle(color: Color(0xFF64748B))),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              Navigator.pushAndRemoveUntil(
-                context,
-                MaterialPageRoute(builder: (_) => const LoginPage()),
-                (route) => false,
-              );
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.redAccent,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+  void _confirmLogout() => AdminUi.keluar(context);
+
+  Widget _konten() {
+    if (_memuat && _data == null) return AdminUi.memuat();
+    if (_error != null && _data == null) return AdminUi.gagal(_error!, _muat);
+    final d = _data!;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (_memuat) const LinearProgressIndicator(color: AppColors.adminCyan, minHeight: 2),
+        if (d.angka('menunggu_verifikasi') > 0) ...[
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFFBEB),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: const Color(0xFFFCD34D)),
             ),
-            child: const Text('Keluar'),
+            child: Row(
+              children: [
+                const Icon(Icons.pending_actions_rounded, color: Color(0xFFD97706), size: 20),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    '${d.angka('menunggu_verifikasi')} pendaftaran menunggu verifikasi. Buka menu Data Mahasiswa untuk menerima atau menolak.',
+                    style: const TextStyle(fontSize: 12, color: Color(0xFF92400E), height: 1.35),
+                  ),
+                ),
+              ],
+            ),
           ),
+          const SizedBox(height: 16),
         ],
-      ),
+        // 4 Summary Stat Cards (Magang Hari Ini, Total Mahasiswa, Akan Datang, Divisi)
+        AdminDashboardWidgets.buildStatCards(
+          magangHariIni: d.angka('magang_hari_ini'),
+          totalMahasiswa: d.angka('total_mahasiswa'),
+          akanDatang: d.angka('akan_datang'),
+          divisiTerlibat: d.angka('divisi_terlibat'),
+          belumSelesai: d.angka('belum_selesai'),
+        ),
+        const SizedBox(height: 16),
+
+        // Grafik 1: Jumlah Mahasiswa per Divisi (Image 2)
+        AdminDashboardWidgets.buildDivisiBarChartCard(data: d.chartDivisi),
+        const SizedBox(height: 16),
+
+        // Grafik 2: Status Magang (Donut Chart - Image 2)
+        AdminDashboardWidgets.buildStatusDonutChartCard(
+          aktif: d.angka('magang_hari_ini'),
+          akanDatang: d.angka('akan_datang'),
+          selesai: d.angka('selesai'),
+        ),
+        const SizedBox(height: 16),
+
+        // Grafik 3: Sebaran Mahasiswa per Universitas (Image 3)
+        AdminDashboardWidgets.buildUniversitasBarChartCard(data: d.chartUniversitas),
+        const SizedBox(height: 24),
+      ],
     );
   }
 
@@ -222,40 +246,26 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
 
           // 2. Konten Utama Dashboard yang Dapat Di-scroll
           Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 16.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Title Card: Dashboard Admin
-                  AdminDashboardWidgets.buildTitleCard(),
-                  const SizedBox(height: 14),
+            child: RefreshIndicator(
+              color: AppColors.adminCyan,
+              onRefresh: _muat,
+              child: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 16.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Title Card: Dashboard Admin
+                    AdminDashboardWidgets.buildTitleCard(),
+                    const SizedBox(height: 14),
 
-                  // Filter Data Mahasiswa Card (Sesuai Image 1)
-                  _buildFilterCard(),
-                  const SizedBox(height: 16),
+                    // Filter Data Mahasiswa Card (Sesuai Image 1)
+                    _buildFilterCard(),
+                    const SizedBox(height: 16),
 
-                  // 4 Summary Stat Cards (Magang Hari Ini, Total Mahasiswa, Akan Datang, Divisi)
-                  AdminDashboardWidgets.buildStatCards(
-                    magangHariIni: 2,
-                    totalMahasiswa: 2,
-                    akanDatang: 0,
-                    divisiTerlibat: 2,
-                  ),
-                  const SizedBox(height: 16),
-
-                  // Grafik 1: Jumlah Mahasiswa per Divisi (Image 2)
-                  AdminDashboardWidgets.buildDivisiBarChartCard(),
-                  const SizedBox(height: 16),
-
-                  // Grafik 2: Status Magang (Donut Chart - Image 2)
-                  AdminDashboardWidgets.buildStatusDonutChartCard(),
-                  const SizedBox(height: 16),
-
-                  // Grafik 3: Sebaran Mahasiswa per Universitas (Image 3)
-                  AdminDashboardWidgets.buildUniversitasBarChartCard(),
-                  const SizedBox(height: 24),
-                ],
+                    _konten(),
+                  ],
+                ),
               ),
             ),
           ),
@@ -538,18 +548,19 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
 
   Widget _buildDropdown({
     required String value,
-    required List<String> items,
+    required List<(String, String)> items,
     required ValueChanged<String?> onChanged,
   }) {
     return DropdownButtonFormField<String>(
-      initialValue: value,
+      key: ValueKey('$value${items.length}'),
+      initialValue: items.any((e) => e.$1 == value) ? value : '',
       isExpanded: true,
       decoration: _inputDecoration(),
       items: items.map((item) {
         return DropdownMenuItem<String>(
-          value: item,
+          value: item.$1,
           child: Text(
-            item,
+            item.$2,
             style: const TextStyle(fontSize: 12.5),
             overflow: TextOverflow.ellipsis,
           ),

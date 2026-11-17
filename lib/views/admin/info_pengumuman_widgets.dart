@@ -17,6 +17,8 @@ class InfoPengumumanWidgets {
     required VoidCallback onPickJamMasuk,
     required VoidCallback onPickJamPulang,
     required VoidCallback onSavePengaturan,
+    // Website & media sosial (label, controller) — tampil di Info Perusahaan peserta
+    List<(String, TextEditingController)> tautan = const [],
   }) {
     return Container(
       padding: const EdgeInsets.all(16),
@@ -114,6 +116,10 @@ class InfoPengumumanWidgets {
 
           // Alamat Lengkap Perusahaan
           _buildUnderlineInput('Alamat Lengkap Perusahaan', alamatCtrl, maxLines: 2),
+          for (final (label, ctrl) in tautan) ...[
+            const SizedBox(height: 12),
+            _buildUnderlineInput(label, ctrl, keyboardType: TextInputType.url),
+          ],
           const SizedBox(height: 18),
 
           // Tombol Simpan Pengaturan
@@ -451,7 +457,10 @@ class InfoPengumumanWidgets {
                   initialValue: kategori,
                   isExpanded: true,
                   decoration: const InputDecoration(border: OutlineInputBorder(), contentPadding: EdgeInsets.all(10)),
-                  items: ['Tata Tertib', 'Prosedur K3', 'Kontak Penting', 'Pengumuman'].map((e) => DropdownMenuItem(value: e, child: Text(e))).toList(),
+                  // Kategori sama dengan web (Pengumuman dikirim sebagai notifikasi ke semua peserta)
+                  items: ['Tata Tertib', 'Prosedur K3', 'Kontak Penting', 'Pengumuman', 'Umum', 'Dokumen & Panduan']
+                      .map((e) => DropdownMenuItem(value: e, child: Text(e)))
+                      .toList(),
                   onChanged: (v) {
                     if (v != null) setModalState(() => kategori = v);
                   },
@@ -496,15 +505,15 @@ class InfoPengumumanWidgets {
                       child: const Text('Batal'),
                     ),
                     ElevatedButton(
-                      onPressed: () {
-                        if (judulCtrl.text.trim().isEmpty) return;
-                        onSave({
+                      onPressed: () async {
+                        if (judulCtrl.text.trim().isEmpty || ringkasanCtrl.text.trim().isEmpty) return;
+                        // onSave boleh Future<bool>: modal ditutup bila tidak false
+                        final hasil = await onSave({
                           'kategori': kategori,
                           'judul': judulCtrl.text.trim(),
                           'ringkasan': ringkasanCtrl.text.trim(),
-                          'tanggal': '03/11/2026',
                         });
-                        Navigator.pop(ctx);
+                        if (hasil != false && ctx.mounted) Navigator.pop(ctx);
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.adminCyan,

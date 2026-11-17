@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import '../../constants/app_colors.dart';
+import '../../models/admin.dart';
+import '../../services/admin_service.dart';
+import '../../services/api_client.dart';
+import '../../utils/lampiran.dart';
+import 'admin_common.dart';
 import 'admin_dashboard_widgets.dart';
-import '../login/login_page.dart';
 
 class DokumenVerifikasiPage extends StatefulWidget {
   const DokumenVerifikasiPage({super.key});
@@ -24,59 +28,62 @@ class _DokumenVerifikasiPageState extends State<DokumenVerifikasiPage> {
   String _selectedJenisKelamin = 'Semua';
   String _selectedUrutan = 'Terbaru Ditambahkan';
 
-  final List<String> _listStatus = ['Semua Status', 'Pending', 'Terverifikasi', 'Ditolak'];
-  final List<String> _listUniversitas = [
-    'Semua Universitas',
-    'Telkom University',
-    'Universitas Diponegoro',
-    'Politeknik Negeri Semarang',
-    'Universitas Gadjah Mada',
-  ];
-  final List<String> _listJurusan = [
-    'Semua Jurusan',
-    'S1 Sistem Informasi',
-    'S1 Informatika',
-    'Teknik Elektro',
-    'Teknik Mesin',
-  ];
-  final List<String> _listDivisi = [
-    'Semua Divisi',
-    'SDM & Umum',
-    'Sistem Informasi',
-    'Pemeliharaan & Enjiniring',
-    'Operasi PLTU',
-  ];
+  final List<String> _listStatus = ['Semua Status', 'Pending', 'Terverifikasi'];
+  ReferensiAdmin? _ref;
+  List<String> _nama(String semua, List<ItemRef>? data) => [semua, ...?data?.map((e) => e.nama)];
+  List<String> get _listUniversitas => _nama('Semua Universitas', _ref?.universitas);
+  List<String> get _listJurusan => _nama('Semua Jurusan', _ref?.jurusan);
+  List<String> get _listDivisi => _nama('Semua Divisi', _ref?.divisi);
   final List<String> _listJenisKelamin = ['Semua', 'Laki-laki', 'Perempuan'];
   final List<String> _listUrutan = ['Terbaru Ditambahkan', 'Nama (A-Z)', 'NIM'];
 
-  // Data Dokumen Mahasiswa (Sesuai Image 2)
-  late List<Map<String, dynamic>> _dataDokumen;
+  // Data Dokumen Mahasiswa dari API (status: Terverifikasi = surat balasan sudah dikirim)
+  final List<Map<String, dynamic>> _dataDokumen = [];
+  bool _memuat = true;
+  String? _error;
 
   @override
   void initState() {
     super.initState();
-    _dataDokumen = [
-      {
-        'nim': '2311102002',
-        'nama': 'Siti Nurhaliza',
-        'universitas': 'Telkom University',
-        'prodi': 'S1 Sistem Informasi',
-        'divisi': 'SDM & Umum',
-        'email': 'siti.nurhaliza@pltu.com',
-        'status': 'Pending',
-        'suratBalasan': null,
-      },
-      {
-        'nim': '2311102001',
-        'nama': 'Rian Pratama',
-        'universitas': 'Telkom University',
-        'prodi': 'S1 Informatika',
-        'divisi': 'Sistem Informasi',
-        'email': 'rian.pratama@pltu.com',
-        'status': 'Pending',
-        'suratBalasan': null,
-      },
-    ];
+    _muat();
+  }
+
+  Map<String, dynamic> _baris(Pengajuan p) => {
+        ...AdminUi.mapPengajuan(p),
+        'prodi': p.mahasiswa?.jurusan ?? '-',
+        'status': p.suratTerkirim ? 'Terverifikasi' : 'Pending',
+        'suratBalasan': p.suratBalasanUrl,
+      };
+
+  Future<void> _muat() async {
+    setState(() {
+      _memuat = true;
+      _error = null;
+    });
+    try {
+      _ref ??= await AdminService.referensi();
+      final semua = <Pengajuan>[];
+      var page = 1;
+      while (true) {
+        final h = await AdminService.dokumen(page: page);
+        semua.addAll(h.items);
+        if (!h.adaLagi || page >= 20) break;
+        page++;
+      }
+      if (!mounted) return;
+      setState(() {
+        _dataDokumen
+          ..clear()
+          ..addAll(semua.where((p) => p.status != 'Ditolak').map(_baris));
+        _memuat = false;
+      });
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = e.message;
+        _memuat = false;
+      });
+    }
   }
 
   @override
@@ -85,30 +92,7 @@ class _DokumenVerifikasiPageState extends State<DokumenVerifikasiPage> {
     super.dispose();
   }
 
-  void _confirmLogout() {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Konfirmasi Keluar'),
-        content: const Text('Apakah Anda yakin ingin keluar?'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Batal')),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              Navigator.pushAndRemoveUntil(
-                context,
-                MaterialPageRoute(builder: (_) => const LoginPage()),
-                (route) => false,
-              );
-            },
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.dangerRed),
-            child: const Text('Keluar', style: TextStyle(color: Colors.white)),
-          ),
-        ],
-      ),
-    );
-  }
+  void _confirmLogout() => AdminUi.keluar(context);
 
   String _formatDate(DateTime? d) {
     if (d == null) return 'Pilih Tanggal';
@@ -172,7 +156,9 @@ class _DokumenVerifikasiPageState extends State<DokumenVerifikasiPage> {
   // Modal Dialog Upload Surat Balasan Sesuai Image 3
   void _bukaModalUploadBalasan(int index) {
     final mhs = _dataDokumen[index];
-    String? selectedFile = mhs['suratBalasan'];
+    LampiranTerpilih? berkas;
+    String? selectedFile;
+    var mengirim = false;
 
     showDialog(
       context: context,
@@ -257,17 +243,14 @@ class _DokumenVerifikasiPageState extends State<DokumenVerifikasiPage> {
 
                       // Dotted Upload Box Sesuai Image 3
                       InkWell(
-                        onTap: () {
-                          setModalState(() {
-                            selectedFile = 'Surat_Balasan_${mhs['nim']}.pdf';
-                          });
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('File PDF surat balasan dipilih'),
-                              duration: Duration(seconds: 1),
-                              behavior: SnackBarBehavior.floating,
-                            ),
-                          );
+                        onTap: () async {
+                          final b = await AdminUi.pilihBerkas(this.context, ekstensi: ['pdf'], maksMb: 4);
+                          if (b != null) {
+                            setModalState(() {
+                              berkas = b;
+                              selectedFile = '${b.nama} (${b.ukuranTeks})';
+                            });
+                          }
                         },
                         borderRadius: BorderRadius.circular(12),
                         child: Container(
@@ -332,22 +315,25 @@ class _DokumenVerifikasiPageState extends State<DokumenVerifikasiPage> {
                           ),
                           const SizedBox(width: 10),
                           ElevatedButton.icon(
-                            onPressed: () {
-                              setState(() {
-                                _dataDokumen[index]['status'] = 'Terverifikasi';
-                                _dataDokumen[index]['suratBalasan'] = selectedFile ?? 'Surat_Balasan.pdf';
-                              });
-                              Navigator.pop(ctx);
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text('Surat balasan untuk ${mhs['nama']} berhasil dikirim!'),
-                                  backgroundColor: AppColors.adminCyan,
-                                  behavior: SnackBarBehavior.floating,
-                                ),
-                              );
-                            },
-                            icon: const Icon(Icons.send_rounded, size: 16),
-                            label: const Text('Simpan & Kirim'),
+                            onPressed: berkas == null || mengirim
+                                ? null
+                                : () async {
+                                    setModalState(() => mengirim = true);
+                                    try {
+                                      final (p, msg) = await AdminService.uploadSuratBalasan(mhs['id'] as int, berkas!);
+                                      if (!mounted) return;
+                                      setState(() => _dataDokumen[index] = _baris(p));
+                                      if (ctx.mounted) Navigator.pop(ctx);
+                                      AdminUi.pesan(this.context, msg);
+                                    } on ApiException catch (e) {
+                                      if (ctx.mounted) setModalState(() => mengirim = false);
+                                      if (mounted) AdminUi.pesan(this.context, e.message, error: true);
+                                    }
+                                  },
+                            icon: mengirim
+                                ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                                : const Icon(Icons.send_rounded, size: 16),
+                            label: Text(mengirim ? 'Mengirim...' : 'Simpan & Kirim'),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppColors.adminCyan,
                               foregroundColor: Colors.white,
@@ -382,9 +368,19 @@ class _DokumenVerifikasiPageState extends State<DokumenVerifikasiPage> {
       final matchesUniv = _selectedUniversitas == 'Semua Universitas' || d['universitas'] == _selectedUniversitas;
       final matchesJurusan = _selectedJurusan == 'Semua Jurusan' || d['prodi'] == _selectedJurusan;
       final matchesDivisi = _selectedDivisi == 'Semua Divisi' || d['divisi'] == _selectedDivisi;
+      final matchesJk = _selectedJenisKelamin == 'Semua' || d['jenisKelamin'] == _selectedJenisKelamin;
+      final mulai = DateTime.tryParse(d['tglMulai'] ?? '');
+      final selesai = DateTime.tryParse(d['tglSelesai'] ?? '');
+      final matchesMulai = _tglMulai == null || (mulai != null && !mulai.isBefore(_tglMulai!));
+      final matchesSelesai = _tglSelesai == null || (selesai != null && !selesai.isAfter(_tglSelesai!));
 
-      return matchesSearch && matchesStatus && matchesUniv && matchesJurusan && matchesDivisi;
-    }).toList();
+      return matchesSearch && matchesStatus && matchesUniv && matchesJurusan && matchesDivisi && matchesJk && matchesMulai && matchesSelesai;
+    }).toList()
+      ..sort((a, b) => switch (_selectedUrutan) {
+            'Nama (A-Z)' => '${a['nama']}'.toLowerCase().compareTo('${b['nama']}'.toLowerCase()),
+            'NIM' => '${a['nim']}'.compareTo('${b['nim']}'),
+            _ => (b['id'] as int).compareTo(a['id'] as int),
+          });
   }
 
   @override
@@ -410,11 +406,17 @@ class _DokumenVerifikasiPageState extends State<DokumenVerifikasiPage> {
 
           // 2. Konten Scrollable
           Expanded(
-            child: SingleChildScrollView(
+            child: RefreshIndicator(
+              color: AppColors.adminCyan,
+              onRefresh: _muat,
+              child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  if (_memuat && _dataDokumen.isEmpty) AdminUi.memuat(),
+                  if (_error != null && _dataDokumen.isEmpty) AdminUi.gagal(_error!, _muat),
                   // ==========================================
                   // 3 SUMMARY STAT CARDS (Sesuai Image 1)
                   // ==========================================
@@ -434,6 +436,7 @@ class _DokumenVerifikasiPageState extends State<DokumenVerifikasiPage> {
                   const SizedBox(height: 24),
                 ],
               ),
+            ),
             ),
           ),
         ],
@@ -687,14 +690,9 @@ class _DokumenVerifikasiPageState extends State<DokumenVerifikasiPage> {
               const SizedBox(width: 10),
               ElevatedButton.icon(
                 onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Filter dokumen diterapkan'),
-                      backgroundColor: AppColors.adminCyan,
-                      duration: Duration(seconds: 1),
-                      behavior: SnackBarBehavior.floating,
-                    ),
-                  );
+                  FocusScope.of(context).unfocus();
+                  setState(() {});
+                  AdminUi.pesan(context, 'Filter dokumen diterapkan');
                 },
                 icon: const Icon(Icons.filter_alt, size: 16),
                 label: const Text('Terapkan Filter'),
@@ -818,16 +816,35 @@ class _DokumenVerifikasiPageState extends State<DokumenVerifikasiPage> {
                       ),
                     )),
                     // Aksi Dokumen [Upload Balasan] Sesuai Image 2
-                    DataCell(ElevatedButton.icon(
-                      onPressed: () => _bukaModalUploadBalasan(idx),
-                      icon: const Icon(Icons.file_upload_outlined, size: 15),
-                      label: const Text('Upload Balasan', style: TextStyle(fontSize: 11.5)),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.adminCyan,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-                      ),
+                    DataCell(Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (d['suratBalasan'] != null) ...[
+                          OutlinedButton.icon(
+                            onPressed: () => AdminUi.bukaUrl(context, d['suratBalasan']),
+                            icon: const Icon(Icons.visibility_outlined, size: 15),
+                            label: const Text('Lihat', style: TextStyle(fontSize: 11.5)),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: AppColors.adminCyan,
+                              side: const BorderSide(color: AppColors.adminCyan),
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                        ],
+                        ElevatedButton.icon(
+                          onPressed: () => _bukaModalUploadBalasan(_dataDokumen.indexOf(d)),
+                          icon: const Icon(Icons.file_upload_outlined, size: 15),
+                          label: Text(d['suratBalasan'] != null ? 'Ganti Surat' : 'Upload Balasan', style: const TextStyle(fontSize: 11.5)),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.adminCyan,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                          ),
+                        ),
+                      ],
                     )),
                   ],
                 );

@@ -701,7 +701,7 @@ class ChatbotFaqWidgets {
                             initialValue: kategori,
                             isExpanded: true,
                             decoration: const InputDecoration(border: OutlineInputBorder(), contentPadding: EdgeInsets.all(8)),
-                            items: ['Umum', 'Pendaftaran', 'Pelaksanaan', 'Aturan', 'Kontak'].map((e) => DropdownMenuItem(value: e, child: Text(e))).toList(),
+                            items: {'Umum', 'Pendaftaran', 'Pelaksanaan', 'Aturan', 'Kontak', kategori}.map((e) => DropdownMenuItem(value: e, child: Text(e))).toList(),
                             onChanged: (v) {
                               if (v != null) setModalState(() => kategori = v);
                             },
@@ -786,9 +786,10 @@ class ChatbotFaqWidgets {
                       child: const Text('Batal'),
                     ),
                     ElevatedButton(
-                      onPressed: () {
-                        if (pertanyaanCtrl.text.trim().isEmpty) return;
-                        onSave({
+                      onPressed: () async {
+                        if (kodeCtrl.text.trim().isEmpty || pertanyaanCtrl.text.trim().isEmpty || jawabanCtrl.text.trim().isEmpty) return;
+                        // onSave boleh Future<bool>: modal ditutup bila tidak false
+                        final hasil = await onSave({
                           'kode': kodeCtrl.text.trim(),
                           'kategori': kategori,
                           'pertanyaan': pertanyaanCtrl.text.trim(),
@@ -797,7 +798,7 @@ class ChatbotFaqWidgets {
                           'status': status,
                           'klik': isEdit ? item['klik'] : 0,
                         });
-                        Navigator.pop(ctx);
+                        if (hasil != false && ctx.mounted) Navigator.pop(ctx);
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.adminCyan,

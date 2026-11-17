@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../common/app_header_bar.dart';
 import '../../../constants/app_colors.dart';
 
 /// ============================================================================
@@ -30,40 +31,7 @@ class UserProfilWidgets {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                IconButton(
-                  icon: const Icon(Icons.arrow_back, color: AppColors.userTextWhite, size: 20),
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
-                  tooltip: 'Kembali',
-                  onPressed: onBack,
-                ),
-                const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
-                  child: Image.asset('assets/logo-pln.png', height: 20, fit: BoxFit.contain),
-                ),
-                const Spacer(),
-                CircleAvatar(
-                  radius: 13,
-                  backgroundColor: AppColors.userLimeAccent,
-                  child: Text(
-                    nama.isNotEmpty ? nama[0].toUpperCase() : 'R',
-                    style: const TextStyle(color: Color(0xFF181B20), fontSize: 11, fontWeight: FontWeight.bold),
-                  ),
-                ),
-                const SizedBox(width: 6),
-                IconButton(
-                  icon: const Icon(Icons.menu_rounded, color: AppColors.userTextWhite, size: 22),
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
-                  tooltip: 'Menu Utama',
-                  onPressed: () => scaffoldKey.currentState?.openEndDrawer(),
-                ),
-              ],
-            ),
+            AppHeaderBar(onBack: onBack),
             const SizedBox(height: 12),
             const Text(
               'Profil Saya & Data Penempatan',
@@ -122,7 +90,7 @@ class UserProfilWidgets {
             children: [
               CircleAvatar(
                 radius: 28,
-                backgroundColor: const Color(0xFF2E3820),
+                backgroundColor: const Color(0xFFE6F4EA),
                 child: Text(
                   nama.isNotEmpty ? nama[0].toUpperCase() : 'R',
                   style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: AppColors.userLimeAccent),
@@ -250,7 +218,7 @@ class UserProfilWidgets {
             style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: AppColors.userTextWhite),
           ),
           const SizedBox(height: 4),
-          _buildInputField(controller: phoneCtrl, hint: '081234567801'),
+          _buildInputField(controller: phoneCtrl, hint: '08xxxxxxxxxx'),
           const SizedBox(height: 12),
 
           // 2. Nama Kontak Darurat (Orang Tua / Wali) *
@@ -259,7 +227,7 @@ class UserProfilWidgets {
             style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: AppColors.userTextWhite),
           ),
           const SizedBox(height: 4),
-          _buildInputField(controller: daruratNamaCtrl, hint: 'Bapak Joko Pratama (Orang Tua)'),
+          _buildInputField(controller: daruratNamaCtrl, hint: 'Nama orang tua / wali'),
           const SizedBox(height: 12),
 
           // 3. Nomor Telepon Kontak Darurat *
@@ -268,7 +236,7 @@ class UserProfilWidgets {
             style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: AppColors.userTextWhite),
           ),
           const SizedBox(height: 4),
-          _buildInputField(controller: daruratPhoneCtrl, hint: '081298765001'),
+          _buildInputField(controller: daruratPhoneCtrl, hint: '08xxxxxxxxxx'),
           const SizedBox(height: 6),
           const Text(
             'Nomor ini akan dihubungi pihak perusahaan dalam kondisi mendesak atau darurat.',
@@ -285,7 +253,7 @@ class UserProfilWidgets {
               label: const Text('Simpan Perubahan Kontak', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.userLimeAccent,
-                foregroundColor: const Color(0xFF181B20),
+                foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
               ),

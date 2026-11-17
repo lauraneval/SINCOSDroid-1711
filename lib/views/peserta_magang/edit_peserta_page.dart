@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import '../../constants/app_colors.dart';
 import 'edit_peserta_widgets.dart';
+import '../../services/admin_service.dart';
+import '../../services/api_client.dart';
+import '../../utils/lampiran.dart';
+import '../admin/admin_common.dart';
 
 class EditPesertaPage extends StatefulWidget {
   final Map<String, dynamic> peserta;
@@ -44,22 +48,33 @@ class _EditPesertaPageState extends State<EditPesertaPage> {
 
   // Daftar Opsi Dropdown (Termasuk opsi tambah baru sesuai Gambar 1)
   final _genderList = ['Perempuan', 'Laki-laki'];
-  final _kampusList = [
-    'Telkom University',
-    'Universitas Diponegoro',
-    'Institut Teknologi Bandung',
-    'Universitas Gadjah Mada',
-    '+ Tambah Kampus Baru...',
-  ];
-  final _prodiList = [
-    'S1 Sistem Informasi',
-    'S1 Informatika',
-    'D3 Teknik Informatika',
-    'S1 Teknik Elektro',
-    '+ Tambah Jurusan Baru...',
-  ];
-  final _divisiList = ['SDM & Umum', 'Sistem Informasi', 'Operasi & Pemeliharaan', 'Belum Diatur'];
-  final _pembimbingList = ['Budi Santoso, S.T.', 'Kang Cihuy', 'Belum Ditentukan'];
+  // Opsi dari referensi API (nilai saat ini disisipkan di initState agar dropdown selalu valid)
+  final List<String> _kampusList = ['+ Tambah Kampus Baru...'];
+  final List<String> _prodiList = ['+ Tambah Jurusan Baru...'];
+  final List<String> _divisiList = [];
+  final List<String> _pembimbingList = ['Belum Ditentukan'];
+  Map<String, dynamic> _ref = {};
+  bool _menyimpan = false;
+
+  // Berkas pengganti dari pemilih file
+  LampiranTerpilih? _berkasCv;
+  LampiranTerpilih? _berkasProposal;
+  LampiranTerpilih? _berkasSurat;
+
+  static void _sisip(List<String> list, dynamic data, {bool diAkhir = false}) {
+    for (final e in (data as List? ?? [])) {
+      final n = (e as Map<String, dynamic>)['nama'] as String? ?? '';
+      if (n.isEmpty || list.contains(n)) continue;
+      diAkhir ? list.add(n) : list.insert(list.length - 1, n);
+    }
+  }
+
+  String? _idDari(String kunci, String nama) {
+    for (final e in (_ref[kunci] as List? ?? [])) {
+      if ((e as Map<String, dynamic>)['nama'] == nama) return '${e['id']}';
+    }
+    return null;
+  }
   final _statusList = ['Sedang Magang', 'Akan Magang', 'Selesai Magang'];
 
   @override
@@ -69,13 +84,13 @@ class _EditPesertaPageState extends State<EditPesertaPage> {
 
     _namaCtrl = TextEditingController(text: p['nama'] ?? '');
     _nimCtrl = TextEditingController(text: p['nim'] ?? '');
-    _emailCtrl = TextEditingController(text: p['email'] ?? 'siti.nurhaliza@pltu.com');
-    _noHpCtrl = TextEditingController(text: p['noHp'] ?? '081234567802');
-    _kontakDaruratCtrl = TextEditingController(text: p['kontakDarurat'] ?? 'Ibu Sri Wahyuni (Orang Tua)');
-    _noHpDaruratCtrl = TextEditingController(text: p['noHpDarurat'] ?? '081298765002');
+    _emailCtrl = TextEditingController(text: p['email'] ?? '');
+    _noHpCtrl = TextEditingController(text: p['noHp'] ?? '');
+    _kontakDaruratCtrl = TextEditingController(text: p['kontakDarurat'] ?? '');
+    _noHpDaruratCtrl = TextEditingController(text: p['noHpDarurat'] ?? '');
 
-    _tglMulaiCtrl = TextEditingController(text: p['tglMulai'] ?? '2026-10-01');
-    _tglSelesaiCtrl = TextEditingController(text: p['tglSelesai'] ?? '2027-01-31');
+    _tglMulaiCtrl = TextEditingController(text: p['tglMulai'] ?? '');
+    _tglSelesaiCtrl = TextEditingController(text: p['tglSelesai'] ?? '');
 
     _selectedGender = p['jenisKelamin'] ?? 'Perempuan';
     if (!_genderList.contains(_selectedGender)) _genderList.insert(0, _selectedGender);
@@ -93,7 +108,20 @@ class _EditPesertaPageState extends State<EditPesertaPage> {
     if (!_pembimbingList.contains(_selectedPembimbing)) _pembimbingList.add(_selectedPembimbing);
 
     _selectedStatus = p['status'] ?? 'Sedang Magang';
-    if (!_statusList.contains(_selectedStatus)) _statusList.add(_selectedStatus);
+    if (!_statusList.contains(_selectedStatus)) _selectedStatus = 'Sedang Magang';
+
+    SuperAdminService.referensi().then((d) {
+      if (!mounted) return;
+      setState(() {
+        _ref = d;
+        _sisip(_kampusList, d['universitas']);
+        _sisip(_prodiList, d['jurusan']);
+        _sisip(_divisiList, d['divisi'], diAkhir: true);
+        _sisip(_pembimbingList, d['pembimbing'], diAkhir: true);
+      });
+    }).catchError((e) {
+      if (mounted) AdminUi.pesan(context, 'Gagal memuat pilihan: $e', error: true);
+    });
   }
 
   @override
@@ -111,60 +139,80 @@ class _EditPesertaPageState extends State<EditPesertaPage> {
     super.dispose();
   }
 
-  void _simpanPerubahan() {
-    final updated = Map<String, dynamic>.from(widget.peserta);
-    updated['nama'] = _namaCtrl.text.trim();
-    updated['nim'] = _nimCtrl.text.trim();
-    updated['email'] = _emailCtrl.text.trim();
-    updated['noHp'] = _noHpCtrl.text.trim();
-    updated['kontakDarurat'] = _kontakDaruratCtrl.text.trim();
-    updated['noHpDarurat'] = _noHpDaruratCtrl.text.trim();
-    updated['jenisKelamin'] = _selectedGender;
-
-    // Jika memilih tambah baru, gunakan teks yang diketik pengguna
-    if (_selectedKampus == '+ Tambah Kampus Baru...' && _kampusBaruCtrl.text.trim().isNotEmpty) {
-      updated['kampus'] = _kampusBaruCtrl.text.trim();
-    } else {
-      updated['kampus'] = _selectedKampus;
+  Future<void> _simpanPerubahan() async {
+    final kampusBaru = _selectedKampus == '+ Tambah Kampus Baru...';
+    final prodiBaru = _selectedProdi == '+ Tambah Jurusan Baru...';
+    final univ = kampusBaru ? 'new' : _idDari('universitas', _selectedKampus);
+    final jurusan = prodiBaru ? 'new' : _idDari('jurusan', _selectedProdi);
+    final divisi = _idDari('divisi', _selectedDivisi);
+    final mulai = DateTime.tryParse(_tglMulaiCtrl.text.trim());
+    final selesai = DateTime.tryParse(_tglSelesaiCtrl.text.trim());
+    String? salah;
+    if (_namaCtrl.text.trim().isEmpty || _nimCtrl.text.trim().isEmpty || _emailCtrl.text.trim().isEmpty || _noHpCtrl.text.trim().isEmpty) {
+      salah = 'Nama, NIM, email, dan No. HP wajib diisi.';
+    } else if ((kampusBaru && _kampusBaruCtrl.text.trim().isEmpty) || (prodiBaru && _prodiBaruCtrl.text.trim().isEmpty)) {
+      salah = 'Isi nama kampus / jurusan baru.';
+    } else if (univ == null || jurusan == null || divisi == null) {
+      salah = _ref.isEmpty ? 'Pilihan masih dimuat, coba lagi sebentar.' : 'Pilih kampus, jurusan, dan divisi.';
+    } else if (mulai == null || selesai == null || selesai.isBefore(mulai)) {
+      salah = 'Tanggal harus format YYYY-MM-DD dan selesai tidak sebelum mulai.';
     }
-
-    if (_selectedProdi == '+ Tambah Jurusan Baru...' && _prodiBaruCtrl.text.trim().isNotEmpty) {
-      updated['prodi'] = _prodiBaruCtrl.text.trim();
-    } else {
-      updated['prodi'] = _selectedProdi;
+    if (salah != null) {
+      AdminUi.pesan(context, salah, error: true);
+      return;
     }
+    final pembimbing = _idDari('pembimbing', _selectedPembimbing);
 
-    updated['divisi'] = _selectedDivisi;
-    updated['pembimbing'] = _selectedPembimbing;
-    updated['status'] = _selectedStatus;
-    updated['tglMulai'] = _tglMulaiCtrl.text.trim();
-    updated['tglSelesai'] = _tglSelesaiCtrl.text.trim();
+    final f = FormMahasiswa()
+      ..nama = _namaCtrl.text
+      ..nim = _nimCtrl.text
+      ..jenisKelamin = _selectedGender
+      ..email = _emailCtrl.text
+      ..telepon = _noHpCtrl.text
+      ..kontakDaruratNama = _kontakDaruratCtrl.text.trim().isEmpty ? null : _kontakDaruratCtrl.text.trim()
+      ..kontakDaruratTelepon = _noHpDaruratCtrl.text.trim().isEmpty ? null : _noHpDaruratCtrl.text.trim()
+      ..universitasId = univ!
+      ..universitasBaru = kampusBaru ? _kampusBaruCtrl.text.trim() : null
+      ..jurusanId = jurusan!
+      ..jurusanBaru = prodiBaru ? _prodiBaruCtrl.text.trim() : null
+      ..divisiId = divisi!
+      ..pembimbingId = pembimbing != null ? int.parse(pembimbing) : null
+      ..mulai = mulai
+      ..selesai = selesai
+      ..status = _selectedStatus
+      ..suratPermohonan = _berkasSurat
+      ..proposal = _berkasProposal
+      ..cv = _berkasCv;
 
-    if (_cvFileName != null) updated['cvFile'] = _cvFileName;
-    if (_proposalFileName != null) updated['proposalFile'] = _proposalFileName;
-    if (_suratPengantarFileName != null) updated['suratPengantarFile'] = _suratPengantarFileName;
-
-    Navigator.pop(context, updated);
+    setState(() => _menyimpan = true);
+    try {
+      final (p, msg) = await SuperAdminService.editPeserta(widget.peserta['id'] as int, f);
+      if (!mounted) return;
+      AdminUi.pesan(context, msg);
+      Navigator.pop(context, AdminUi.mapPeserta(p));
+    } on ApiException catch (e) {
+      if (mounted) AdminUi.pesan(context, e.message, error: true);
+    } finally {
+      if (mounted) setState(() => _menyimpan = false);
+    }
   }
 
-  void _pilihDokumen(String tipeDokumen) {
+  Future<void> _pilihDokumen(String tipeDokumen) async {
+    final ekstensi = tipeDokumen == 'Surat' ? ['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png'] : ['pdf', 'doc', 'docx'];
+    final b = await AdminUi.pilihBerkas(context, ekstensi: ekstensi, maksMb: 5);
+    if (b == null) return;
     setState(() {
       if (tipeDokumen == 'CV') {
-        _cvFileName = 'CV_${_namaCtrl.text.replaceAll(' ', '_')}_Baru.pdf';
+        _berkasCv = b;
+        _cvFileName = b.nama;
       } else if (tipeDokumen == 'Proposal') {
-        _proposalFileName = 'Proposal_Magang_${_namaCtrl.text.replaceAll(' ', '_')}.pdf';
-      } else if (tipeDokumen == 'Surat') {
-        _suratPengantarFileName = 'Surat_Pengantar_${_namaCtrl.text.replaceAll(' ', '_')}.pdf';
+        _berkasProposal = b;
+        _proposalFileName = b.nama;
+      } else {
+        _berkasSurat = b;
+        _suratPengantarFileName = b.nama;
       }
     });
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Berkas $tipeDokumen berhasil dipilih!'),
-        duration: const Duration(seconds: 1),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
   }
 
   @override
@@ -349,7 +397,7 @@ class _EditPesertaPageState extends State<EditPesertaPage> {
                 Expanded(
                   flex: 2,
                   child: ElevatedButton.icon(
-                    onPressed: _simpanPerubahan,
+                    onPressed: _menyimpan ? null : _simpanPerubahan,
                     icon: const Icon(Icons.save, size: 18, color: Colors.white),
                     label: const Text('Simpan Perubahan', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
                     style: ElevatedButton.styleFrom(

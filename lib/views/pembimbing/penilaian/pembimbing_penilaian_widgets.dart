@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../common/app_header_bar.dart';
+import '../../../utils/formatters.dart';
 import 'package:flutter/services.dart';
 import '../../../constants/app_colors.dart';
 
@@ -42,77 +44,7 @@ class PembimbingPenilaianWidgets {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Baris Atas: Tombol Back, Logo PLN, Badge Akun, Tombol Hamburger Drawer
-            Row(
-              children: [
-                IconButton(
-                  icon: const Icon(Icons.arrow_back, color: Color(0xFF1E293B), size: 20),
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
-                  tooltip: 'Kembali',
-                  onPressed: onBack,
-                ),
-                const SizedBox(width: 8),
-                // Logo resmi PLN Indonesia Power
-                Image.asset(
-                  'assets/logo-pln.png',
-                  height: 24,
-                  fit: BoxFit.contain,
-                ),
-                const Spacer(),
-
-                // Badge Profil Pembimbing (Avatar initial 'K' + Nama)
-                Flexible(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF1F5F9),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: const Color(0xFFE2E8F0)),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        CircleAvatar(
-                          radius: 12,
-                          backgroundColor: AppColors.adminCyan,
-                          child: Text(
-                            nama.isNotEmpty ? nama[0].toUpperCase() : 'K',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        Flexible(
-                          child: Text(
-                            nama,
-                            style: const TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF1E293B),
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 4),
-
-                // Tombol Hamburger untuk membuka Sidebar Menu
-                IconButton(
-                  icon: const Icon(Icons.menu, color: Color(0xFF1E293B), size: 22),
-                  tooltip: 'Menu Pembimbing',
-                  padding: const EdgeInsets.all(6),
-                  constraints: const BoxConstraints(),
-                  onPressed: () => scaffoldKey.currentState?.openEndDrawer(),
-                ),
-              ],
-            ),
+            AppHeaderBar(onBack: onBack),
             const SizedBox(height: 14),
 
             // Judul & Subjudul Menu Penilaian Akhir Magang (Sesuai Gambar 1)
@@ -509,7 +441,7 @@ class PembimbingPenilaianWidgets {
     required VoidCallback onDetail,
     required VoidCallback onEdit,
     required VoidCallback onPublish,
-    required VoidCallback onDelete,
+    VoidCallback? onDelete,
   }) {
     final String nama = data['nama'] ?? '-';
     final String nim = data['nim'] ?? '-';
@@ -678,7 +610,7 @@ class PembimbingPenilaianWidgets {
                         textBaseline: TextBaseline.alphabetic,
                         children: [
                           Text(
-                            skorAkhir.toStringAsFixed(1),
+                            Fmt.skor(skorAkhir),
                             style: const TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
@@ -713,14 +645,15 @@ class PembimbingPenilaianWidgets {
               spacing: 6,
               runSpacing: 6,
               children: [
-                // Tombol Hapus
-                IconButton(
-                  icon: const Icon(Icons.delete_outline_rounded, size: 18, color: Color(0xFFEF4444)),
-                  tooltip: 'Hapus Penilaian',
-                  constraints: const BoxConstraints(),
-                  padding: const EdgeInsets.all(6),
-                  onPressed: onDelete,
-                ),
+                // Tombol Hapus (web pembimbing tidak menyediakan hapus penilaian)
+                if (onDelete != null)
+                  IconButton(
+                    icon: const Icon(Icons.delete_outline_rounded, size: 18, color: Color(0xFFEF4444)),
+                    tooltip: 'Hapus Penilaian',
+                    constraints: const BoxConstraints(),
+                    padding: const EdgeInsets.all(6),
+                    onPressed: onDelete,
+                  ),
 
                 // Tombol Lihat Detail
                 OutlinedButton.icon(
@@ -827,7 +760,9 @@ class PembimbingPenilaianWidgets {
   static void showInputModal({
     required BuildContext context,
     Map<String, dynamic>? initialData,
-    required Function(Map<String, dynamic> result, bool publishImmediately) onSave,
+    required List<Map<String, dynamic>> daftarMahasiswa,
+    int? mahasiswaIdAwal,
+    required Future<String?> Function(Map<String, dynamic> result, bool publishImmediately) onSave,
   }) {
     showModalBottomSheet(
       context: context,
@@ -835,6 +770,8 @@ class PembimbingPenilaianWidgets {
       backgroundColor: Colors.transparent,
       builder: (ctx) => _InputPenilaianModalContent(
         initialData: initialData,
+        daftarMahasiswa: daftarMahasiswa,
+        mahasiswaIdAwal: mahasiswaIdAwal,
         onSave: onSave,
       ),
     );
@@ -866,10 +803,18 @@ class PembimbingPenilaianWidgets {
 /// - Memvalidasi nilai tidak melebihi skala 100
 class _InputPenilaianModalContent extends StatefulWidget {
   final Map<String, dynamic>? initialData;
-  final Function(Map<String, dynamic> result, bool publishImmediately) onSave;
+
+  /// Mahasiswa bimbingan dari API: {id, label}
+  final List<Map<String, dynamic>> daftarMahasiswa;
+  final int? mahasiswaIdAwal;
+
+  /// Kirim ke server; kembalikan null jika berhasil, atau pesan error.
+  final Future<String?> Function(Map<String, dynamic> result, bool publishImmediately) onSave;
 
   const _InputPenilaianModalContent({
     this.initialData,
+    required this.daftarMahasiswa,
+    this.mahasiswaIdAwal,
     required this.onSave,
   });
 
@@ -879,12 +824,10 @@ class _InputPenilaianModalContent extends StatefulWidget {
 
 class _InputPenilaianModalContentState extends State<_InputPenilaianModalContent> {
   // Mahasiswa Bimbingan yang dapat dipilih (Sesuai Gambar 2: Pilih Mahasiswa PKL)
-  final List<String> _daftarMahasiswa = [
-    'Rian Pratama - 2311102001 (Sistem Informasi)',
-    'Sarah Amanda - 2311102002 (Teknik Elektro)',
-  ];
+  List<String> get _daftarMahasiswa => widget.daftarMahasiswa.map((m) => m['label'] as String).toList();
 
   late String? _selectedMahasiswa;
+  bool _menyimpan = false;
   late DateTime _selectedDate;
 
   // Controllers untuk 6 komponen penilaian (Skala 0 - 100)
@@ -907,8 +850,13 @@ class _InputPenilaianModalContentState extends State<_InputPenilaianModalContent
     super.initState();
     final init = widget.initialData;
 
-    _selectedMahasiswa = init != null ? '${init['nama']} - ${init['nim']} (${init['divisi']})' : _daftarMahasiswa.first;
-    _selectedDate = DateTime(2026, 11, 5);
+    final idAwal = (init?['mahasiswaId'] as int?) ?? widget.mahasiswaIdAwal;
+    final awal = widget.daftarMahasiswa.where((m) => m['id'] == idAwal).toList();
+    _selectedMahasiswa = awal.isNotEmpty
+        ? awal.first['label'] as String
+        : (_daftarMahasiswa.isNotEmpty ? _daftarMahasiswa.first : null);
+    final hariIni = DateTime.now();
+    _selectedDate = DateTime.tryParse(init?['tglEvaluasi'] as String? ?? '') ?? DateTime(hariIni.year, hariIni.month, hariIni.day);
 
     _kedisiplinanCtrl = TextEditingController(text: init?['nilaiKedisiplinan']?.toString() ?? '');
     _teknisCtrl = TextEditingController(text: init?['nilaiTeknis']?.toString() ?? '');
@@ -918,7 +866,7 @@ class _InputPenilaianModalContentState extends State<_InputPenilaianModalContent
     _tanggungJawabCtrl = TextEditingController(text: init?['nilaiTanggungJawab']?.toString() ?? '');
 
     _catatanPesertaCtrl = TextEditingController(
-      text: init?['catatanPeserta'] ?? 'Sangat aktif dalam penyelesaian proyek, pertahankan kedisiplinan dan inisiatif kerja.',
+      text: init?['catatanPeserta'] ?? '',
     );
     _catatanInternalCtrl = TextEditingController(
       text: init?['catatanInternal'] ?? '',
@@ -977,7 +925,8 @@ class _InputPenilaianModalContentState extends State<_InputPenilaianModalContent
     });
   }
 
-  void _submitForm(bool publishImmediately) {
+  Future<void> _submitForm(bool publishImmediately) async {
+    if (_menyimpan) return;
     if (_selectedMahasiswa == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Silakan pilih mahasiswa bimbingan.')),
@@ -1013,13 +962,15 @@ class _InputPenilaianModalContentState extends State<_InputPenilaianModalContent
     final double n5 = double.tryParse(_inisiatifCtrl.text.trim()) ?? 0.0;
     final double n6 = double.tryParse(_tanggungJawabCtrl.text.trim()) ?? 0.0;
 
+    final pilihan = widget.daftarMahasiswa.firstWhere((m) => m['label'] == _selectedMahasiswa);
     final data = {
-      'id': widget.initialData?['id'] ?? DateTime.now().millisecondsSinceEpoch.toString(),
+      'id': widget.initialData?['id'],
+      'mahasiswaId': pilihan['id'],
       'nama': nama,
       'nim': nim,
       'divisi': divisi,
       'tglEvaluasi': '${_selectedDate.year}-${_selectedDate.month.toString().padLeft(2, '0')}-${_selectedDate.day.toString().padLeft(2, '0')}',
-      'penilai': 'Kang Cihuy',
+      'penilai': widget.initialData?['penilai'] ?? '-',
       'skorAkhir': _totalScore,
       'status': publishImmediately ? 'Dipublikasikan' : 'Draft',
       'nilaiKedisiplinan': n1,
@@ -1032,8 +983,23 @@ class _InputPenilaianModalContentState extends State<_InputPenilaianModalContent
       'catatanInternal': _catatanInternalCtrl.text.trim(),
     };
 
-    widget.onSave(data, publishImmediately);
-    Navigator.pop(context);
+    setState(() => _menyimpan = true);
+    final error = await widget.onSave(data, publishImmediately);
+    if (!mounted) return;
+    setState(() => _menyimpan = false);
+    if (error == null) {
+      Navigator.pop(context);
+    } else {
+      // Dialog (bukan SnackBar) agar pesan tidak tertutup lembar form
+      showDialog(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Penilaian belum tersimpan', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+          content: Text(error, style: const TextStyle(fontSize: 13)),
+          actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('OK'))],
+        ),
+      );
+    }
   }
 
   @override
@@ -1149,7 +1115,7 @@ class _InputPenilaianModalContentState extends State<_InputPenilaianModalContent
                   const Row(
                     children: [
                       Text(
-                        'Tanggal Evaluasi',
+                        'Tanggal Evaluasi Akhir',
                         style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xFF334155)),
                       ),
                       Text(' *', style: TextStyle(color: Color(0xFFEF4444), fontWeight: FontWeight.bold)),

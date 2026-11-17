@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../constants/app_colors.dart';
+import '../../models/admin.dart';
+import '../../services/admin_service.dart';
+import '../../services/api_client.dart';
+import 'admin_common.dart';
 import 'admin_kelola_akun_widgets.dart';
 import 'edit_admin_widgets.dart';
 
@@ -31,20 +35,12 @@ class _EditAdminPageState extends State<EditAdminPage> {
   late String _selectedStatus;
 
   // Daftar Opsi Dropdown
-  final List<String> _divisiList = [
-    'SDM & Umum',
-    'Sistem Informasi',
-    'Operasi & Pemeliharaan',
-    'Belum Diatur',
-  ];
+  // Divisi dari referensi API ('Belum Diatur' = tanpa divisi); role sama dengan web
+  final List<String> _divisiList = ['Belum Diatur'];
+  List<ItemRef> _divisiRef = [];
+  bool _menyimpan = false;
 
-  final List<String> _roleList = [
-    'Pembimbing Lapangan',
-    'Pembimbing',
-    'Super Admin',
-    'Admin',
-    'Peserta',
-  ];
+  final List<String> _roleList = [...SuperAdminService.roles];
 
   final List<String> _statusList = ['Aktif', 'Nonaktif'];
 
@@ -70,6 +66,18 @@ class _EditAdminPageState extends State<EditAdminPage> {
     if (!_statusList.contains(_selectedStatus)) {
       _statusList.add(_selectedStatus);
     }
+
+    SuperAdminService.referensi().then((d) {
+      if (!mounted) return;
+      setState(() {
+        _divisiRef = daftar(d['divisi'], ItemRef.fromJson);
+        for (final e in _divisiRef) {
+          if (!_divisiList.contains(e.nama)) _divisiList.add(e.nama);
+        }
+      });
+    }).catchError((e) {
+      if (mounted) AdminUi.pesan(context, 'Gagal memuat divisi: $e', error: true);
+    });
   }
 
   @override
@@ -81,25 +89,48 @@ class _EditAdminPageState extends State<EditAdminPage> {
     super.dispose();
   }
 
-  void _simpanPerubahan() {
-    if (_namaCtrl.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Nama lengkap tidak boleh kosong!')),
-      );
+  Future<void> _simpanPerubahan() async {
+    if (_namaCtrl.text.trim().isEmpty || _usernameCtrl.text.trim().isEmpty || _emailCtrl.text.trim().isEmpty) {
+      AdminUi.pesan(context, 'Nama, username, dan email wajib diisi.', error: true);
       return;
     }
+    if (_passwordCtrl.text.isNotEmpty && _passwordCtrl.text.length < 6) {
+      AdminUi.pesan(context, 'Password baru minimal 6 karakter.', error: true);
+      return;
+    }
+    final divisi = _divisiRef.where((d) => d.nama == _selectedDivisi).firstOrNull;
 
-    final updatedAccount = AdminAccount(
-      no: widget.account.no,
-      nama: _namaCtrl.text.trim(),
-      username: _usernameCtrl.text.trim(),
-      email: _emailCtrl.text.trim(),
-      divisi: _selectedDivisi,
-      role: _selectedRole,
-      status: _selectedStatus,
-    );
-
-    Navigator.pop(context, updatedAccount);
+    setState(() => _menyimpan = true);
+    try {
+      final (a, msg) = await SuperAdminService.simpanAkun(
+        id: widget.account.no,
+        nama: _namaCtrl.text,
+        username: _usernameCtrl.text,
+        email: _emailCtrl.text,
+        password: _passwordCtrl.text,
+        role: _selectedRole,
+        divisiId: divisi != null ? '${divisi.id}' : '',
+        aktif: _selectedStatus == 'Aktif',
+      );
+      if (!mounted) return;
+      AdminUi.pesan(context, msg);
+      Navigator.pop(
+        context,
+        AdminAccount(
+          no: a.id,
+          nama: a.nama,
+          username: a.username,
+          email: a.email,
+          divisi: a.divisi ?? 'Belum Diatur',
+          role: a.role,
+          status: a.aktif ? 'Aktif' : 'Nonaktif',
+        ),
+      );
+    } on ApiException catch (e) {
+      if (mounted) AdminUi.pesan(context, e.message, error: true);
+    } finally {
+      if (mounted) setState(() => _menyimpan = false);
+    }
   }
 
   @override
@@ -258,10 +289,10 @@ class _EditAdminPageState extends State<EditAdminPage> {
                 Expanded(
                   flex: 2,
                   child: ElevatedButton.icon(
-                    onPressed: _simpanPerubahan,
+                    onPressed: _menyimpan ? null : _simpanPerubahan,
                     icon: const Icon(Icons.save, size: 18, color: Colors.white),
-                    label: const Text(
-                      'Simpan Perubahan',
+                    label: Text(
+                      _menyimpan ? 'Menyimpan...' : 'Simpan Perubahan',
                       style: TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,

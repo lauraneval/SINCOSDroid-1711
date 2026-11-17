@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../common/app_header_bar.dart';
 
 /// Kumpulan widget modular untuk menu Aduan Masalah Bimbingan (Gambar 5).
 class PembimbingAduanWidgets {
@@ -25,75 +26,7 @@ class PembimbingAduanWidgets {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                IconButton(
-                  icon: const Icon(Icons.arrow_back, color: Color(0xFF1E293B), size: 20),
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
-                  tooltip: 'Kembali',
-                  onPressed: onBack,
-                ),
-                const SizedBox(width: 8),
-                Image.asset(
-                  'assets/logo-pln.png',
-                  height: 24,
-                  fit: BoxFit.contain,
-                ),
-                const Spacer(),
-
-                // Profil Badge
-                Flexible(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF1F5F9),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: const Color(0xFFE2E8F0)),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        CircleAvatar(
-                          radius: 12,
-                          backgroundColor: const Color(0xFF00A2B9),
-                          child: Text(
-                            nama.isNotEmpty ? nama[0].toUpperCase() : 'K',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        Flexible(
-                          child: Text(
-                            nama,
-                            style: const TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF1E293B),
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 4),
-
-                IconButton(
-                  icon: const Icon(Icons.menu, color: Color(0xFF1E293B), size: 22),
-                  tooltip: 'Menu Pembimbing',
-                  padding: const EdgeInsets.all(6),
-                  constraints: const BoxConstraints(),
-                  onPressed: () => scaffoldKey.currentState?.openEndDrawer(),
-                ),
-              ],
-            ),
+            AppHeaderBar(onBack: onBack),
             const SizedBox(height: 12),
 
             // Judul & Subtitle Sesuai Gambar 5
@@ -496,9 +429,12 @@ class PembimbingAduanWidgets {
     if (status.contains('Selesai')) {
       bg = const Color(0xFFE6F4EA);
       text = const Color(0xFF0F9D58);
-    } else if (status.contains('Diproses')) {
+    } else if (status.contains('Diproses') || status.contains('Ditangani') || status.contains('Terverifikasi')) {
       bg = const Color(0xFFE0F2FE);
       text = const Color(0xFF0284C7);
+    } else if (status.contains('Ditolak') || status.contains('Ditutup')) {
+      bg = const Color(0xFFFEE2E2);
+      text = const Color(0xFFDC2626);
     }
 
     return Container(
@@ -551,13 +487,28 @@ class PembimbingAduanWidgets {
   // =========================================================================
   // 6. MODAL TANGGAPI ADUAN
   // =========================================================================
+  /// Status aduan yang dapat dipilih petugas (sama dengan form tanggapan di web pembimbing).
+  static const Map<String, String> statusTanggapan = {
+    'verified': 'Terverifikasi',
+    'in_progress': 'Sedang Diproses',
+    'waiting_for_participant': 'Menunggu Respon Peserta',
+    'resolved': 'Selesai Ditangani',
+    'closed': 'Ditutup',
+    'rejected': 'Ditolak',
+  };
+
+  /// [onSave] mengirim ke server (status, tanggapan, catatan internal); null = berhasil, selain itu pesan error.
   static void showTanggapiAduanModal({
     required BuildContext context,
     required Map<String, dynamic> item,
-    required Function(String status, String tanggapan) onSave,
+    required Future<String?> Function(String status, String tanggapan, bool internal) onSave,
   }) {
-    final tanggapanCtrl = TextEditingController(text: item['tanggapan'] ?? '');
-    String statusDipilih = item['status'] ?? 'Sedang Diproses';
+    final tanggapanCtrl = TextEditingController();
+    String statusDipilih = statusTanggapan.containsKey(item['statusKey']) ? item['statusKey'] as String : 'in_progress';
+    bool internal = false;
+    bool mengirim = false;
+    String? error;
+    final riwayat = (item['balasan'] as List?)?.cast<Map<String, dynamic>>() ?? const [];
 
     showModalBottomSheet(
       context: context,
@@ -576,99 +527,149 @@ class PembimbingAduanWidgets {
                 top: 20,
                 bottom: MediaQuery.of(modalCtx).viewInsets.bottom + 24,
               ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxHeight: MediaQuery.of(modalCtx).size.height * 0.85),
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Tanggapi Kendala Mahasiswa',
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
+                      Row(
+                        children: [
+                          const Text(
+                            'Tanggapi Kendala Mahasiswa',
+                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
+                          ),
+                          const Spacer(),
+                          IconButton(
+                            icon: const Icon(Icons.close, color: Color(0xFF64748B)),
+                            onPressed: () => Navigator.pop(modalCtx),
+                          ),
+                        ],
                       ),
-                      const Spacer(),
-                      IconButton(
-                        icon: const Icon(Icons.close, color: Color(0xFF64748B)),
-                        onPressed: () => Navigator.pop(modalCtx),
+                      const Divider(color: Color(0xFFE2E8F0)),
+                      const SizedBox(height: 8),
+
+                      Text('Tiket: ${item['tiket']} - ${item['subjek']}',
+                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
+                      const SizedBox(height: 4),
+                      Text('Uraian: ${item['uraian']}',
+                          style: const TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+
+                      // Riwayat tanggapan (termasuk catatan internal, hanya terlihat petugas)
+                      if (riwayat.isNotEmpty) ...[
+                        const SizedBox(height: 12),
+                        const Text('Riwayat Tanggapan', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF334155))),
+                        const SizedBox(height: 6),
+                        for (final r in riwayat)
+                          Container(
+                            width: double.infinity,
+                            margin: const EdgeInsets.only(bottom: 6),
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: r['internal'] == true ? const Color(0xFFFEF3C7) : const Color(0xFFF1F5F9),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              '${r['penulis']}${r['internal'] == true ? ' (catatan internal)' : ''} · ${r['waktu']}\n${r['pesan']}',
+                              style: const TextStyle(fontSize: 11.5, color: Color(0xFF334155), height: 1.35),
+                            ),
+                          ),
+                      ],
+                      const SizedBox(height: 14),
+
+                      const Text('Update Status Kendala *',
+                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF334155))),
+                      const SizedBox(height: 6),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 4,
+                        children: [
+                          for (final st in statusTanggapan.entries)
+                            ChoiceChip(
+                              label: Text(st.value),
+                              selected: statusDipilih == st.key,
+                              selectedColor: const Color(0xFFE0F2FE),
+                              labelStyle: TextStyle(
+                                fontSize: 12,
+                                color: statusDipilih == st.key ? const Color(0xFF0284C7) : const Color(0xFF64748B),
+                                fontWeight: FontWeight.bold,
+                              ),
+                              onSelected: (val) {
+                                if (val) setModalState(() => statusDipilih = st.key);
+                              },
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+
+                      const Text('Tanggapan / Solusi Pembimbing *',
+                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF334155))),
+                      const SizedBox(height: 6),
+                      TextField(
+                        controller: tanggapanCtrl,
+                        maxLines: 3,
+                        textCapitalization: TextCapitalization.sentences,
+                        style: const TextStyle(fontSize: 13),
+                        decoration: InputDecoration(
+                          hintText: 'Tuliskan tanggapan, petunjuk, atau solusi untuk mahasiswa...',
+                          hintStyle: const TextStyle(fontSize: 12, color: Color(0xFF94A3B8)),
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                        ),
+                      ),
+                      CheckboxListTile(
+                        value: internal,
+                        onChanged: (v) => setModalState(() => internal = v ?? false),
+                        contentPadding: EdgeInsets.zero,
+                        controlAffinity: ListTileControlAffinity.leading,
+                        dense: true,
+                        title: const Text('Catatan internal (tidak terlihat oleh peserta)', style: TextStyle(fontSize: 12)),
+                      ),
+                      if (error != null)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: Text(error!, style: const TextStyle(fontSize: 12, color: Color(0xFFDC2626))),
+                        ),
+
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          onPressed: mengirim
+                              ? null
+                              : () async {
+                                  if (tanggapanCtrl.text.trim().length < 3) {
+                                    setModalState(() => error = 'Tanggapan minimal 3 karakter.');
+                                    return;
+                                  }
+                                  setModalState(() {
+                                    mengirim = true;
+                                    error = null;
+                                  });
+                                  final hasil = await onSave(statusDipilih, tanggapanCtrl.text.trim(), internal);
+                                  if (!modalCtx.mounted) return;
+                                  if (hasil == null) {
+                                    Navigator.pop(modalCtx);
+                                  } else {
+                                    setModalState(() {
+                                      mengirim = false;
+                                      error = hasil;
+                                    });
+                                  }
+                                },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF00A2B9),
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                          ),
+                          child: mengirim
+                              ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                              : const Text('Kirim Tanggapan', style: TextStyle(fontWeight: FontWeight.bold)),
+                        ),
                       ),
                     ],
                   ),
-                  const Divider(color: Color(0xFFE2E8F0)),
-                  const SizedBox(height: 8),
-
-                  Text('Tiket: ${item['tiket']} - ${item['subjek']}',
-                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 4),
-                  Text('Uraian: ${item['uraian']}',
-                      style: const TextStyle(fontSize: 12, color: Color(0xFF64748B))),
-                  const SizedBox(height: 14),
-
-                  const Text('Update Status Kendala *',
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF334155))),
-                  const SizedBox(height: 6),
-                  Wrap(
-                    spacing: 8,
-                    children: [
-                      ChoiceChip(
-                        label: const Text('Sedang Diproses'),
-                        selected: statusDipilih == 'Sedang Diproses',
-                        selectedColor: const Color(0xFFE0F2FE),
-                        labelStyle: TextStyle(
-                          color: statusDipilih == 'Sedang Diproses' ? const Color(0xFF0284C7) : const Color(0xFF64748B),
-                          fontWeight: FontWeight.bold,
-                        ),
-                        onSelected: (val) {
-                          if (val) setModalState(() => statusDipilih = 'Sedang Diproses');
-                        },
-                      ),
-                      ChoiceChip(
-                        label: const Text('Selesai Ditangani'),
-                        selected: statusDipilih == 'Selesai',
-                        selectedColor: const Color(0xFFE6F4EA),
-                        labelStyle: TextStyle(
-                          color: statusDipilih == 'Selesai' ? const Color(0xFF0F9D58) : const Color(0xFF64748B),
-                          fontWeight: FontWeight.bold,
-                        ),
-                        onSelected: (val) {
-                          if (val) setModalState(() => statusDipilih = 'Selesai');
-                        },
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-
-                  const Text('Tanggapan / Solusi Pembimbing',
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF334155))),
-                  const SizedBox(height: 6),
-                  TextField(
-                    controller: tanggapanCtrl,
-                    maxLines: 3,
-                    style: const TextStyle(fontSize: 13),
-                    decoration: InputDecoration(
-                      hintText: 'Tuliskan tanggapan, petunjuk, atau solusi untuk mahasiswa...',
-                      hintStyle: const TextStyle(fontSize: 12, color: Color(0xFF94A3B8)),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: () {
-                        onSave(statusDipilih, tanggapanCtrl.text.trim());
-                        Navigator.pop(modalCtx);
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF00A2B9),
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                      ),
-                      child: const Text('Kirim Tanggapan', style: TextStyle(fontWeight: FontWeight.bold)),
-                    ),
-                  ),
-                ],
+                ),
               ),
             );
           },

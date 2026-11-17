@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import '../../constants/app_colors.dart';
 import 'admin_dashboard_widgets.dart';
 import 'info_pengumuman_widgets.dart';
-import '../login/login_page.dart';
+import '../../services/admin_service.dart';
+import '../../services/api_client.dart';
+import 'admin_common.dart';
 
 class InfoPengumumanPage extends StatefulWidget {
   const InfoPengumumanPage({super.key});
@@ -21,48 +23,96 @@ class _InfoPengumumanPageState extends State<InfoPengumumanPage> {
   late final TextEditingController _latCtrl;
   late final TextEditingController _lngCtrl;
   late final TextEditingController _alamatCtrl;
+  final _websiteCtrl = TextEditingController();
+  final _instagramCtrl = TextEditingController();
+  final _youtubeCtrl = TextEditingController();
+  final _facebookCtrl = TextEditingController();
   TimeOfDay _jamMasuk = const TimeOfDay(hour: 8, minute: 0);
   TimeOfDay _jamPulang = const TimeOfDay(hour: 16, minute: 0);
 
   // Daftar Informasi & Pengumuman (Sesuai Image 4)
-  late List<Map<String, dynamic>> _dataPengumuman;
+  final List<Map<String, dynamic>> _dataPengumuman = [];
+  Map<String, dynamic> _company = {};
+  bool _memuat = true;
+  String? _error;
+
+  // Label kategori (form mobile) ↔ kategori web
+  static const Map<String, String> _kategori = {
+    'Umum': 'general',
+    'Tata Tertib': 'work_rule',
+    'Prosedur K3': 'safety',
+    'Pengumuman': 'announcement',
+    'Kontak Penting': 'contact',
+    'Dokumen & Panduan': 'document',
+  };
 
   @override
   void initState() {
     super.initState();
-    _namaUnitCtrl = TextEditingController(text: 'PT PLN Indonesia Power UBP Jawa Tengah 2 Adipala');
-    _bidangCtrl = TextEditingController(text: 'Ketenagalistrikan & Energi Terbarukan');
-    _radiusCtrl = TextEditingController(text: '150');
-    _latCtrl = TextEditingController(text: '-7.6808102');
-    _lngCtrl = TextEditingController(text: '109.1366922');
-    _alamatCtrl = TextEditingController(text: 'Jl. Laut, Desa Bunton, Kecamatan Adipala, Kabupaten Cilacap, Jawa Tengah 53271');
+    _namaUnitCtrl = TextEditingController();
+    _bidangCtrl = TextEditingController();
+    _radiusCtrl = TextEditingController();
+    _latCtrl = TextEditingController();
+    _lngCtrl = TextEditingController();
+    _alamatCtrl = TextEditingController();
+    _muat();
+  }
 
-    _dataPengumuman = [
-      {
-        'kategori': 'Tata Tertib',
-        'judul': 'Tata Tertib Pelaksanaan PKL & Magang PLTU Adipala',
-        'ringkasan': '1. Jam kerja mahasiswa PKL: Senin - Jumat pukul 08:00 WIB s/d 16:00 WIB. 2. Berpakaian rapi, sopan, dan mengenakan ID Card resmi.',
-        'tanggal': '03/11/2026',
-      },
-      {
-        'kategori': 'Prosedur K3',
-        'judul': 'Panduan Keselamatan & Kesehatan Kerja (K3) PLTU Adipala',
-        'ringkasan': 'Patuhi rambu-rambu bahaya listrik tegangan tinggi, area bertekanan, dan area kebisingan. Selalu gunakan APD lengkap selama di area pembangkit.',
-        'tanggal': '03/11/2026',
-      },
-      {
-        'kategori': 'Kontak Penting',
-        'judul': 'Daftar Kontak Penting & Darurat UBP Jateng 2 Adipala',
-        'ringkasan': '• Pembimbing Lapangan: Kang Cihuy (Ext. 204) • Helpdesk IT / Sistem Informasi: Ext. 101 • Unit K3 & Lingkungan: Ext. 118',
-        'tanggal': '03/11/2026',
-      },
-      {
-        'kategori': 'Pengumuman',
-        'judul': 'Pengumuman Pengisian Logbook Harian Terintegrasi',
-        'ringkasan': 'Seluruh mahasiswa magang diwajibkan mengisi logbook kegiatan harian sebelum pukul 17:00 WIB setiap hari kerja operasional.',
-        'tanggal': '03/11/2026',
-      },
-    ];
+  static TimeOfDay _jam(dynamic s, TimeOfDay def) {
+    final p = '${s ?? ''}'.split(':');
+    if (p.length < 2) return def;
+    return TimeOfDay(hour: int.tryParse(p[0]) ?? def.hour, minute: int.tryParse(p[1]) ?? def.minute);
+  }
+
+  static String _hm(TimeOfDay t) => '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+
+  void _isiPerusahaan(Map<String, dynamic>? c) {
+    if (c == null) return;
+    _company = c;
+    _namaUnitCtrl.text = c['name'] ?? '';
+    _bidangCtrl.text = c['industry'] ?? '';
+    _radiusCtrl.text = '${c['attendance_radius_meters'] ?? ''}';
+    _latCtrl.text = '${c['latitude'] ?? ''}';
+    _lngCtrl.text = '${c['longitude'] ?? ''}';
+    _alamatCtrl.text = c['address'] ?? '';
+    _websiteCtrl.text = c['website'] ?? '';
+    _instagramCtrl.text = c['instagram_url'] ?? '';
+    _youtubeCtrl.text = c['youtube_url'] ?? '';
+    _facebookCtrl.text = c['facebook_url'] ?? '';
+    _jamMasuk = _jam(c['work_start_time'], _jamMasuk);
+    _jamPulang = _jam(c['work_end_time'], _jamPulang);
+  }
+
+  Future<void> _muat() async {
+    setState(() {
+      _memuat = true;
+      _error = null;
+    });
+    try {
+      final h = await AdminService.pengumuman();
+      if (!mounted) return;
+      setState(() {
+        _dataPengumuman
+          ..clear()
+          ..addAll(h.items.map((i) => {
+                'id': i.id,
+                'kategori': i.kategoriLabel,
+                'judul': i.judul,
+                'ringkasan': i.konten,
+                'tanggal': i.terbitAt != null
+                    ? '${i.terbitAt!.day.toString().padLeft(2, '0')}/${i.terbitAt!.month.toString().padLeft(2, '0')}/${i.terbitAt!.year}'
+                    : '-',
+              }));
+        _isiPerusahaan(h.meta['company'] as Map<String, dynamic>?);
+        _memuat = false;
+      });
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = e.message;
+        _memuat = false;
+      });
+    }
   }
 
   @override
@@ -73,33 +123,13 @@ class _InfoPengumumanPageState extends State<InfoPengumumanPage> {
     _latCtrl.dispose();
     _lngCtrl.dispose();
     _alamatCtrl.dispose();
+    for (final c in [_websiteCtrl, _instagramCtrl, _youtubeCtrl, _facebookCtrl]) {
+      c.dispose();
+    }
     super.dispose();
   }
 
-  void _confirmLogout() {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Konfirmasi Keluar'),
-        content: const Text('Apakah Anda yakin ingin keluar dari akun admin?'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Batal')),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              Navigator.pushAndRemoveUntil(
-                context,
-                MaterialPageRoute(builder: (_) => const LoginPage()),
-                (route) => false,
-              );
-            },
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.dangerRed),
-            child: const Text('Keluar', style: TextStyle(color: Colors.white)),
-          ),
-        ],
-      ),
-    );
-  }
+  void _confirmLogout() => AdminUi.keluar(context);
 
   Future<void> _pickTime({required bool isMasuk}) async {
     final picked = await showTimePicker(
@@ -117,60 +147,66 @@ class _InfoPengumumanPageState extends State<InfoPengumumanPage> {
     }
   }
 
-  void _simpanPengaturan() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Pengaturan profil perusahaan & radius geofencing berhasil disimpan!'),
-        backgroundColor: AppColors.adminCyan,
-      ),
-    );
+  Future<void> _simpanPengaturan() async {
+    final lat = double.tryParse(_latCtrl.text.trim().replaceAll(',', '.'));
+    final lng = double.tryParse(_lngCtrl.text.trim().replaceAll(',', '.'));
+    final radius = int.tryParse(_radiusCtrl.text.trim());
+    if (_namaUnitCtrl.text.trim().isEmpty || _bidangCtrl.text.trim().isEmpty || _alamatCtrl.text.trim().isEmpty) {
+      AdminUi.pesan(context, 'Nama unit, bidang usaha, dan alamat wajib diisi.', error: true);
+      return;
+    }
+    if (lat == null || lng == null || radius == null || radius < 10) {
+      AdminUi.pesan(context, 'Latitude/longitude harus angka dan radius minimal 10 meter.', error: true);
+      return;
+    }
+    FocusScope.of(context).unfocus();
+    await AdminUi.jalankan(context, () async {
+      final (data, msg) = await AdminService.updatePerusahaan({
+        'name': _namaUnitCtrl.text.trim(),
+        'industry': _bidangCtrl.text.trim(),
+        'address': _alamatCtrl.text.trim(),
+        'latitude': lat,
+        'longitude': lng,
+        'attendance_radius_meters': radius,
+        'work_start_time': _hm(_jamMasuk),
+        'work_end_time': _hm(_jamPulang),
+        // Field yang tidak ada di form mobile dikirim ulang agar tidak terhapus
+        'phone': ?_company['phone'],
+        'email': ?_company['email'],
+        'website': _websiteCtrl.text.trim(),
+        'instagram_url': _instagramCtrl.text.trim(),
+        'youtube_url': _youtubeCtrl.text.trim(),
+        'facebook_url': _facebookCtrl.text.trim(),
+        'description': ?_company['description'],
+      });
+      if (mounted) setState(() => _isiPerusahaan(data['company'] as Map<String, dynamic>?));
+      return msg;
+    });
   }
 
   void _bukaModalTambah() {
     InfoPengumumanWidgets.showTambahInformasiModal(
       context: context,
-      onSave: (newItem) {
-        setState(() {
-          _dataPengumuman.insert(0, newItem);
-        });
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Informasi "${newItem['judul']}" berhasil ditambahkan!'),
-            backgroundColor: AppColors.adminCyan,
+      onSave: (newItem) async {
+        final ok = await AdminUi.jalankan(
+          context,
+          () => AdminService.tambahPengumuman(
+            judul: newItem['judul'],
+            kategori: _kategori[newItem['kategori']] ?? 'general',
+            isi: newItem['ringkasan'],
           ),
         );
+        if (ok) _muat();
+        return ok;
       },
     );
   }
 
-  void _hapusPengumuman(int index) {
+  Future<void> _hapusPengumuman(int index) async {
     final item = _dataPengumuman[index];
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Hapus Informasi?'),
-        content: Text('Apakah Anda yakin ingin menghapus "${item['judul']}"?'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Batal')),
-          ElevatedButton(
-            onPressed: () {
-              setState(() {
-                _dataPengumuman.removeAt(index);
-              });
-              Navigator.pop(ctx);
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Informasi berhasil dihapus'),
-                  backgroundColor: AppColors.dangerRed,
-                ),
-              );
-            },
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.dangerRed),
-            child: const Text('Hapus', style: TextStyle(color: Colors.white)),
-          ),
-        ],
-      ),
-    );
+    final ok = await AdminUi.konfirmasi(context, judul: 'Hapus Informasi?', isi: 'Apakah Anda yakin ingin menghapus "${item['judul']}"?', tombol: 'Hapus');
+    if (!ok || !mounted) return;
+    if (await AdminUi.jalankan(context, () => AdminService.hapusPengumuman(item['id'] as int))) _muat();
   }
 
   @override
@@ -194,11 +230,17 @@ class _InfoPengumumanPageState extends State<InfoPengumumanPage> {
 
           // 2. KONTEN SCROLLABLE
           Expanded(
-            child: SingleChildScrollView(
+            child: RefreshIndicator(
+              color: AppColors.adminCyan,
+              onRefresh: _muat,
+              child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  if (_memuat && _dataPengumuman.isEmpty) AdminUi.memuat(),
+                  if (_error != null && _dataPengumuman.isEmpty) AdminUi.gagal(_error!, _muat),
                   // CARD 1: PENGATURAN PROFIL & RADIUS PRESENSI (Image 3)
                   InfoPengumumanWidgets.buildProfilRadiusCard(
                     namaUnitCtrl: _namaUnitCtrl,
@@ -207,6 +249,12 @@ class _InfoPengumumanPageState extends State<InfoPengumumanPage> {
                     latCtrl: _latCtrl,
                     lngCtrl: _lngCtrl,
                     alamatCtrl: _alamatCtrl,
+                    tautan: [
+                      ('Website (https://...)', _websiteCtrl),
+                      ('Instagram (https://instagram.com/...)', _instagramCtrl),
+                      ('YouTube (https://youtube.com/@...)', _youtubeCtrl),
+                      ('Facebook (https://facebook.com/...)', _facebookCtrl),
+                    ],
                     jamMasuk: _jamMasuk,
                     jamPulang: _jamPulang,
                     onPickJamMasuk: () => _pickTime(isMasuk: true),
@@ -225,6 +273,7 @@ class _InfoPengumumanPageState extends State<InfoPengumumanPage> {
                   const SizedBox(height: 24),
                 ],
               ),
+            ),
             ),
           ),
         ],

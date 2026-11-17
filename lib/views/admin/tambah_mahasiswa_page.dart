@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
-import '../../constants/app_colors.dart';
-import '../login/login_page.dart';
+import '../../models/admin.dart';
+import '../../services/admin_service.dart';
+import '../../services/api_client.dart';
+import '../../utils/lampiran.dart';
+import 'admin_common.dart';
 import 'admin_dashboard_widgets.dart';
+
+const _tambahBaru = '+ Tambah baru...';
 
 class TambahMahasiswaPage extends StatefulWidget {
   const TambahMahasiswaPage({super.key});
@@ -30,10 +35,13 @@ class _TambahMahasiswaPageState extends State<TambahMahasiswaPage> {
   DateTime? _tglMulai;
   DateTime? _tglSelesai;
 
-  // Section 3: Dokumen Persyaratan (Opsional)
-  String? _fileSuratPengantar;
-  String? _fileProposal;
-  String? _fileCV;
+  // Section 3: Dokumen Persyaratan (Opsional) — berkas asli dari pemilih file
+  LampiranTerpilih? _berkasSurat;
+  LampiranTerpilih? _berkasProposal;
+  LampiranTerpilih? _berkasCv;
+  String? get _fileSuratPengantar => _berkasSurat?.nama;
+  String? get _fileProposal => _berkasProposal?.nama;
+  String? get _fileCV => _berkasCv?.nama;
 
   final List<String> _listJenisKelamin = [
     'Pilih Jenis Kelamin',
@@ -41,45 +49,63 @@ class _TambahMahasiswaPageState extends State<TambahMahasiswaPage> {
     'Perempuan',
   ];
 
-  final List<String> _listUniversitas = [
-    'Pilih Asal Kampus',
-    'SMK Negeri 1 Adipala',
-    'SMK Negeri 2 Cilacap',
-    'Telkom University',
-    'Universitas Diponegoro',
-    'Politeknik Negeri Semarang',
-    'Universitas Gadjah Mada',
-    'Institut Teknologi Bandung',
-  ];
+  // Pilihan dari referensi API; "+ Tambah baru..." = dibuat otomatis oleh server (opsi 'new' di web)
+  ReferensiAdmin? _ref;
+  String? _univBaru;
+  String? _jurusanBaru;
+  String? _divisiBaru;
+  bool _menyimpan = false;
 
-  final List<String> _listJurusan = [
-    'Pilih Program Studi',
-    'Teknik Komputer & Jaringan (TKJ)',
-    'Rekayasa Perangkat Lunak (RPL)',
-    'Teknik Ketenagalistrikan',
-    'Teknik Mesin',
-    'S1 Sistem Informasi',
-    'S1 Informatika',
-    'Teknik Elektro',
-    'Manajemen SDM',
-  ];
+  List<String> _pilihan(String hint, List<ItemRef>? data, String? baru, {bool bisaBaru = true}) =>
+      [hint, ...?data?.where((e) => e.aktif).map((e) => e.nama), ?baru, if (bisaBaru) _tambahBaru];
 
-  final List<String> _listDivisi = [
-    'Pilih Divisi Penempatan',
-    'SDM & Umum',
-    'Sistem Informasi',
-    'Pemeliharaan & Enjiniring',
-    'Operasi PLTU',
-    'K3 & Lingkungan',
-  ];
+  List<String> get _listUniversitas => _pilihan('Pilih Asal Kampus', _ref?.universitas, _univBaru);
+  List<String> get _listJurusan => _pilihan('Pilih Program Studi', _ref?.jurusan, _jurusanBaru);
+  List<String> get _listDivisi => _pilihan('Pilih Divisi Penempatan', _ref?.divisi, _divisiBaru);
+  List<String> get _listPembimbing => _pilihan('-- Pilih Pembimbing Lapangan --', _ref?.pembimbing, null, bisaBaru: false);
 
-  final List<String> _listPembimbing = [
-    '-- Pilih Pembimbing Lapangan --',
-    'Budi Santoso, S.T.',
-    'Kang Cihuy',
-    'Ahmad Fauzi, M.T.',
-    'Siti Rahmawati, S.Kom.',
-  ];
+  @override
+  void initState() {
+    super.initState();
+    AdminService.referensi(segarkan: true).then((r) {
+      if (mounted) setState(() => _ref = r);
+    }).catchError((e) {
+      if (mounted) AdminUi.pesan(context, 'Gagal memuat pilihan: $e', error: true);
+    });
+  }
+
+  /// Pilihan "+ Tambah baru..." → minta nama baru; null = batal.
+  Future<String?> _namaBaru(String jenis) =>
+      AdminUi.mintaTeks(context, judul: 'Tambah $jenis Baru', tombol: 'Gunakan', wajib: true);
+
+  Future<void> _pilihUniversitas(String? val) async {
+    if (val == _tambahBaru) {
+      final n = await _namaBaru('Universitas / Sekolah');
+      if (n != null && n.isNotEmpty) setState(() => _selectedUniversitas = _univBaru = n);
+      return;
+    }
+    setState(() => _selectedUniversitas = val);
+  }
+
+  Future<void> _pilihJurusan(String? val) async {
+    if (val == _tambahBaru) {
+      final n = await _namaBaru('Jurusan / Program Studi');
+      if (n != null && n.isNotEmpty) setState(() => _selectedJurusan = _jurusanBaru = n);
+      return;
+    }
+    setState(() => _selectedJurusan = val);
+  }
+
+  Future<void> _pilihDivisi(String? val) async {
+    if (val == _tambahBaru) {
+      final n = await _namaBaru('Divisi');
+      if (n != null && n.isNotEmpty) setState(() => _selectedDivisi = _divisiBaru = n);
+      return;
+    }
+    setState(() => _selectedDivisi = val);
+  }
+
+  Future<LampiranTerpilih?> _pilihBerkas(List<String> ekstensi) => AdminUi.pilihBerkas(context, ekstensi: ekstensi, maksMb: 4);
 
   @override
   void dispose() {
@@ -132,77 +158,76 @@ class _TambahMahasiswaPageState extends State<TambahMahasiswaPage> {
     }
   }
 
-  void _simpanData() {
+  /// Nama pilihan → id referensi; nama baru → 'new' (server membuat datanya).
+  String? _idDari(List<ItemRef>? data, String? nama, String? baru) {
+    if (nama == null) return null;
+    if (baru != null && nama == baru) return 'new';
+    final hit = data?.where((e) => e.nama == nama);
+    return (hit == null || hit.isEmpty) ? null : '${hit.first.id}';
+  }
+
+  Future<void> _simpanData() async {
+    String? wajib;
+    final pembimbing = _ref?.pembimbing.where((p) => p.nama == _selectedPembimbing).firstOrNull;
+    final univId = _idDari(_ref?.universitas, _selectedUniversitas, _univBaru);
+    final jurusanId = _idDari(_ref?.jurusan, _selectedJurusan, _jurusanBaru);
+    final divisiId = _idDari(_ref?.divisi, _selectedDivisi, _divisiBaru);
     if (_namaCtrl.text.trim().isEmpty || _nimCtrl.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Harap lengkapi Nama Lengkap dan NIM/NISN mahasiswa!'),
-          backgroundColor: Colors.orangeAccent,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+      wajib = 'Harap lengkapi Nama Lengkap dan NIM/NISN mahasiswa!';
+    } else if (_selectedJenisKelamin == null || _selectedJenisKelamin == 'Pilih Jenis Kelamin') {
+      wajib = 'Pilih jenis kelamin.';
+    } else if (_emailCtrl.text.trim().isEmpty || _teleponCtrl.text.trim().isEmpty) {
+      wajib = 'Email dan No. HP wajib diisi.';
+    } else if (univId == null || jurusanId == null || divisiId == null) {
+      wajib = 'Pilih asal kampus, jurusan, dan divisi penempatan.';
+    } else if (pembimbing == null) {
+      wajib = 'Pilih Pembimbing Lapangan.';
+    } else if (_tglMulai == null || _tglSelesai == null) {
+      wajib = 'Pilih tanggal mulai dan selesai magang.';
+    } else if (_tglSelesai!.isBefore(_tglMulai!)) {
+      wajib = 'Tanggal selesai tidak boleh sebelum tanggal mulai.';
+    }
+    if (wajib != null) {
+      AdminUi.pesan(context, wajib, error: true);
       return;
     }
 
-    final newMahasiswa = {
-      'nama': _namaCtrl.text.trim(),
-      'nim': _nimCtrl.text.trim(),
-      'jenisKelamin': (_selectedJenisKelamin == null || _selectedJenisKelamin == 'Pilih Jenis Kelamin')
-          ? 'Laki-laki'
-          : _selectedJenisKelamin!,
-      'email': _emailCtrl.text.trim().isEmpty ? 'student@email.com' : _emailCtrl.text.trim(),
-      'noHp': _teleponCtrl.text.trim().isEmpty ? '08123456789' : _teleponCtrl.text.trim(),
-      'kontakDarurat': _kontakDaruratCtrl.text.trim(),
-      'noHpDarurat': _noHpDaruratCtrl.text.trim(),
-      'kampus': (_selectedUniversitas == null || _selectedUniversitas == 'Pilih Asal Kampus')
-          ? 'Telkom University'
-          : _selectedUniversitas!,
-      'prodi': (_selectedJurusan == null || _selectedJurusan == 'Pilih Program Studi')
-          ? 'S1 Sistem Informasi'
-          : _selectedJurusan!,
-      'divisi': (_selectedDivisi == null || _selectedDivisi == 'Pilih Divisi Penempatan')
-          ? 'SDM & Umum'
-          : _selectedDivisi!,
-      'pembimbing': (_selectedPembimbing == null || _selectedPembimbing == '-- Pilih Pembimbing Lapangan --')
-          ? 'Budi Santoso, S.T.'
-          : _selectedPembimbing!,
-      'periode': '${_formatDate(_tglMulai)} s.d. ${_formatDate(_tglSelesai)}',
-      'status': 'Sedang Magang',
-      'suratPengantar': _fileSuratPengantar ?? 'Surat_Pengantar.pdf',
-      'proposal': _fileProposal ?? 'Proposal_Magang.pdf',
-      'cv': _fileCV ?? 'CV_Mahasiswa.pdf',
-    };
+    final f = FormMahasiswa()
+      ..nama = _namaCtrl.text
+      ..nim = _nimCtrl.text
+      ..jenisKelamin = _selectedJenisKelamin!
+      ..email = _emailCtrl.text
+      ..telepon = _teleponCtrl.text
+      ..kontakDaruratNama = _kontakDaruratCtrl.text.trim().isEmpty ? null : _kontakDaruratCtrl.text.trim()
+      ..kontakDaruratTelepon = _noHpDaruratCtrl.text.trim().isEmpty ? null : _noHpDaruratCtrl.text.trim()
+      ..universitasId = univId!
+      ..universitasBaru = univId == 'new' ? _univBaru : null
+      ..jurusanId = jurusanId!
+      ..jurusanBaru = jurusanId == 'new' ? _jurusanBaru : null
+      ..divisiId = divisiId!
+      ..divisiBaru = divisiId == 'new' ? _divisiBaru : null
+      ..pembimbingId = pembimbing!.id
+      ..namaPembimbing = pembimbing.nama
+      ..mulai = _tglMulai
+      ..selesai = _tglSelesai
+      ..suratPermohonan = _berkasSurat
+      ..proposal = _berkasProposal
+      ..cv = _berkasCv;
 
-    Navigator.pop(context, newMahasiswa);
+    setState(() => _menyimpan = true);
+    try {
+      final (p, msg) = await AdminService.tambahMahasiswa(f);
+      if (!mounted) return;
+      AdminUi.pesan(context, msg);
+      Navigator.pop(context, AdminUi.mapPengajuan(p));
+    } on ApiException catch (e) {
+      if (mounted) AdminUi.pesan(context, e.message, error: true);
+    } finally {
+      if (mounted) setState(() => _menyimpan = false);
+    }
   }
 
-  void _confirmLogout() {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Konfirmasi Keluar'),
-        content: const Text('Apakah Anda yakin ingin keluar dari panel admin?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Batal'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              Navigator.pushAndRemoveUntil(
-                context,
-                MaterialPageRoute(builder: (_) => const LoginPage()),
-                (route) => false,
-              );
-            },
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.dangerRed),
-            child: const Text('Keluar', style: TextStyle(color: Colors.white)),
-          ),
-        ],
-      ),
-    );
-  }
+  void _confirmLogout() => AdminUi.keluar(context);
 
   @override
   Widget build(BuildContext context) {
@@ -551,7 +576,7 @@ class _TambahMahasiswaPageState extends State<TambahMahasiswaPage> {
                   value: _selectedUniversitas,
                   items: _listUniversitas,
                   isRequired: true,
-                  onChanged: (val) => setState(() => _selectedUniversitas = val),
+                  onChanged: _pilihUniversitas,
                 ),
               ),
               const SizedBox(width: 24),
@@ -562,7 +587,7 @@ class _TambahMahasiswaPageState extends State<TambahMahasiswaPage> {
                   value: _selectedJurusan,
                   items: _listJurusan,
                   isRequired: true,
-                  onChanged: (val) => setState(() => _selectedJurusan = val),
+                  onChanged: _pilihJurusan,
                 ),
               ),
             ],
@@ -578,7 +603,7 @@ class _TambahMahasiswaPageState extends State<TambahMahasiswaPage> {
                   value: _selectedDivisi,
                   items: _listDivisi,
                   isRequired: true,
-                  onChanged: (val) => setState(() => _selectedDivisi = val),
+                  onChanged: _pilihDivisi,
                 ),
               ),
               const SizedBox(width: 24),
@@ -588,7 +613,7 @@ class _TambahMahasiswaPageState extends State<TambahMahasiswaPage> {
                   hint: '-- Pilih Pembimbing Lapangan --',
                   value: _selectedPembimbing,
                   items: _listPembimbing,
-                  isRequired: false,
+                  isRequired: true,
                   onChanged: (val) => setState(() => _selectedPembimbing = val),
                 ),
               ),
@@ -631,7 +656,7 @@ class _TambahMahasiswaPageState extends State<TambahMahasiswaPage> {
           value: _selectedUniversitas,
           items: _listUniversitas,
           isRequired: true,
-          onChanged: (val) => setState(() => _selectedUniversitas = val),
+          onChanged: _pilihUniversitas,
         ),
         const SizedBox(height: 18),
         _buildDropdownField(
@@ -640,7 +665,7 @@ class _TambahMahasiswaPageState extends State<TambahMahasiswaPage> {
           value: _selectedJurusan,
           items: _listJurusan,
           isRequired: true,
-          onChanged: (val) => setState(() => _selectedJurusan = val),
+          onChanged: _pilihJurusan,
         ),
         const SizedBox(height: 18),
         _buildDropdownField(
@@ -649,7 +674,7 @@ class _TambahMahasiswaPageState extends State<TambahMahasiswaPage> {
           value: _selectedDivisi,
           items: _listDivisi,
           isRequired: true,
-          onChanged: (val) => setState(() => _selectedDivisi = val),
+          onChanged: _pilihDivisi,
         ),
         const SizedBox(height: 18),
         _buildDropdownField(
@@ -657,7 +682,7 @@ class _TambahMahasiswaPageState extends State<TambahMahasiswaPage> {
           hint: '-- Pilih Pembimbing Lapangan --',
           value: _selectedPembimbing,
           items: _listPembimbing,
-          isRequired: false,
+          isRequired: true,
           onChanged: (val) => setState(() => _selectedPembimbing = val),
         ),
         const SizedBox(height: 18),
@@ -689,10 +714,9 @@ class _TambahMahasiswaPageState extends State<TambahMahasiswaPage> {
       subtitle: 'PDF / DOC / JPG (Maks 4MB)',
       isCyanBg: false,
       hasFile: _fileSuratPengantar != null,
-      onTap: () {
-        setState(() {
-          _fileSuratPengantar = 'Surat_Pengantar_Kampus.pdf';
-        });
+      onTap: () async {
+        final b = await _pilihBerkas(['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png']);
+        if (b != null) setState(() => _berkasSurat = b);
       },
     );
 
@@ -703,10 +727,9 @@ class _TambahMahasiswaPageState extends State<TambahMahasiswaPage> {
       subtitle: 'PDF / DOCX (Maks 4MB)',
       isCyanBg: false,
       hasFile: _fileProposal != null,
-      onTap: () {
-        setState(() {
-          _fileProposal = 'Proposal_Magang.pdf';
-        });
+      onTap: () async {
+        final b = await _pilihBerkas(['pdf', 'doc', 'docx']);
+        if (b != null) setState(() => _berkasProposal = b);
       },
     );
 
@@ -717,10 +740,9 @@ class _TambahMahasiswaPageState extends State<TambahMahasiswaPage> {
       subtitle: 'PDF / DOCX (Maks 4MB)',
       isCyanBg: true,
       hasFile: _fileCV != null,
-      onTap: () {
-        setState(() {
-          _fileCV = 'Curriculum_Vitae.pdf';
-        });
+      onTap: () async {
+        final b = await _pilihBerkas(['pdf', 'doc', 'docx']);
+        if (b != null) setState(() => _berkasCv = b);
       },
     );
 
@@ -1021,14 +1043,18 @@ class _TambahMahasiswaPageState extends State<TambahMahasiswaPage> {
         );
 
         final saveButton = ElevatedButton.icon(
-          onPressed: _simpanData,
-          icon: const Icon(Icons.save, size: 18),
-          label: const Text(
-            'Simpan Data Mahasiswa',
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5),
+          onPressed: _menyimpan ? null : _simpanData,
+          icon: _menyimpan
+              ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+              : const Icon(Icons.save, size: 18),
+          label: Text(
+            _menyimpan ? 'Menyimpan...' : 'Simpan Data Mahasiswa',
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5),
           ),
           style: ElevatedButton.styleFrom(
             backgroundColor: const Color(0xFF00A2B9),
+            disabledBackgroundColor: const Color(0xFF7DD3DF),
+            disabledForegroundColor: Colors.white,
             foregroundColor: Colors.white,
             elevation: 1,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),

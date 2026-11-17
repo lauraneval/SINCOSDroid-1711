@@ -3,6 +3,10 @@ import 'package:flutter/material.dart';
 import '../../constants/app_colors.dart';
 import 'detail_peserta_widgets.dart';
 import 'edit_peserta_page.dart';
+import '../../models/admin.dart';
+import '../../services/admin_service.dart';
+import '../../services/api_client.dart';
+import '../admin/admin_common.dart';
 
 class DetailPesertaPage extends StatefulWidget {
   final Map<String, dynamic> peserta;
@@ -25,18 +29,51 @@ class _DetailPesertaPageState extends State<DetailPesertaPage> {
     super.initState();
     _pesertaData = Map<String, dynamic>.from(widget.peserta);
     _passwordCtrl = TextEditingController(text: _pesertaData['passwordAwal'] ?? 'mhs123');
+    _muat();
+  }
+
+  Map<String, dynamic>? _pengajuan;
+
+  /// Data terbaru peserta + berkas pengajuan dari API
+  Future<void> _muat() async {
+    try {
+      final d = await SuperAdminService.detailPeserta(_pesertaData['id'] as int);
+      if (!mounted) return;
+      setState(() {
+        _pesertaData = {..._pesertaData, ...AdminUi.mapPeserta(PesertaSA.fromJson(d)), 'nipPembimbing': '-', 'emailPembimbing': '-'};
+        _pengajuan = d['pengajuan'] as Map<String, dynamic>?;
+      });
+    } on ApiException catch (e) {
+      if (mounted) AdminUi.pesan(context, e.message, error: true);
+    }
+  }
+
+  Future<void> _aksiAkun() async {
+    if (_pesertaData['punyaAkun'] != true) {
+      final ok = await AdminUi.konfirmasi(context, judul: 'Buat Akun Portal?', isi: 'Buat akun portal untuk ${_pesertaData['nama']} (username NIM, password awal mhs123)?', tombol: 'Buat Akun', warna: AppColors.adminCyan);
+      if (!ok || !mounted) return;
+      if (await AdminUi.jalankan(context, () => SuperAdminService.buatAkunPeserta(_pesertaData['id'] as int))) _muat();
+      return;
+    }
+    PesertaMagangWidgets.showResetPasswordDialog(
+      context: context,
+      peserta: _pesertaData,
+      onPasswordSaved: (newPass) async {
+        if (newPass.length < 6) {
+          AdminUi.pesan(context, 'Password minimal 6 karakter.', error: true);
+          return;
+        }
+        if (await AdminUi.jalankan(context, () => SuperAdminService.resetPasswordPeserta(_pesertaData['id'] as int, password: newPass)) && mounted) {
+          setState(() => _passwordCtrl.text = newPass);
+        }
+      },
+    );
   }
 
   @override
   void dispose() {
     _passwordCtrl.dispose();
     super.dispose();
-  }
-
-  void _showToast(String msg) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(msg), duration: const Duration(seconds: 2), behavior: SnackBarBehavior.floating),
-    );
   }
 
   Future<void> _bukaEditPeserta() async {
@@ -47,12 +84,7 @@ class _DetailPesertaPageState extends State<DetailPesertaPage> {
       ),
     );
 
-    if (updated != null) {
-      setState(() {
-        _pesertaData = updated;
-      });
-      _showToast('Data peserta berhasil diperbarui!');
-    }
+    if (updated != null) _muat();
   }
 
   @override
@@ -132,24 +164,17 @@ class _DetailPesertaPageState extends State<DetailPesertaPage> {
             DetailPesertaWidgets.buildPortalAccountCard(
               peserta: _pesertaData,
               passwordCtrl: _passwordCtrl,
-              onResetPassword: () {
-                PesertaMagangWidgets.showResetPasswordDialog(
-                  context: context,
-                  peserta: _pesertaData,
-                  onPasswordSaved: (newPass) {
-                    setState(() {
-                      _pesertaData['passwordAwal'] = newPass;
-                      _passwordCtrl.text = newPass;
-                    });
-                    _showToast('Password untuk ${_pesertaData['nama']} berhasil direset!');
-                  },
-                );
-              },
+              onResetPassword: _aksiAkun,
             ),
             const SizedBox(height: 14),
 
             // 5. Kartu Dokumen Persyaratan
-            DetailPesertaWidgets.buildDocumentsCard(),
+            DetailPesertaWidgets.buildDocumentsCard(
+              cvUrl: _pengajuan?['cv_url'],
+              proposalUrl: _pengajuan?['proposal_url'],
+              suratUrl: _pengajuan?['surat_permohonan_url'],
+              onOpen: (url) => AdminUi.bukaUrl(context, url),
+            ),
             const SizedBox(height: 24),
 
             // 6. Tombol Aksi Bawah: Kembali & Edit Data Peserta

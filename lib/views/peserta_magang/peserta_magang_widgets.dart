@@ -3,16 +3,16 @@ import '../../constants/app_colors.dart';
 
 class PesertaMagangWidgets {
   // 1. Widget 4 Kartu Statistik Horisontal
-  static Widget buildStatCards() {
+  static Widget buildStatCards({int total = 0, int sedang = 0, int akan = 0, int tanpaAkun = 0}) {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       physics: const BouncingScrollPhysics(),
       child: Row(
         children: [
-          _buildStatCard('Total Peserta', '2', Icons.school_outlined, const Color(0xFFE0F2FE), const Color(0xFF0284C7)),
-          _buildStatCard('Sedang Magang', '2', Icons.how_to_reg_outlined, AppColors.activeGreenBg, AppColors.activeGreen),
-          _buildStatCard('Akan Magang', '0', Icons.schedule_outlined, AppColors.accentAmber, AppColors.accentAmberText),
-          _buildStatCard('Belum Ada Akun', '0', Icons.key_outlined, const Color(0xFFFEE2E2), const Color(0xFFEF4444)),
+          _buildStatCard('Total Peserta', '$total', Icons.school_outlined, const Color(0xFFE0F2FE), const Color(0xFF0284C7)),
+          _buildStatCard('Sedang Magang', '$sedang', Icons.how_to_reg_outlined, AppColors.activeGreenBg, AppColors.activeGreen),
+          _buildStatCard('Akan Magang', '$akan', Icons.schedule_outlined, AppColors.accentAmber, AppColors.accentAmberText),
+          _buildStatCard('Belum Ada Akun', '$tanpaAkun', Icons.key_outlined, const Color(0xFFFEE2E2), const Color(0xFFEF4444)),
         ],
       ),
     );
@@ -53,8 +53,9 @@ class PesertaMagangWidgets {
     required TextEditingController controller,
     required String selectedFilter,
     required ValueChanged<String> onFilterChanged,
+    List<String>? filterList,
   }) {
-    final filters = ['Semua Divisi', 'SDM & Umum', 'Sistem Informasi', 'Aktif', 'Belum Ada Akun'];
+    final filters = filterList ?? ['Semua Divisi', 'SDM & Umum', 'Sistem Informasi', 'Aktif', 'Belum Ada Akun'];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -254,16 +255,17 @@ class PesertaMagangWidgets {
                     tooltip: 'Edit Data Peserta',
                     onTap: onEdit,
                   ),
-                  const SizedBox(width: 8),
-
-                  // 3. Tombol Ikon Tempat Sampah (Hapus Peserta)
-                  _buildSquareActionBtn(
-                    icon: Icons.delete_outline,
-                    bgColor: AppColors.dangerRedLight,
-                    iconColor: AppColors.dangerRed,
-                    tooltip: 'Hapus Peserta',
-                    onTap: onDelete,
-                  ),
+                  // 3. Tombol Ikon Tempat Sampah (Hapus Peserta) — disembunyikan untuk peserta aktif / alumni
+                  if (onDelete != null) ...[
+                    const SizedBox(width: 8),
+                    _buildSquareActionBtn(
+                      icon: Icons.delete_outline,
+                      bgColor: AppColors.dangerRedLight,
+                      iconColor: AppColors.dangerRed,
+                      tooltip: 'Hapus Peserta',
+                      onTap: onDelete,
+                    ),
+                  ],
                 ],
               ),
             ],

@@ -1,5 +1,5 @@
 name: sincos
-description: "A new Flutter project."
+description: "SINCOS Mobile - Monitoring Magang PLTU Adipala (terhubung ke backend SINCOS-0311)."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -30,10 +30,19 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
+  dio: ^5.11.1
+  flutter_secure_storage: ^11.2.0
+  geolocator: ^14.1.2
+  image_picker: ^1.2.4
+  file_picker: ^13.3.2
+  url_launcher: ^6.3.3
+  intl: ^0.20.2
 
 dev_dependencies:
   flutter_test:

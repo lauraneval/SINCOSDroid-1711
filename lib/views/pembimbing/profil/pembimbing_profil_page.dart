@@ -1,36 +1,22 @@
 import 'package:flutter/material.dart';
 import '../../../constants/app_colors.dart';
-import '../../login/login_page.dart';
+import '../../../services/api_client.dart';
+import '../../../services/auth_service.dart';
+import '../../../services/pembimbing_service.dart';
 import '../dashboard/pembimbing_dashboard_widgets.dart';
+import '../pembimbing_common.dart';
 import 'pembimbing_profil_widgets.dart';
 
 /// ============================================================================
 /// FILE: pembimbing_profil_page.dart
 /// DESKRIPSI:
 /// Halaman "Profil & Pengaturan Akun" untuk Pembimbing Lapangan (Gambar 4).
-///
-/// PANDUAN UNTUK FRONT-END PEMULA:
-/// 1. Menggunakan TextEditingController untuk membaca dan mengubah teks input.
-/// 2. Halaman ini terintegrasi langsung dengan menu sidebar drawer pembimbing.
+/// Data dari API /pembimbing/profil. Username tidak dapat diubah (sama dengan web);
+/// ganti password wajib memasukkan password saat ini.
 /// ============================================================================
 
 class PembimbingProfilPage extends StatefulWidget {
-  final String nama;
-  final String email;
-  final String role;
-  final String username;
-  final String telepon;
-  final String divisi;
-
-  const PembimbingProfilPage({
-    super.key,
-    this.nama = 'Kang Cihuy',
-    this.email = 'pembimbing@pltu.com',
-    this.role = 'Pembimbing',
-    this.username = 'cihuy',
-    this.telepon = '081234567891',
-    this.divisi = 'Sistem Informasi',
-  });
+  const PembimbingProfilPage({super.key});
 
   @override
   State<PembimbingProfilPage> createState() => _PembimbingProfilPageState();
@@ -39,30 +25,22 @@ class PembimbingProfilPage extends StatefulWidget {
 class _PembimbingProfilPageState extends State<PembimbingProfilPage> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
-  late TextEditingController _namaCtrl;
-  late TextEditingController _usernameCtrl;
-  late TextEditingController _emailCtrl;
-  late TextEditingController _teleponCtrl;
-  late TextEditingController _passwordLamaCtrl;
-  late TextEditingController _passwordBaruCtrl;
-  late TextEditingController _konfirmasiPasswordCtrl;
+  final _namaCtrl = TextEditingController();
+  final _usernameCtrl = TextEditingController();
+  final _emailCtrl = TextEditingController();
+  final _teleponCtrl = TextEditingController();
+  final _passwordLamaCtrl = TextEditingController();
+  final _passwordBaruCtrl = TextEditingController();
+  final _konfirmasiPasswordCtrl = TextEditingController();
 
-  late String _namaTampil;
-  late String _emailTampil;
+  ProfilPembimbing? _profil;
+  String? _error;
+  bool _menyimpan = false;
 
   @override
   void initState() {
     super.initState();
-    _namaTampil = widget.nama;
-    _emailTampil = widget.email;
-
-    _namaCtrl = TextEditingController(text: widget.nama);
-    _usernameCtrl = TextEditingController(text: widget.username);
-    _emailCtrl = TextEditingController(text: widget.email);
-    _teleponCtrl = TextEditingController(text: widget.telepon);
-    _passwordLamaCtrl = TextEditingController();
-    _passwordBaruCtrl = TextEditingController();
-    _konfirmasiPasswordCtrl = TextEditingController();
+    _muat();
   }
 
   @override
@@ -77,7 +55,30 @@ class _PembimbingProfilPageState extends State<PembimbingProfilPage> {
     super.dispose();
   }
 
-  void _simpanPerubahan() {
+  void _isi(ProfilPembimbing p) {
+    _profil = p;
+    _namaCtrl.text = p.nama;
+    _usernameCtrl.text = p.username;
+    _emailCtrl.text = p.email;
+    _teleponCtrl.text = p.phone ?? '';
+  }
+
+  Future<void> _muat() async {
+    try {
+      final p = await PembimbingService.profil();
+      if (mounted) {
+        setState(() {
+          _isi(p);
+          _error = null;
+        });
+      }
+    } on ApiException catch (e) {
+      if (mounted) setState(() => _error = e.message);
+    }
+  }
+
+  Future<void> _simpanPerubahan() async {
+    if (_menyimpan) return;
     if (_namaCtrl.text.trim().isEmpty) {
       _tampilkanSnackBar('Nama lengkap tidak boleh kosong.');
       return;
@@ -103,15 +104,30 @@ class _PembimbingProfilPageState extends State<PembimbingProfilPage> {
       }
     }
 
-    setState(() {
-      _namaTampil = _namaCtrl.text.trim();
-      _emailTampil = _emailCtrl.text.trim();
-      _passwordLamaCtrl.clear();
-      _passwordBaruCtrl.clear();
-      _konfirmasiPasswordCtrl.clear();
-    });
-
-    _tampilkanSnackBar('Data akun & sandi berhasil diperbarui!');
+    FocusScope.of(context).unfocus();
+    setState(() => _menyimpan = true);
+    try {
+      final (p, pesan) = await PembimbingService.updateProfil(
+        nama: _namaCtrl.text,
+        email: _emailCtrl.text,
+        phone: _teleponCtrl.text.trim(),
+        passwordLama: _passwordLamaCtrl.text,
+        passwordBaru: _passwordBaruCtrl.text,
+      );
+      await AuthService.refreshUser();
+      if (!mounted) return;
+      setState(() {
+        _isi(p);
+        _passwordLamaCtrl.clear();
+        _passwordBaruCtrl.clear();
+        _konfirmasiPasswordCtrl.clear();
+      });
+      _tampilkanSnackBar(pesan);
+    } on ApiException catch (e) {
+      if (mounted) _tampilkanSnackBar(e.message);
+    } finally {
+      if (mounted) setState(() => _menyimpan = false);
+    }
   }
 
   void _tampilkanSnackBar(String pesan) {
@@ -126,50 +142,12 @@ class _PembimbingProfilPageState extends State<PembimbingProfilPage> {
     );
   }
 
-  void _confirmLogout() {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        title: const Row(
-          children: [
-            Icon(Icons.logout, color: Colors.redAccent),
-            SizedBox(width: 8),
-            Text('Konfirmasi Keluar', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-          ],
-        ),
-        content: const Text(
-          'Apakah Anda yakin ingin keluar dari akun Pembimbing Lapangan?',
-          style: TextStyle(fontSize: 13, height: 1.4),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Batal', style: TextStyle(color: Color(0xFF64748B))),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              Navigator.pushAndRemoveUntil(
-                context,
-                MaterialPageRoute(builder: (_) => const LoginPage()),
-                (route) => false,
-              );
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.redAccent,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-            ),
-            child: const Text('Keluar'),
-          ),
-        ],
-      ),
-    );
-  }
+  void _confirmLogout() => PembimbingUi.keluar(context);
 
   @override
   Widget build(BuildContext context) {
+    final p = _profil;
+
     return Scaffold(
       key: _scaffoldKey,
       backgroundColor: AppColors.scaffoldBackground,
@@ -185,41 +163,48 @@ class _PembimbingProfilPageState extends State<PembimbingProfilPage> {
             context: context,
             scaffoldKey: _scaffoldKey,
             onBack: () => Navigator.pop(context),
-            nama: _namaTampil,
-            role: widget.role,
+            nama: p?.nama ?? PembimbingUi.namaAkun,
+            role: p?.role ?? 'Pembimbing',
           ),
 
           // Konten Scrollable (Identitas Profil & Form Pengaturan Akun)
           Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
-              child: Column(
-                children: [
-                  // 1. Kartu Identitas Akun (Sesuai Kartu Kiri Gambar 4)
-                  PembimbingProfilWidgets.buildIdentitasCard(
-                    nama: _namaTampil,
-                    email: _emailTampil,
-                    role: widget.role,
-                    divisi: widget.divisi,
-                    totalBimbingan: 1,
-                    isAkunAktif: true,
-                  ),
-                  const SizedBox(height: 16),
+            child: p == null
+                ? (_error != null ? PembimbingUi.gagal(_error!, _muat) : PembimbingUi.memuat())
+                : SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+                    child: Column(
+                      children: [
+                        // 1. Kartu Identitas Akun (Sesuai Kartu Kiri Gambar 4)
+                        PembimbingProfilWidgets.buildIdentitasCard(
+                          nama: p.nama,
+                          email: p.email,
+                          role: p.role,
+                          divisi: p.divisi ?? '-',
+                          totalBimbingan: p.totalBimbingan,
+                          isAkunAktif: true,
+                        ),
+                        const SizedBox(height: 16),
 
-                  // 2. Kartu Form Perbarui Data Akun & Sandi (Sesuai Kartu Kanan Gambar 4)
-                  PembimbingProfilWidgets.buildFormCard(
-                    namaCtrl: _namaCtrl,
-                    usernameCtrl: _usernameCtrl,
-                    emailCtrl: _emailCtrl,
-                    teleponCtrl: _teleponCtrl,
-                    passwordLamaCtrl: _passwordLamaCtrl,
-                    passwordBaruCtrl: _passwordBaruCtrl,
-                    konfirmasiPasswordCtrl: _konfirmasiPasswordCtrl,
-                    onSimpan: _simpanPerubahan,
+                        // 2. Kartu Form Perbarui Data Akun & Sandi (Sesuai Kartu Kanan Gambar 4)
+                        PembimbingProfilWidgets.buildFormCard(
+                          namaCtrl: _namaCtrl,
+                          usernameCtrl: _usernameCtrl,
+                          emailCtrl: _emailCtrl,
+                          teleponCtrl: _teleponCtrl,
+                          passwordLamaCtrl: _passwordLamaCtrl,
+                          passwordBaruCtrl: _passwordBaruCtrl,
+                          konfirmasiPasswordCtrl: _konfirmasiPasswordCtrl,
+                          onSimpan: _simpanPerubahan,
+                        ),
+                        if (_menyimpan)
+                          const Padding(
+                            padding: EdgeInsets.only(top: 8),
+                            child: LinearProgressIndicator(color: PembimbingUi.utama),
+                          ),
+                      ],
+                    ),
                   ),
-                ],
-              ),
-            ),
           ),
         ],
       ),

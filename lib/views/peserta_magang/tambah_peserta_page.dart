@@ -1,6 +1,13 @@
 import 'package:flutter/material.dart';
 import '../../constants/app_colors.dart';
 import 'tambah_peserta_widgets.dart';
+import '../../services/admin_service.dart';
+import '../../services/api_client.dart';
+import '../../utils/lampiran.dart';
+import '../admin/admin_common.dart';
+
+const _pilih = '-- Pilih --';
+const _tambahBaru = '+ Tambah baru...';
 
 class TambahPesertaPage extends StatefulWidget {
   const TambahPesertaPage({super.key});
@@ -20,14 +27,129 @@ class _TambahPesertaPageState extends State<TambahPesertaPage> {
 
   // Dropdown Values
   String _jenisKelamin = 'Laki-laki';
-  String _asalKampus = 'Telkom University';
-  String _prodi = 'S1 Sistem Informasi';
-  String _divisi = 'SDM & Umum';
-  String _pembimbing = 'Budi Santoso, S.T.';
+  String _asalKampus = _pilih;
+  String _prodi = _pilih;
+  String _divisi = _pilih;
+  String _pembimbing = 'Belum Ditentukan';
+  String? _kampusBaru;
+  String? _prodiBaru;
 
-  // Tanggal Magang
-  final _tglMulaiCtrl = TextEditingController(text: '2026-11-03');
-  final _tglSelesaiCtrl = TextEditingController(text: '2027-02-03');
+  // Pilihan dari referensi API
+  Map<String, dynamic> _ref = {};
+  bool _menyimpan = false;
+  LampiranTerpilih? _cv;
+  LampiranTerpilih? _proposal;
+  LampiranTerpilih? _surat;
+
+  List<String> _nama(String k) => [for (final e in (_ref[k] as List? ?? [])) (e as Map<String, dynamic>)['nama'] as String];
+  List<String> get _listKampus => {_pilih, ..._nama('universitas'), ?_kampusBaru, _tambahBaru}.toList();
+  List<String> get _listProdi => {_pilih, ..._nama('jurusan'), ?_prodiBaru, _tambahBaru}.toList();
+  List<String> get _listDivisi => {_pilih, ..._nama('divisi')}.toList();
+  List<String> get _listPembimbing => {'Belum Ditentukan', ..._nama('pembimbing')}.toList();
+
+  String? _idDari(String k, String nama) {
+    for (final e in (_ref[k] as List? ?? [])) {
+      if ((e as Map<String, dynamic>)['nama'] == nama) return '${e['id']}';
+    }
+    return null;
+  }
+
+  static String _iso(DateTime d) => '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+  // Tanggal Magang (default: hari ini s/d 3 bulan)
+  final _tglMulaiCtrl = TextEditingController(text: _iso(DateTime.now()));
+  final _tglSelesaiCtrl = TextEditingController(text: _iso(DateTime.now().add(const Duration(days: 90))));
+
+  @override
+  void initState() {
+    super.initState();
+    SuperAdminService.referensi().then((d) {
+      if (mounted) setState(() => _ref = d);
+    }).catchError((e) {
+      if (mounted) AdminUi.pesan(context, 'Gagal memuat pilihan: $e', error: true);
+    });
+  }
+
+  Future<void> _pilihKampus(String? v) async {
+    if (v == _tambahBaru) {
+      final n = await AdminUi.mintaTeks(context, judul: 'Kampus / Sekolah Baru', tombol: 'Gunakan', wajib: true);
+      if (n != null && n.isNotEmpty) setState(() => _asalKampus = _kampusBaru = n);
+      return;
+    }
+    setState(() => _asalKampus = v!);
+  }
+
+  Future<void> _pilihProdi(String? v) async {
+    if (v == _tambahBaru) {
+      final n = await AdminUi.mintaTeks(context, judul: 'Jurusan / Program Studi Baru', tombol: 'Gunakan', wajib: true);
+      if (n != null && n.isNotEmpty) setState(() => _prodi = _prodiBaru = n);
+      return;
+    }
+    setState(() => _prodi = v!);
+  }
+
+  Future<void> _pilihBerkas(List<String> ekstensi, void Function(LampiranTerpilih) simpan) async {
+    final b = await AdminUi.pilihBerkas(context, ekstensi: ekstensi, maksMb: 5);
+    if (b != null) setState(() => simpan(b));
+  }
+
+  Future<void> _simpan() async {
+    final kampusBaru = _kampusBaru != null && _asalKampus == _kampusBaru;
+    final prodiBaru = _prodiBaru != null && _prodi == _prodiBaru;
+    final univ = kampusBaru ? 'new' : _idDari('universitas', _asalKampus);
+    final jurusan = prodiBaru ? 'new' : _idDari('jurusan', _prodi);
+    final divisi = _idDari('divisi', _divisi);
+    final mulai = DateTime.tryParse(_tglMulaiCtrl.text);
+    final selesai = DateTime.tryParse(_tglSelesaiCtrl.text);
+    String? salah;
+    if (_namaCtrl.text.trim().isEmpty || _nimCtrl.text.trim().isEmpty || _emailCtrl.text.trim().isEmpty || _hpCtrl.text.trim().isEmpty) {
+      salah = 'Nama, NIM, email, dan No. HP wajib diisi.';
+    } else if (univ == null || jurusan == null || divisi == null) {
+      salah = 'Pilih asal kampus, jurusan, dan divisi penempatan.';
+    } else if (mulai == null || selesai == null || selesai.isBefore(mulai)) {
+      salah = 'Periksa tanggal mulai & selesai magang.';
+    } else if (_buatAkunPortal && _passwordPortalCtrl.text.isNotEmpty && _passwordPortalCtrl.text.length < 6) {
+      salah = 'Password akun portal minimal 6 karakter.';
+    }
+    if (salah != null) {
+      AdminUi.pesan(context, salah, error: true);
+      return;
+    }
+    final pembimbing = _idDari('pembimbing', _pembimbing);
+    final f = FormMahasiswa()
+      ..nama = _namaCtrl.text
+      ..nim = _nimCtrl.text
+      ..jenisKelamin = _jenisKelamin
+      ..email = _emailCtrl.text
+      ..telepon = _hpCtrl.text
+      ..kontakDaruratNama = _kontakDaruratCtrl.text.trim().isEmpty ? null : _kontakDaruratCtrl.text.trim()
+      ..kontakDaruratTelepon = _hpDaruratCtrl.text.trim().isEmpty ? null : _hpDaruratCtrl.text.trim()
+      ..universitasId = univ!
+      ..universitasBaru = kampusBaru ? _kampusBaru : null
+      ..jurusanId = jurusan!
+      ..jurusanBaru = prodiBaru ? _prodiBaru : null
+      ..divisiId = divisi!
+      ..pembimbingId = pembimbing != null ? int.parse(pembimbing) : null
+      ..mulai = mulai
+      ..selesai = selesai
+      ..cv = _cv
+      ..proposal = _proposal
+      ..suratPermohonan = _surat
+      ..buatAkun = _buatAkunPortal
+      ..passwordAkun = _passwordPortalCtrl.text;
+
+    setState(() => _menyimpan = true);
+    try {
+      final (_, msg) = await SuperAdminService.tambahPeserta(f);
+      if (!mounted) return;
+      AdminUi.pesan(context, msg);
+      Navigator.pop(context, true);
+    } on ApiException catch (e) {
+      if (mounted) AdminUi.pesan(context, e.message, error: true);
+    } finally {
+      if (mounted) setState(() => _menyimpan = false);
+    }
+  }
 
   // Akun Portal
   bool _buatAkunPortal = true;
@@ -57,12 +179,6 @@ class _TambahPesertaPageState extends State<TambahPesertaPage> {
     if (picked != null) {
       setState(() => ctrl.text = "${picked.year}-${picked.month.toString().padLeft(2, '0')}-${picked.day.toString().padLeft(2, '0')}");
     }
-  }
-
-  void _showToast(String msg) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(msg), duration: const Duration(seconds: 1), behavior: SnackBarBehavior.floating),
-    );
   }
 
   @override
@@ -153,13 +269,13 @@ class _TambahPesertaPageState extends State<TambahPesertaPage> {
 
             // 2. INSTITUSI & PENEMPATAN PLTU
             TambahPesertaWidgets.buildSectionHeader(Icons.account_balance, '2. Institusi & Penempatan PLTU'),
-            TambahPesertaWidgets.buildDropdownField(label: 'Asal Kampus / Sekolah *', value: _asalKampus, items: const ['Telkom University', 'Universitas Diponegoro', 'Universitas Negeri Semarang', 'Lainnya'], onChanged: (v) => setState(() => _asalKampus = v!)),
+            TambahPesertaWidgets.buildDropdownField(label: 'Asal Kampus / Sekolah *', value: _asalKampus, items: _listKampus, onChanged: _pilihKampus),
             const SizedBox(height: 10),
-            TambahPesertaWidgets.buildDropdownField(label: 'Jurusan / Program Studi *', value: _prodi, items: const ['S1 Sistem Informasi', 'S1 Informatika', 'D3 Teknik Elektro', 'Lainnya'], onChanged: (v) => setState(() => _prodi = v!)),
+            TambahPesertaWidgets.buildDropdownField(label: 'Jurusan / Program Studi *', value: _prodi, items: _listProdi, onChanged: _pilihProdi),
             const SizedBox(height: 10),
-            TambahPesertaWidgets.buildDropdownField(label: 'Divisi Penempatan *', value: _divisi, items: const ['SDM & Umum', 'Sistem Informasi', 'Operasi & Pemeliharaan'], onChanged: (v) => setState(() => _divisi = v!)),
+            TambahPesertaWidgets.buildDropdownField(label: 'Divisi Penempatan *', value: _divisi, items: _listDivisi, onChanged: (v) => setState(() => _divisi = v!)),
             const SizedBox(height: 10),
-            TambahPesertaWidgets.buildDropdownField(label: 'Pembimbing Lapangan', value: _pembimbing, items: const ['Budi Santoso, S.T.', 'Kang Cihuy', 'Belum Ditentukan'], onChanged: (v) => setState(() => _pembimbing = v!)),
+            TambahPesertaWidgets.buildDropdownField(label: 'Pembimbing Lapangan', value: _pembimbing, items: _listPembimbing, onChanged: (v) => setState(() => _pembimbing = v!)),
             const SizedBox(height: 10),
             Row(
               children: [
@@ -174,13 +290,13 @@ class _TambahPesertaPageState extends State<TambahPesertaPage> {
             TambahPesertaWidgets.buildSectionHeader(Icons.note_add_outlined, '3. Dokumen Persyaratan (Opsional)'),
             Row(
               children: [
-                Expanded(child: TambahPesertaWidgets.buildUploadBox(label: 'Curriculum Vitae (CV)', title: 'Upload CV', subtitle: 'PDF, DOCX (Maks 5MB)', onTap: () => _showToast('Pilih file CV'))),
+                Expanded(child: TambahPesertaWidgets.buildUploadBox(label: 'Curriculum Vitae (CV)', title: _cv?.nama ?? 'Upload CV', subtitle: 'PDF, DOCX (Maks 5MB)', onTap: () => _pilihBerkas(['pdf', 'doc', 'docx'], (b) => _cv = b))),
                 const SizedBox(width: 10),
-                Expanded(child: TambahPesertaWidgets.buildUploadBox(label: 'Proposal Magang', title: 'Upload Proposal', subtitle: 'PDF, DOCX (Maks 5MB)', onTap: () => _showToast('Pilih file Proposal'))),
+                Expanded(child: TambahPesertaWidgets.buildUploadBox(label: 'Proposal Magang', title: _proposal?.nama ?? 'Upload Proposal', subtitle: 'PDF, DOCX (Maks 5MB)', onTap: () => _pilihBerkas(['pdf', 'doc', 'docx'], (b) => _proposal = b))),
               ],
             ),
             const SizedBox(height: 10),
-            TambahPesertaWidgets.buildUploadBox(label: 'Surat Pengantar Kampus / Permohonan', title: 'Upload Surat Pengantar', subtitle: 'PDF, DOCX, JPG (Maks 5MB)', onTap: () => _showToast('Pilih Surat Pengantar')),
+            TambahPesertaWidgets.buildUploadBox(label: 'Surat Pengantar Kampus / Permohonan', title: _surat?.nama ?? 'Upload Surat Pengantar', subtitle: 'PDF, DOCX, JPG (Maks 5MB)', onTap: () => _pilihBerkas(['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png'], (b) => _surat = b)),
             const SizedBox(height: 20),
 
             // 4. AKUN PORTAL PESERTA
@@ -212,12 +328,9 @@ class _TambahPesertaPageState extends State<TambahPesertaPage> {
                 Expanded(
                   flex: 2,
                   child: ElevatedButton.icon(
-                    onPressed: () {
-                      _showToast('Peserta magang berhasil disimpan!');
-                      Navigator.pop(context);
-                    },
+                    onPressed: _menyimpan ? null : _simpan,
                     icon: const Icon(Icons.save, size: 18, color: Colors.white),
-                    label: const Text('Simpan Peserta Magang', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                    label: Text(_menyimpan ? 'Menyimpan...' : 'Simpan Peserta Magang', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.adminCyan,
                       padding: const EdgeInsets.symmetric(vertical: 14),

@@ -30,13 +30,14 @@ class AppColors {
   static const Color dangerRed = Color(0xFFEF4444);
   static const Color dangerRedLight = Color(0xFFFEE2E2);
 
-  // Warna Khusus Portal Peserta Magang (Dark Theme - Gambar 1 & 2)
-  static const Color userDarkBg = Color(0xFF181B20);
-  static const Color userCardBg = Color(0xFF22262C);
-  static const Color userCardBorder = Color(0xFF2E343E);
-  static const Color userCardSubtle = Color(0xFF1B1E24);
-  static const Color userLimeAccent = Color(0xFFC4F224);
-  static const Color userLimeBg = Color(0x26C4F224);
-  static const Color userTextWhite = Color(0xFFF1F5F9);
-  static const Color userTextMuted = Color(0xFF8B949E);
+  // Warna Khusus Portal Peserta Magang — tema TERANG (disamakan dengan palet admin/pembimbing).
+  // Nama konstanta dipertahankan dari tema gelap lama agar widget tidak perlu diubah.
+  static const Color userDarkBg = Color(0xFFF8F9FA); // latar halaman
+  static const Color userCardBg = Color(0xFFFFFFFF); // kartu
+  static const Color userCardBorder = Color(0xFFE2E8F0);
+  static const Color userCardSubtle = Color(0xFFF8FAFC);
+  static const Color userLimeAccent = Color(0xFF00A2B9); // aksen = adminCyan
+  static const Color userLimeBg = Color(0x1F00A2B9);
+  static const Color userTextWhite = Color(0xFF1E293B); // teks utama
+  static const Color userTextMuted = Color(0xFF64748B);
 }

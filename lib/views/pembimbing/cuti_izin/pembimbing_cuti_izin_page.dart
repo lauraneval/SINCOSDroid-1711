@@ -1,21 +1,17 @@
 import 'package:flutter/material.dart';
 import '../../../constants/app_colors.dart';
-import '../../login/login_page.dart';
-import 'pembimbing_cuti_izin_widgets.dart';
+import '../../../models/peserta.dart';
+import '../../../services/api_client.dart';
+import '../../../services/auth_service.dart';
+import '../../../services/pembimbing_service.dart';
 import '../dashboard/pembimbing_dashboard_widgets.dart';
+import '../pembimbing_common.dart';
+import 'pembimbing_cuti_izin_widgets.dart';
 
-/// Halaman Pengajuan Cuti & Izin Bimbingan untuk Pembimbing Lapangan (Gambar 4).
+/// Halaman Monitoring & Persetujuan Cuti / Izin untuk Pembimbing Lapangan (Gambar 4).
+/// Data dari API /pembimbing/cuti; persetujuan otomatis menandai presensi hari kerja (sama dengan web).
 class PembimbingCutiIzinPage extends StatefulWidget {
-  final String nama;
-  final String email;
-  final String role;
-
-  const PembimbingCutiIzinPage({
-    super.key,
-    this.nama = 'Kang Cihuy',
-    this.email = 'pembimbing@pltu.com',
-    this.role = 'Pembimbing Lapangan',
-  });
+  const PembimbingCutiIzinPage({super.key});
 
   @override
   State<PembimbingCutiIzinPage> createState() => _PembimbingCutiIzinPageState();
@@ -28,132 +24,94 @@ class _PembimbingCutiIzinPageState extends State<PembimbingCutiIzinPage> {
   String _selectedStatus = '-- Semua Status --';
   String _selectedJenis = '-- Semua Jenis --';
 
-  final List<String> _listMahasiswa = [
-    '-- Semua Mahasiswa --',
-    'Rian Pratama (2311102001)',
-  ];
+  List<MhsRingkas> _bimbingan = [];
+  List<String> get _listMahasiswa => ['-- Semua Mahasiswa --', ..._bimbingan.map((m) => '${m.nama} (${m.nim})')];
 
-  final List<String> _listStatus = [
-    '-- Semua Status --',
-    'Menunggu Review',
-    'Disetujui',
-    'Ditolak',
-  ];
+  static const Map<String, String?> _statusFilter = {
+    '-- Semua Status --': null,
+    'Menunggu Review': 'submitted',
+    'Disetujui': 'approved',
+    'Ditolak': 'rejected',
+    'Dibatalkan': 'cancelled',
+  };
+  List<String> get _listStatus => _statusFilter.keys.toList();
 
-  final List<String> _listJenis = [
-    '-- Semua Jenis --',
-    'Izin Sakit',
-    'Izin Kuliah / Kampus',
-    'Cuti Keperluan Keluarga',
-  ];
+  // Jenis sama dengan pilihan cuti di web
+  static const Map<String, String?> _jenisFilter = {
+    '-- Semua Jenis --': null,
+    'Cuti Pribadi': 'personal_leave',
+    'Izin Sakit': 'sick_leave',
+    'Izin Kegiatan Akademik': 'academic_leave',
+    'Izin Dinas / Resmi': 'official_permission',
+    'Keadaan Darurat': 'emergency',
+    'Lainnya': 'other',
+  };
+  List<String> get _listJenis => _jenisFilter.keys.toList();
 
-  // Default kosong persis seperti di Gambar 4 (00, 00, 00 dan Empty State)
-  final List<Map<String, dynamic>> _dataCuti = [];
+  List<Map<String, dynamic>>? _dataCuti;
+  Map<String, dynamic> _meta = {};
+  String? _error;
 
-  void _confirmLogout() {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        title: const Row(
-          children: [
-            Icon(Icons.logout, color: Colors.redAccent),
-            SizedBox(width: 8),
-            Text('Konfirmasi Keluar', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-          ],
-        ),
-        content: const Text(
-          'Apakah Anda yakin ingin keluar dari akun Pembimbing Lapangan?',
-          style: TextStyle(fontSize: 13, height: 1.4),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Batal', style: TextStyle(color: Color(0xFF64748B))),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              Navigator.pushAndRemoveUntil(
-                context,
-                MaterialPageRoute(builder: (_) => const LoginPage()),
-                (route) => false,
-              );
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.redAccent,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-            ),
-            child: const Text('Keluar'),
-          ),
-        ],
-      ),
-    );
+  @override
+  void initState() {
+    super.initState();
+    _muat();
   }
 
-  // Menghitung statistik kartu
-  int get _countReview => _dataCuti.where((e) => e['status'].toString().contains('Menunggu')).length;
-  int get _countDisetujui => _dataCuti.where((e) => e['status'].toString().contains('Disetujui')).length;
-  int get _countDitolak => _dataCuti.where((e) => e['status'].toString().contains('Ditolak')).length;
-
-  List<Map<String, dynamic>> get _filteredCuti {
-    return _dataCuti.where((item) {
-      if (_selectedMahasiswa != '-- Semua Mahasiswa --') {
-        if (!item['nama'].toString().contains('Rian Pratama')) return false;
-      }
-      if (_selectedStatus != '-- Semua Status --') {
-        if (!item['status'].toString().contains(_selectedStatus)) return false;
-      }
-      if (_selectedJenis != '-- Semua Jenis --') {
-        if (!item['jenis'].toString().contains(_selectedJenis)) return false;
-      }
-      return true;
-    }).toList();
+  int? get _mahasiswaId {
+    final idx = _listMahasiswa.indexOf(_selectedMahasiswa);
+    return idx > 0 ? _bimbingan[idx - 1].id : null;
   }
 
-  // Fungsi menambah contoh permohonan untuk demonstrasi fitur
-  void _tambahContohCuti() {
-    setState(() {
-      _dataCuti.add({
-        'nama': 'Rian Pratama',
-        'nim': '2311102001',
-        'jenis': 'Izin Kuliah / Kampus',
-        'periode': '06 Nov 2026 s/d 07 Nov 2026 (2 Hari)',
-        'alasan': 'Menghadiri ujian praktikum susulan di kampus Telkom University.',
-        'status': 'Menunggu Review',
-        'catatan': '',
+  Future<void> _muat() async {
+    try {
+      _bimbingan = (await PembimbingService.referensi()).mahasiswa;
+      final halaman = await PembimbingService.cuti(
+        status: _statusFilter[_selectedStatus],
+        jenis: _jenisFilter[_selectedJenis],
+        mahasiswaId: _mahasiswaId,
+      );
+      if (!mounted) return;
+      setState(() {
+        _dataCuti = halaman.items.map(PembimbingUi.cuti).toList();
+        _meta = halaman.meta;
+        _error = null;
       });
-    });
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Contoh permohonan izin ditambahkan untuk pengujian.'),
-        backgroundColor: Color(0xFF00A2B9),
-        duration: Duration(seconds: 2),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
+    } on ApiException catch (e) {
+      if (mounted) setState(() => _error = e.message);
+    }
   }
+
+  void _confirmLogout() => PembimbingUi.keluar(context);
+
+  // Statistik kartu dari server (seluruh bimbingan, sama dengan web)
+  int get _countReview => (_meta['pending'] as num?)?.toInt() ?? 0;
+  int get _countDisetujui => (_meta['approved'] as num?)?.toInt() ?? 0;
+  int get _countDitolak => (_meta['rejected'] as num?)?.toInt() ?? 0;
+
+  List<Map<String, dynamic>> get _filteredCuti => _dataCuti ?? [];
 
   void _bukaModalTinjau(Map<String, dynamic> item) {
+    if (item['statusKey'] != 'submitted') {
+      PembimbingUi.pesan(context, 'Pengajuan ini sudah berstatus "${item['status']}".');
+      return;
+    }
     PembimbingCutiIzinWidgets.showTinjauCutiModal(
       context: context,
       item: item,
-      onSave: (newStatus, newCatatan) {
-        setState(() {
-          item['status'] = newStatus;
-          item['catatan'] = newCatatan;
-        });
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Status pengajuan diperbarui menjadi "$newStatus"!'),
-            backgroundColor: newStatus == 'Disetujui' ? const Color(0xFF0F9D58) : const Color(0xFFEF4444),
-            duration: const Duration(seconds: 2),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
+      onSave: (newStatus, newCatatan) async {
+        if (newStatus != 'Disetujui' && newStatus != 'Ditolak') {
+          PembimbingUi.pesan(context, 'Pilih Disetujui atau Ditolak terlebih dahulu.', error: true);
+          return;
+        }
+        try {
+          final pesan = await PembimbingService.reviewCuti(item['id'] as int, setujui: newStatus == 'Disetujui', catatan: newCatatan);
+          if (!mounted) return;
+          PembimbingUi.pesan(context, pesan);
+          _muat();
+        } on ApiException catch (e) {
+          if (mounted) PembimbingUi.pesan(context, e.message, error: true);
+        }
       },
     );
   }
@@ -177,13 +135,17 @@ class _PembimbingCutiIzinPageState extends State<PembimbingCutiIzinPage> {
             context: context,
             scaffoldKey: _scaffoldKey,
             onBack: () => Navigator.pop(context),
-            nama: widget.nama,
-            role: widget.role,
+            nama: PembimbingUi.namaAkun,
+            role: AuthService.currentUser?.role ?? 'Pembimbing Lapangan',
           ),
 
           // 2. Konten Scrollable
           Expanded(
-            child: ListView(
+            child: RefreshIndicator(
+              color: PembimbingUi.utama,
+              onRefresh: _muat,
+              child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               children: [
                 // 3 Kartu Statistik (Menunggu 00, Disetujui 00, Ditolak 00)
@@ -203,9 +165,18 @@ class _PembimbingCutiIzinPageState extends State<PembimbingCutiIzinPage> {
                   listStatus: _listStatus,
                   selectedJenis: _selectedJenis,
                   listJenis: _listJenis,
-                  onMahasiswaChanged: (val) => setState(() => _selectedMahasiswa = val ?? '-- Semua Mahasiswa --'),
-                  onStatusChanged: (val) => setState(() => _selectedStatus = val ?? '-- Semua Status --'),
-                  onJenisChanged: (val) => setState(() => _selectedJenis = val ?? '-- Semua Jenis --'),
+                  onMahasiswaChanged: (val) {
+                    setState(() => _selectedMahasiswa = val ?? '-- Semua Mahasiswa --');
+                    _muat();
+                  },
+                  onStatusChanged: (val) {
+                    setState(() => _selectedStatus = val ?? '-- Semua Status --');
+                    _muat();
+                  },
+                  onJenisChanged: (val) {
+                    setState(() => _selectedJenis = val ?? '-- Semua Jenis --');
+                    _muat();
+                  },
                 ),
                 const SizedBox(height: 16),
 
@@ -223,20 +194,14 @@ class _PembimbingCutiIzinPageState extends State<PembimbingCutiIzinPage> {
                         ),
                       ),
                     ),
-                      TextButton.icon(
-                        onPressed: _tambahContohCuti,
-                        icon: const Icon(Icons.add, size: 14, color: Color(0xFF00A2B9)),
-                        label: const Text(
-                          'Simulasi Data',
-                          style: TextStyle(fontSize: 12, color: Color(0xFF00A2B9), fontWeight: FontWeight.bold),
-                        ),
-                      ),
                   ],
                 ),
                 const SizedBox(height: 10),
 
                 // Tampilan Empty State Sesuai Gambar 4 atau List Kartu Cuti
-                if (listTampil.isEmpty)
+                if (_dataCuti == null)
+                  (_error != null ? PembimbingUi.gagal(_error!, _muat) : PembimbingUi.memuat())
+                else if (listTampil.isEmpty)
                   PembimbingCutiIzinWidgets.buildEmptyState()
                 else
                   ...listTampil.map((item) {
@@ -249,6 +214,7 @@ class _PembimbingCutiIzinPageState extends State<PembimbingCutiIzinPage> {
 
                 const SizedBox(height: 20),
               ],
+            ),
             ),
           ),
         ],

@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
+import 'admin_dashboard_widgets.dart';
+import '../common/app_header_bar.dart';
 import '../../constants/app_colors.dart';
-import '../login/login_page.dart';
+import '../../models/admin.dart';
+import '../../services/admin_service.dart';
+import '../../services/api_client.dart';
+import 'admin_common.dart';
 import '../pembimbing/kelola_pembimbing/pembimbing_page.dart';
 import '../peserta_magang/peserta_magang_page.dart';
 import 'admin_dashboard_page.dart';
@@ -46,9 +51,6 @@ class _AdminProfilePageState extends State<AdminProfilePage> {
   bool _obscurePassBaru = true;
   bool _obscurePassKonfirmasi = true;
 
-  // Indeks Tab Navigasi Bawah (4 = Profil)
-  final int _currentNavIndex = 3;
-
   @override
   void initState() {
     super.initState();
@@ -56,6 +58,69 @@ class _AdminProfilePageState extends State<AdminProfilePage> {
     _usernameCtrl = TextEditingController(text: widget.username);
     _emailCtrl = TextEditingController(text: widget.email);
     _roleCtrl = TextEditingController(text: widget.role);
+    _muat();
+  }
+
+  ProfilAdmin? _profil;
+  bool _menyimpan = false;
+
+  Future<void> _muat() async {
+    try {
+      final p = widget.isAdmin ? await AdminService.profil() : await SuperAdminService.profil();
+      if (!mounted) return;
+      setState(() => _isi(p));
+    } on ApiException catch (e) {
+      if (mounted) AdminUi.pesan(context, e.message, error: true);
+    }
+  }
+
+  void _isi(ProfilAdmin p) {
+    _profil = p;
+    _namaCtrl.text = p.nama;
+    _usernameCtrl.text = p.username;
+    _emailCtrl.text = p.email;
+    _roleCtrl.text = p.role;
+  }
+
+  Future<void> _simpan() async {
+    if (_passBaruCtrl.text.isNotEmpty && _passBaruCtrl.text != _passKonfirmasiCtrl.text) {
+      AdminUi.pesan(context, 'Konfirmasi password baru tidak cocok.', error: true);
+      return;
+    }
+    FocusScope.of(context).unfocus();
+    setState(() => _menyimpan = true);
+    try {
+      final ProfilAdmin p;
+      String msg;
+      if (widget.isAdmin) {
+        // Admin (web AdminProfileController): info profil & password terpisah
+        (p, msg) = await AdminService.updateProfil(nama: _namaCtrl.text, email: _emailCtrl.text);
+        if (_passBaruCtrl.text.isNotEmpty) {
+          msg = await AdminService.gantiPassword(lama: _passLamaCtrl.text, baru: _passBaruCtrl.text, konfirmasi: _passKonfirmasiCtrl.text);
+        }
+      } else {
+        (p, msg) = await SuperAdminService.updateProfil(
+          nama: _namaCtrl.text,
+          username: _usernameCtrl.text,
+          email: _emailCtrl.text,
+          passwordLama: _passLamaCtrl.text,
+          passwordBaru: _passBaruCtrl.text,
+          konfirmasi: _passKonfirmasiCtrl.text,
+        );
+      }
+      if (!mounted) return;
+      setState(() {
+        _isi(p);
+        _passLamaCtrl.clear();
+        _passBaruCtrl.clear();
+        _passKonfirmasiCtrl.clear();
+      });
+      AdminUi.pesan(context, msg);
+    } on ApiException catch (e) {
+      if (mounted) AdminUi.pesan(context, e.message, error: true);
+    } finally {
+      if (mounted) setState(() => _menyimpan = false);
+    }
   }
 
   @override
@@ -68,12 +133,6 @@ class _AdminProfilePageState extends State<AdminProfilePage> {
     _passBaruCtrl.dispose();
     _passKonfirmasiCtrl.dispose();
     super.dispose();
-  }
-
-  void _showToast(String msg) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(msg), duration: const Duration(seconds: 1), behavior: SnackBarBehavior.floating),
-    );
   }
 
   // Fungsi Berpindah Halaman Lewat Bottom Nav
@@ -97,46 +156,19 @@ class _AdminProfilePageState extends State<AdminProfilePage> {
   }
 
   // Dialog Konfirmasi Keluar Akun
-  void _konfirmasiLogout() {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Keluar dari Akun?'),
-        content: const Text('Apakah Anda yakin ingin keluar dari panel Super Admin?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Batal', style: TextStyle(color: AppColors.textGrey)),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.dangerRed),
-            onPressed: () {
-              Navigator.pop(ctx);
-              Navigator.pushAndRemoveUntil(
-                context,
-                MaterialPageRoute(builder: (_) => const LoginPage()),
-                (route) => false,
-              );
-            },
-            child: const Text('Keluar', style: TextStyle(color: Colors.white)),
-          ),
-        ],
-      ),
-    );
-  }
+  void _konfirmasiLogout() => AdminUi.keluar(context, superAdmin: !widget.isAdmin);
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.scaffoldBackground,
-
-      // AppBar Mobile
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.textDark),
-          onPressed: () {
+      endDrawer: widget.isAdmin
+          ? AdminDashboardWidgets.buildDrawer(context, currentRoute: 'profil')
+          : AdminKelolaAkunWidgets.buildDrawer(context, currentRoute: 'profil'),
+      body: Column(
+        children: [
+          AppHeader(
+            onBack: () {
             if (widget.isAdmin) {
               if (Navigator.canPop(context)) {
                 Navigator.pop(context);
@@ -149,39 +181,18 @@ class _AdminProfilePageState extends State<AdminProfilePage> {
                   ),
                 );
               }
+            } else if (Navigator.canPop(context)) {
+              // Dibuka dari avatar header → kembali ke halaman sebelumnya
+              Navigator.pop(context);
             } else {
               _onBottomNavTapped(0);
             }
           },
-        ),
-        title: Row(
-          children: [
-            Image.asset(
-              'assets/logo-pln.png',
-              height: 24,
-              fit: BoxFit.contain,
-            ),
-            const SizedBox(width: 8),
-            Container(
-              height: 18,
-              width: 1,
-              color: const Color(0xFFCBD5E1),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                widget.isAdmin ? 'Profil Administrator' : 'Profil Super Admin',
-                style: const TextStyle(color: AppColors.textDark, fontSize: 15.5, fontWeight: FontWeight.bold),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ],
-        ),
-      ),
-
-      // Form Profil & Password Scrollable
-      body: SingleChildScrollView(
+            judul: widget.isAdmin ? 'Profil Administrator' : 'Profil Super Admin',
+            deskripsi: 'Kelola informasi akun dan keamanan kata sandi Anda.',
+          ),
+          Expanded(
+            child: SingleChildScrollView(
         physics: const BouncingScrollPhysics(),
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -189,10 +200,10 @@ class _AdminProfilePageState extends State<AdminProfilePage> {
           children: [
             // 1. KOTAK INFORMASI AKUN (Avatar, Nama, Role, Status)
             AdminProfileWidgets.buildAccountSummaryCard(
-              nama: widget.nama,
-              username: widget.username,
-              email: widget.email,
-              role: widget.role,
+              nama: _profil?.nama ?? widget.nama,
+              username: _profil?.username ?? widget.username,
+              email: _profil?.email ?? widget.email,
+              role: _profil?.role ?? widget.role,
               status: widget.status,
             ),
             const SizedBox(height: 18),
@@ -215,7 +226,8 @@ class _AdminProfilePageState extends State<AdminProfilePage> {
 
             AdminProfileWidgets.buildInputField(label: 'Nama Lengkap', controller: _namaCtrl),
             const SizedBox(height: 10),
-            AdminProfileWidgets.buildInputField(label: 'Username', controller: _usernameCtrl),
+            // Username admin tidak dapat diubah (sama dengan web admin); super admin bisa
+            AdminProfileWidgets.buildInputField(label: 'Username', controller: _usernameCtrl, readOnly: widget.isAdmin),
             const SizedBox(height: 10),
             AdminProfileWidgets.buildInputField(label: 'Email', controller: _emailCtrl),
             const SizedBox(height: 10),
@@ -284,9 +296,9 @@ class _AdminProfilePageState extends State<AdminProfilePage> {
                 Expanded(
                   flex: 2,
                   child: ElevatedButton.icon(
-                    onPressed: () => _showToast('Perubahan profil berhasil disimpan!'),
+                    onPressed: _menyimpan ? null : _simpan,
                     icon: const Icon(Icons.save, size: 18, color: Colors.white),
-                    label: const Text('Simpan Perubahan', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                    label: Text(_menyimpan ? 'Menyimpan...' : 'Simpan Perubahan', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.adminCyan,
                       padding: const EdgeInsets.symmetric(vertical: 14),
@@ -315,14 +327,10 @@ class _AdminProfilePageState extends State<AdminProfilePage> {
           ],
         ),
       ),
+          ),
+        ],
+      ),
 
-      // 6. BOTTOM NAVIGATION BAR MOBILE
-      bottomNavigationBar: widget.isAdmin
-          ? null
-          : AdminKelolaAkunWidgets.buildBottomNavigationBar(
-              currentIndex: _currentNavIndex,
-              onTap: _onBottomNavTapped,
-            ),
     );
   }
 }

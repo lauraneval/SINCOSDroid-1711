@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../utils/formatters.dart';
 import '../../constants/app_colors.dart';
 
 class NilaiHarianWidgets {
@@ -346,7 +347,11 @@ class NilaiHarianWidgets {
       skorColor = const Color(0xFFF59E0B);
     }
 
-    return Container(
+    // Ketuk kartu → detail nilai (+ tombol Sertifikat bila sudah dipublikasikan)
+    return InkWell(
+      onTap: onDetail,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: const Color(0xFFF8FAFC),
@@ -395,7 +400,7 @@ class NilaiHarianWidgets {
                     const Icon(Icons.star_rounded, size: 14, color: Color(0xFFF59E0B)),
                     const SizedBox(width: 4),
                     Text(
-                      skor.toStringAsFixed(1),
+                      Fmt.skor(skor),
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
@@ -455,6 +460,7 @@ class NilaiHarianWidgets {
           ),
         ],
       ),
+    ),
     );
   }
 
@@ -487,10 +493,14 @@ class NilaiHarianWidgets {
   static void showInputNilaiModal({
     required BuildContext context,
     required List<String> listMahasiswa,
+    /// Boleh mengembalikan Future<bool>: modal hanya ditutup bila hasilnya bukan false (gagal simpan).
     required Function(Map<String, dynamic>) onSave,
   }) {
+    if (listMahasiswa.isEmpty) return;
     String selectedMhs = listMahasiswa.first;
-    DateTime tanggalEvaluasi = DateTime(2026, 11, 4);
+    final hariIni = DateTime.now();
+    DateTime tanggalEvaluasi = DateTime(hariIni.year, hariIni.month, hariIni.day);
+    bool menyimpan = false;
 
     // 6 Komponen Penilaian Sesuai Image 1
     final kedisiplinanCtrl = TextEditingController(text: '85');
@@ -519,7 +529,8 @@ class NilaiHarianWidgets {
 
           final skorAkhir = (k1 * 0.15) + (k2 * 0.20) + (k3 * 0.15) + (k4 * 0.15) + (k5 * 0.15) + (k6 * 0.20);
 
-          void submitData(String statusPublikasi) {
+          Future<void> submitData(String statusPublikasi) async {
+            if (menyimpan) return;
             String nama = selectedMhs;
             String nim = '2311102001';
             if (selectedMhs.contains(' - ')) {
@@ -532,18 +543,33 @@ class NilaiHarianWidgets {
 
             final tglStr = '${tanggalEvaluasi.day.toString().padLeft(2, '0')}/${tanggalEvaluasi.month.toString().padLeft(2, '0')}/${tanggalEvaluasi.year}';
 
-            onSave({
+            setModalState(() => menyimpan = true);
+            final hasil = await onSave({
               'nama': nama,
               'nim': nim,
               'skor': skorAkhir,
               'status': statusPublikasi,
               'tanggal': tglStr,
-              'penilai': 'Kang Cihuy',
-              'catatan': catatanPesertaCtrl.text.trim().isNotEmpty
-                  ? catatanPesertaCtrl.text.trim()
-                  : 'Sangat aktif dalam penyelesaian proyek, pertahankan kedisiplinan.',
+              'catatan': catatanPesertaCtrl.text.trim(),
               'catatanInternal': catatanInternalCtrl.text.trim(),
+              // Data untuk API: pilihan mahasiswa, tanggal & nilai tiap komponen
+              'mahasiswaTerpilih': selectedMhs,
+              'tanggalEvaluasi': tanggalEvaluasi,
+              'publikasi': statusPublikasi == 'Dipublikasikan',
+              'komponen': {
+                'disiplin': k1,
+                'teknis': k2,
+                'komunikasi': k3,
+                'kerja sama': k4,
+                'inisiatif': k5,
+                'tanggung': k6,
+              },
             });
+            if (!ctx.mounted) return;
+            if (hasil == false) {
+              setModalState(() => menyimpan = false);
+              return;
+            }
             Navigator.pop(ctx);
           }
 
@@ -617,7 +643,7 @@ class NilaiHarianWidgets {
 
                     // 2. Tanggal Evaluasi * (Sesuai Image 1)
                     const Text(
-                      'Tanggal Evaluasi *',
+                      'Tanggal Evaluasi Akhir *',
                       style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF334155)),
                     ),
                     const SizedBox(height: 6),
@@ -677,7 +703,7 @@ class NilaiHarianWidgets {
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
-                            'Skor: ${skorAkhir.toStringAsFixed(1)}',
+                            'Skor: ${Fmt.skor(skorAkhir)}',
                             style: const TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.bold,

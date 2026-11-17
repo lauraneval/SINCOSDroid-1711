@@ -26,14 +26,14 @@ class PembimbingWidgets {
   }
 
   // 2. Widget Baris 3 Kartu Statistik Horisontal
-  static Widget buildStatCards() {
+  static Widget buildStatCards({int totalPembimbing = 0, int totalMahasiswa = 0, int pembimbingAktif = 0}) {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
         children: [
-          _buildStatCard('Total Pembimbing', '2', Icons.person_outline, const Color(0xFFE0F2FE), const Color(0xFF0284C7)),
-          _buildStatCard('Total Mahasiswa', '2', Icons.school_outlined, AppColors.activeGreenBg, AppColors.activeGreen),
-          _buildStatCard('Pembimbing Aktif', '2', Icons.verified_user_outlined, AppColors.accentAmber, AppColors.accentAmberText),
+          _buildStatCard('Total Pembimbing', '$totalPembimbing', Icons.person_outline, const Color(0xFFE0F2FE), const Color(0xFF0284C7)),
+          _buildStatCard('Total Mahasiswa', '$totalMahasiswa', Icons.school_outlined, AppColors.activeGreenBg, AppColors.activeGreen),
+          _buildStatCard('Pembimbing Aktif', '$pembimbingAktif', Icons.verified_user_outlined, AppColors.accentAmber, AppColors.accentAmberText),
         ],
       ),
     );
@@ -74,7 +74,9 @@ class PembimbingWidgets {
     required Map<String, dynamic> mentor,
     VoidCallback? onEdit,
   }) {
-    final mhs = mentor['mahasiswa'] as Map<String, dynamic>;
+    // Daftar mahasiswa bimbingan (data API bisa 0 atau lebih dari 1)
+    final daftar = (mentor['daftarMahasiswa'] as List?)?.cast<Map<String, dynamic>>() ??
+        [if (mentor['mahasiswa'] is Map<String, dynamic>) mentor['mahasiswa'] as Map<String, dynamic>];
 
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
@@ -223,7 +225,12 @@ class PembimbingWidgets {
           ),
 
           // 2. Sub-Card Detail Mahasiswa Bimbingan
-          Container(
+          if (daftar.isEmpty)
+            const Padding(
+              padding: EdgeInsets.fromLTRB(14, 0, 14, 14),
+              child: Text('Belum ada mahasiswa bimbingan.', style: TextStyle(fontSize: 11.5, color: Color(0xFF94A3B8))),
+            ),
+          for (final mhs in daftar) Container(
             margin: const EdgeInsets.fromLTRB(14, 0, 14, 14),
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(

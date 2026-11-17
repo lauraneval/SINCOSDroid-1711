@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
 import '../../constants/app_colors.dart';
+import '../../models/admin.dart';
+import '../../services/admin_service.dart';
+import '../../services/api_client.dart';
+import '../../services/auth_service.dart';
+import 'admin_common.dart';
 import 'admin_kelola_akun_widgets.dart';
 import 'admin_profile_page.dart';
 import 'edit_admin_page.dart';
@@ -36,68 +41,66 @@ class _AdminKelolaAkunPageState extends State<AdminKelolaAkunPage> {
   // Set ID Akun yang Sedang Di-expand Accordion-nya
   final Set<int> _expandedIds = {};
 
-  // Daftar Data Akun Administrator & Pengguna PKL (Sesuai Web)
-  late List<AdminAccount> _accounts;
+  // Daftar akun sistem dari API /superadmin/dashboard
+  final List<AdminAccount> _accounts = [];
+  Map<String, dynamic> _meta = {};
+  bool _memuat = true;
+  String? _error;
 
   @override
   void initState() {
     super.initState();
-    _accounts = [
-      const AdminAccount(
-        no: 1,
-        nama: 'Budi Santoso, S.T.',
-        email: 'budi.santoso@pltu.com',
-        username: 'budisantoso',
-        divisi: 'SDM & Umum',
-        role: 'Pembimbing',
-        status: 'Aktif',
-      ),
-      const AdminAccount(
-        no: 2,
-        nama: 'Kang Cihuy',
-        email: 'pembimbing@pltu.com',
-        username: 'cihuy',
-        divisi: 'Sistem Informasi',
-        role: 'Pembimbing',
-        status: 'Aktif',
-      ),
-      const AdminAccount(
-        no: 3,
-        nama: 'Siti Nurhaliza',
-        email: 'siti.nurhaliza@pltu.com',
-        username: '2311102002',
-        divisi: 'Belum Diatur',
-        role: 'Peserta',
-        status: 'Aktif',
-      ),
-      const AdminAccount(
-        no: 4,
-        nama: 'Rian Pratama',
-        email: 'rian.pratama@pltu.com',
-        username: '2311102001',
-        divisi: 'Belum Diatur',
-        role: 'Peserta',
-        status: 'Aktif',
-      ),
-      const AdminAccount(
-        no: 5,
-        nama: 'Admin Divisi PLTU',
-        email: 'admin@pltu.com',
-        username: 'admin',
-        divisi: 'SDM & Umum',
-        role: 'Admin',
-        status: 'Aktif',
-      ),
-      const AdminAccount(
-        no: 6,
-        nama: 'Super Admin PLTU',
-        email: 'superadmin@pltu.com',
-        username: 'superadmin',
-        divisi: 'Belum Diatur',
-        role: 'Super Admin',
-        status: 'Aktif',
-      ),
-    ];
+    _muat();
+  }
+
+  static AdminAccount _keAkun(AkunSistem a) => AdminAccount(
+        no: a.id,
+        nama: a.nama,
+        email: a.email,
+        username: a.username,
+        divisi: a.divisi ?? 'Belum Diatur',
+        role: a.role,
+        status: a.aktif ? 'Aktif' : 'Nonaktif',
+      );
+
+  Future<void> _muat() async {
+    setState(() {
+      _memuat = true;
+      _error = null;
+    });
+    try {
+      final semua = <AkunSistem>[];
+      Map<String, dynamic> meta = {};
+      var page = 1;
+      while (true) {
+        final h = await SuperAdminService.akun(page: page);
+        semua.addAll(h.items);
+        meta = h.meta;
+        if (!h.adaLagi || page >= 20) break;
+        page++;
+      }
+      if (!mounted) return;
+      setState(() {
+        _accounts
+          ..clear()
+          ..addAll(semua.map(_keAkun));
+        _meta = meta;
+        _memuat = false;
+      });
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = e.message;
+        _memuat = false;
+      });
+    }
+  }
+
+  int _stat(String k) => (_meta[k] as num?)?.toInt() ?? 0;
+
+  Future<void> _bukaTambah() async {
+    final ok = await Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => const TambahAkunPage()));
+    if (ok == true) _muat();
   }
 
   @override
@@ -288,12 +291,9 @@ class _AdminKelolaAkunPageState extends State<AdminKelolaAkunPage> {
               backgroundColor: AppColors.dangerRed,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             ),
-            onPressed: () {
-              setState(() {
-                _accounts.removeWhere((a) => a.no == account.no);
-              });
+            onPressed: () async {
               Navigator.pop(ctx);
-              _showToast('Akun ${account.nama} telah dihapus.');
+              if (await AdminUi.jalankan(context, () => SuperAdminService.hapusAkun(account.no))) _muat();
             },
             child: const Text('Hapus', style: TextStyle(color: Colors.white)),
           ),
@@ -311,15 +311,7 @@ class _AdminKelolaAkunPageState extends State<AdminKelolaAkunPage> {
       ),
     );
 
-    if (updatedAccount != null) {
-      setState(() {
-        final index = _accounts.indexWhere((a) => a.no == updatedAccount.no);
-        if (index != -1) {
-          _accounts[index] = updatedAccount;
-        }
-      });
-      _showToast('Data ${updatedAccount.nama} berhasil diperbarui!');
-    }
+    if (updatedAccount != null) _muat();
   }
 
   void _showToast(String msg) {
@@ -410,6 +402,7 @@ class _AdminKelolaAkunPageState extends State<AdminKelolaAkunPage> {
     final filtered = _filteredAccounts;
 
     return Scaffold(
+      endDrawer: AdminKelolaAkunWidgets.buildDrawer(context, currentRoute: 'kelola_akun'),
       backgroundColor: AppColors.scaffoldBackground,
 
       // Body Responsif (Max-Width Centered untuk Tablet)
@@ -428,15 +421,18 @@ class _AdminKelolaAkunPageState extends State<AdminKelolaAkunPage> {
                     transitionDuration: Duration.zero,
                   ),
                 ),
-                onAddAccountTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TambahAkunPage())),
-                adminName: widget.nama,
-                adminRole: widget.role,
+                onAddAccountTap: _bukaTambah,
+                adminName: AuthService.currentUser?.nama ?? widget.nama,
+                adminRole: AuthService.currentUser?.role ?? widget.role,
               ),
 
               // 2. Konten Scrollable
               Expanded(
-                child: SingleChildScrollView(
-                  physics: const BouncingScrollPhysics(),
+                child: RefreshIndicator(
+                  color: AppColors.adminCyan,
+                  onRefresh: _muat,
+                  child: SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
                   padding: EdgeInsets.symmetric(
                     horizontal: screenWidth > 600 ? 24 : 16,
                     vertical: 14,
@@ -445,7 +441,15 @@ class _AdminKelolaAkunPageState extends State<AdminKelolaAkunPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // Ringkasan Statistik (Grid 2x2 di HP, 4 Kolom di Tablet)
-                      AdminKelolaAkunWidgets.buildStatGrid(context: context),
+                      AdminKelolaAkunWidgets.buildStatGrid(
+                        context: context,
+                        admin: _stat('total_admin'),
+                        pembimbing: _stat('total_pembimbing'),
+                        peserta: _stat('total_mahasiswa'),
+                        tanpaAkun: _stat('mahasiswa_tanpa_akun'),
+                      ),
+                      if (_memuat && _accounts.isEmpty) AdminUi.memuat(),
+                      if (_error != null && _accounts.isEmpty) AdminUi.gagal(_error!, _muat),
 
                       const SizedBox(height: 20),
 
@@ -496,10 +500,7 @@ class _AdminKelolaAkunPageState extends State<AdminKelolaAkunPage> {
                               icon: Icons.person_add_alt_1,
                               label: 'Tambah\nAkun',
                               color: const Color(0xFF059669),
-                              onTap: () => Navigator.push(
-                                context,
-                                MaterialPageRoute(builder: (_) => const TambahAkunPage()),
-                              ),
+                              onTap: _bukaTambah,
                             ),
                           ),
                         ],
@@ -591,6 +592,7 @@ class _AdminKelolaAkunPageState extends State<AdminKelolaAkunPage> {
                     ],
                   ),
                 ),
+                ),
               ),
             ],
           ),
@@ -599,7 +601,7 @@ class _AdminKelolaAkunPageState extends State<AdminKelolaAkunPage> {
 
       // 3. Floating Action Button (FAB) "+ Tambah Akun"
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TambahAkunPage())),
+        onPressed: _bukaTambah,
         backgroundColor: AppColors.adminCyan,
         elevation: 3,
         icon: const Icon(Icons.person_add_alt_1, color: Colors.white, size: 20),
@@ -613,28 +615,6 @@ class _AdminKelolaAkunPageState extends State<AdminKelolaAkunPage> {
         ),
       ),
 
-      // 4. Bottom Navigation Bar Mobile
-      bottomNavigationBar: AdminKelolaAkunWidgets.buildBottomNavigationBar(
-        currentIndex: 0,
-        onTap: (index) {
-          if (index == 0) return;
-          Widget target;
-          if (index == 1) {
-            target = const PembimbingPage();
-          } else if (index == 2) {
-            target = const PesertaMagangPage();
-          } else {
-            target = const AdminProfilePage();
-          }
-          Navigator.pushReplacement(
-            context,
-            PageRouteBuilder(
-              pageBuilder: (_, __, ___) => target,
-              transitionDuration: Duration.zero,
-            ),
-          );
-        },
-      ),
     );
   }
 }

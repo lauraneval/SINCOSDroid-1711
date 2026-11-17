@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
+import '../../common/app_header_bar.dart';
 import '../../../constants/app_colors.dart';
+import '../../../models/peserta.dart';
+import '../../../services/auth_service.dart';
+import '../../../utils/formatters.dart';
+import '../user_common.dart';
 import '../presensi/user_presensi_page.dart';
 import '../logbook/user_logbook_page.dart';
 import '../cuti_izin/user_cuti_izin_page.dart';
@@ -44,126 +49,7 @@ class UserDashboardWidgets {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Baris Atas: Logo PLN pill, Title info, Notifikasi, Avatar & Hamburger
-            Row(
-              children: [
-                // Logo PLN dengan kontainer putih melengkung (Sesuai Gambar 1 & 2)
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Image.asset(
-                    'assets/logo-pln.png',
-                    height: 22,
-                    fit: BoxFit.contain,
-                  ),
-                ),
-                const SizedBox(width: 10),
-
-                // Judul Portal & Subjudul
-                const Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Portal Peserta Magang',
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.userTextWhite,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      Text(
-                        'PT PLN IP UBP Jateng 2 Adipala',
-                        style: TextStyle(
-                          fontSize: 10.5,
-                          color: AppColors.userTextMuted,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 6),
-
-                // Tombol Lonceng Notifikasi dengan Badge Merah (Gambar 1 & 2)
-                InkWell(
-                  onTap: onNotifTap,
-                  borderRadius: BorderRadius.circular(20),
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(7),
-                        decoration: BoxDecoration(
-                          color: AppColors.userCardSubtle,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: AppColors.userCardBorder),
-                        ),
-                        child: const Icon(
-                          Icons.notifications_none_rounded,
-                          color: AppColors.userTextWhite,
-                          size: 18,
-                        ),
-                      ),
-                      if (notifCount > 0)
-                        Positioned(
-                          right: -2,
-                          top: -2,
-                          child: Container(
-                            padding: const EdgeInsets.all(3.5),
-                            decoration: const BoxDecoration(
-                              color: Color(0xFFEF4444),
-                              shape: BoxShape.circle,
-                            ),
-                            child: Text(
-                              '$notifCount',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 9,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-
-                // Profil Avatar Hijau Lime "R" (Gambar 1 & 2)
-                InkWell(
-                  onTap: onProfilTap,
-                  borderRadius: BorderRadius.circular(14),
-                  child: CircleAvatar(
-                    radius: 14,
-                    backgroundColor: AppColors.userLimeAccent,
-                    child: Text(
-                      nama.isNotEmpty ? nama[0].toUpperCase() : 'R',
-                      style: const TextStyle(
-                        color: Color(0xFF181B20),
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 6),
-
-                // Tombol Hamburger Menu Sidebar
-                IconButton(
-                  icon: const Icon(Icons.menu_rounded, color: AppColors.userTextWhite, size: 22),
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
-                  tooltip: 'Menu Utama',
-                  onPressed: () => scaffoldKey.currentState?.openEndDrawer(),
-                ),
-              ],
-            ),
+            const AppHeaderBar(),
           ],
         ),
       ),
@@ -178,12 +64,14 @@ class UserDashboardWidgets {
     required String activeRoute,
     required VoidCallback onLogout,
   }) {
+    final akun = AuthService.currentUser;
+
     return Drawer(
       backgroundColor: AppColors.userCardBg,
       child: SafeArea(
         child: Column(
           children: [
-            // Header Drawer: Logo PLN & Info Akun Rian Pratama
+            // Header Drawer: Info Akun yang sedang login
             Container(
               padding: const EdgeInsets.all(16),
               decoration: const BoxDecoration(
@@ -194,32 +82,34 @@ class UserDashboardWidgets {
                   CircleAvatar(
                     radius: 20,
                     backgroundColor: AppColors.userLimeAccent,
-                    child: const Text(
-                      'R',
-                      style: TextStyle(
-                        color: Color(0xFF181B20),
+                    child: Text(
+                      akun?.inisial ?? '?',
+                      style: const TextStyle(
+                        color: Colors.white,
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                   ),
                   const SizedBox(width: 10),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Rian Pratama',
-                          style: TextStyle(
+                          akun?.nama ?? '-',
+                          style: const TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.bold,
                             color: AppColors.userTextWhite,
                           ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        SizedBox(height: 2),
+                        const SizedBox(height: 2),
                         Text(
-                          'Peserta Magang • 2311102001',
-                          style: TextStyle(
+                          'Peserta Magang • ${akun?.mahasiswa?.nim ?? akun?.username ?? ''}',
+                          style: const TextStyle(
                             fontSize: 11,
                             color: AppColors.userLimeAccent,
                           ),
@@ -258,7 +148,7 @@ class UserDashboardWidgets {
                   ),
                   _buildDrawerItem(
                     icon: Icons.location_on_outlined,
-                    label: 'Presensi & Koreksi',
+                    label: 'Presensi (Kehadiran)',
                     isActive: activeRoute == 'presensi',
                     onTap: () {
                       Navigator.pop(context);
@@ -286,7 +176,7 @@ class UserDashboardWidgets {
                   ),
                   _buildDrawerItem(
                     icon: Icons.calendar_today_outlined,
-                    label: 'Cuti & Izin',
+                    label: 'Ketidakhadiran',
                     isActive: activeRoute == 'cuti_izin',
                     onTap: () {
                       Navigator.pop(context);
@@ -432,7 +322,7 @@ class UserDashboardWidgets {
             fontWeight: isActive ? FontWeight.bold : FontWeight.w500,
             color: isDestructive
                 ? const Color(0xFFEF4444)
-                : (isActive ? AppColors.userTextWhite : const Color(0xFFD1D5DB)),
+                : (isActive ? AppColors.userTextWhite : const Color(0xFF334155)),
           ),
         ),
         trailing: isActive
@@ -457,6 +347,7 @@ class UserDashboardWidgets {
     required String nim,
     required String kampus,
     required String prodi,
+    String jamKerja = '08:00 - 16:00',
     required VoidCallback onPresensiTap,
   }) {
     return Container(
@@ -503,14 +394,14 @@ class UserDashboardWidgets {
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(color: AppColors.userCardBorder),
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.calendar_today_outlined, size: 13, color: AppColors.userTextMuted),
-                    SizedBox(width: 6),
+                    const Icon(Icons.calendar_today_outlined, size: 13, color: AppColors.userTextMuted),
+                    const SizedBox(width: 6),
                     Text(
-                      'Kamis, 05 November 2026',
-                      style: TextStyle(fontSize: 11.5, color: AppColors.userTextWhite),
+                      Fmt.tanggalPanjang(Fmt.nowWib()),
+                      style: const TextStyle(fontSize: 11.5, color: AppColors.userTextWhite),
                     ),
                   ],
                 ),
@@ -524,14 +415,14 @@ class UserDashboardWidgets {
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(color: AppColors.userCardBorder),
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.access_time_rounded, size: 13, color: AppColors.userTextMuted),
-                    SizedBox(width: 6),
+                    const Icon(Icons.access_time_rounded, size: 13, color: AppColors.userTextMuted),
+                    const SizedBox(width: 6),
                     Text(
-                      '08:00 - 16:00 WIB',
-                      style: TextStyle(fontSize: 11.5, color: AppColors.userTextWhite),
+                      '$jamKerja WIB',
+                      style: const TextStyle(fontSize: 11.5, color: AppColors.userTextWhite),
                     ),
                   ],
                 ),
@@ -547,7 +438,7 @@ class UserDashboardWidgets {
                 ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.userLimeAccent,
-                  foregroundColor: const Color(0xFF181B20),
+                  foregroundColor: Colors.white,
                   elevation: 0,
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
@@ -564,9 +455,23 @@ class UserDashboardWidgets {
   // 4. STATUS KEGIATAN HARI INI (CHECK-IN, CHECK-OUT, LOGBOOK, PEMBIMBING)
   // ===========================================================================
   static Widget buildStatusKegiatanCard({
+    required DashboardPeserta data,
     required VoidCallback onCheckInTap,
     required VoidCallback onLogbookTap,
   }) {
+    final absen = data.absensiHariIni;
+    final logbook = data.logbookHariIni;
+    final penempatan = data.mahasiswa?.penempatan;
+
+    // Badge status: cuti aktif > sudah pulang > sudah masuk > belum presensi
+    final (badgeTeks, badgeWarna, badgeIcon) = data.cutiAktif != null
+        ? (data.cutiAktif!.jenisLabel, const Color(0xFF2563EB), Icons.event_busy_rounded)
+        : absen?.checkOutAt != null
+            ? ('Selesai Hari Ini', const Color(0xFF16A34A), Icons.check_circle_outline_rounded)
+            : absen?.checkInAt != null
+                ? (absen!.terlambat ? 'Terlambat' : 'Sedang Bertugas', absen.terlambat ? const Color(0xFFD97706) : AppColors.userLimeAccent, Icons.work_outline_rounded)
+                : ('Belum Presensi', const Color(0xFFD97706), Icons.hourglass_empty_rounded);
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -580,11 +485,11 @@ class UserDashboardWidgets {
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    const Text(
                       'Status Kegiatan Hari Ini',
                       style: TextStyle(
                         fontSize: 14,
@@ -592,16 +497,15 @@ class UserDashboardWidgets {
                         color: AppColors.userTextWhite,
                       ),
                     ),
-                    SizedBox(height: 2),
+                    const SizedBox(height: 2),
                     Text(
-                      '05 Nov 2026',
-                      style: TextStyle(fontSize: 11.5, color: AppColors.userTextMuted),
+                      Fmt.tanggalPendek(Fmt.nowWib()),
+                      style: const TextStyle(fontSize: 11.5, color: AppColors.userTextMuted),
                     ),
                   ],
                 ),
               ),
               const SizedBox(width: 8),
-              // Badge Status Belum Presensi
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
@@ -609,14 +513,14 @@ class UserDashboardWidgets {
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: AppColors.userCardBorder),
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.hourglass_empty_rounded, size: 11, color: Color(0xFFFBBF24)),
-                    SizedBox(width: 4),
+                    Icon(badgeIcon, size: 11, color: badgeWarna),
+                    const SizedBox(width: 4),
                     Text(
-                      'Belum Presensi',
-                      style: TextStyle(fontSize: 11, color: Color(0xFFFBBF24), fontWeight: FontWeight.w600),
+                      badgeTeks,
+                      style: TextStyle(fontSize: 11, color: badgeWarna, fontWeight: FontWeight.w600),
                     ),
                   ],
                 ),
@@ -636,26 +540,28 @@ class UserDashboardWidgets {
                   child: Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF232A20), // Dark green-subtle
+                      color: const Color(0xFFECFDF5), // Dark green-subtle
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(color: AppColors.userLimeAccent.withValues(alpha: 0.3)),
                     ),
-                    child: const Column(
+                    child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        const Text(
                           'CHECK-IN MASUK',
                           style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold, color: AppColors.userLimeAccent, letterSpacing: 0.3),
                         ),
-                        SizedBox(height: 4),
+                        const SizedBox(height: 4),
                         Text(
-                          'Belum Check-in',
-                          style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.userTextWhite),
+                          absen?.checkInAt != null ? '${Fmt.jam(absen!.checkInAt!)} WIB' : 'Belum Check-in',
+                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.userTextWhite),
                         ),
-                        SizedBox(height: 2),
+                        const SizedBox(height: 2),
                         Text(
-                          'Toleransi: 08:15 WIB',
-                          style: TextStyle(fontSize: 10, color: AppColors.userTextMuted),
+                          absen?.checkInAt != null
+                              ? (absen!.terlambat ? 'Terlambat ${absen.menitTerlambat} menit' : 'Tepat waktu')
+                              : 'Toleransi: ${data.kantor.batasTerlambat} WIB',
+                          style: const TextStyle(fontSize: 10, color: AppColors.userTextMuted),
                         ),
                       ],
                     ),
@@ -666,31 +572,35 @@ class UserDashboardWidgets {
 
               // 2. Check-Out Pulang
               Expanded(
-                child: Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: AppColors.userCardSubtle,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: AppColors.userCardBorder),
-                  ),
-                  child: const Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'CHECK-OUT PULANG',
-                        style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold, color: AppColors.userTextMuted, letterSpacing: 0.3),
-                      ),
-                      SizedBox(height: 4),
-                      Text(
-                        'Belum Pulang',
-                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.userTextWhite),
-                      ),
-                      SizedBox(height: 2),
-                      Text(
-                        'Mulai pukul 16:00 WIB',
-                        style: TextStyle(fontSize: 10, color: AppColors.userTextMuted),
-                      ),
-                    ],
+                child: InkWell(
+                  onTap: onCheckInTap,
+                  borderRadius: BorderRadius.circular(10),
+                  child: Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: AppColors.userCardSubtle,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: AppColors.userCardBorder),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'CHECK-OUT PULANG',
+                          style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold, color: AppColors.userTextMuted, letterSpacing: 0.3),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          absen?.checkOutAt != null ? '${Fmt.jam(absen!.checkOutAt!)} WIB' : 'Belum Pulang',
+                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.userTextWhite),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          absen?.checkOutAt != null ? 'Total ${absen!.totalKerja}' : 'Mulai pukul ${data.kantor.jamSelesai} WIB',
+                          style: const TextStyle(fontSize: 10, color: AppColors.userTextMuted),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -723,18 +633,24 @@ class UserDashboardWidgets {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                           decoration: BoxDecoration(
-                            color: const Color(0x33EF4444),
+                            color: (logbook == null ? const Color(0xFFEF4444) : UserUi.warnaStatus(logbook.status)).withValues(alpha: 0.2),
                             borderRadius: BorderRadius.circular(4),
                           ),
-                          child: const Text(
-                            'Belum Diisi',
-                            style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: Color(0xFFEF4444)),
+                          child: Text(
+                            logbook == null ? 'Belum Diisi' : logbook.statusLabel,
+                            style: TextStyle(
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.bold,
+                              color: logbook == null ? const Color(0xFFEF4444) : UserUi.warnaStatus(logbook.status),
+                            ),
                           ),
                         ),
                         const SizedBox(height: 4),
-                        const Text(
-                          'Wajib diisi sblm 17:00',
-                          style: TextStyle(fontSize: 10, color: AppColors.userTextMuted),
+                        Text(
+                          logbook == null ? 'Wajib diisi sblm 17:00' : logbook.judul,
+                          style: const TextStyle(fontSize: 10, color: AppColors.userTextMuted),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ],
                     ),
@@ -760,9 +676,11 @@ class UserDashboardWidgets {
                         style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold, color: AppColors.userTextMuted, letterSpacing: 0.3),
                       ),
                       const SizedBox(height: 4),
-                      const Text(
-                        'Kang Cihuy',
-                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.userTextWhite),
+                      Text(
+                        penempatan?.namaPembimbing ?? 'Belum ditentukan',
+                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.userTextWhite),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 4),
                       Row(
@@ -771,7 +689,7 @@ class UserDashboardWidgets {
                           const SizedBox(width: 4),
                           Expanded(
                             child: Text(
-                              'Sistem Informasi',
+                              penempatan?.divisi ?? '-',
                               style: TextStyle(fontSize: 10, color: Colors.grey.shade400),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -793,7 +711,11 @@ class UserDashboardWidgets {
   // ===========================================================================
   // 5. REKAP KEHADIRAN (BAR CHART STATISTIK - GAMBAR 1 & 2)
   // ===========================================================================
-  static Widget buildRekapKehadiranCard({required VoidCallback onTapDetail}) {
+  static Widget buildRekapKehadiranCard({required RingkasanPeserta ringkasan, required VoidCallback onTapDetail}) {
+    final hadirTepat = (ringkasan.totalHadir - ringkasan.totalTerlambat).clamp(0, ringkasan.totalHadir);
+    final tertinggi = [hadirTepat, ringkasan.totalTerlambat, ringkasan.totalIzin, 1].reduce((a, b) => a > b ? a : b);
+    double tinggi(int n) => 12 + 40 * (n / tertinggi);
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -833,14 +755,14 @@ class UserDashboardWidgets {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               // Total angka besar
-              const Column(
+              Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '1',
-                    style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: AppColors.userTextWhite),
+                    '${ringkasan.totalHadir}',
+                    style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: AppColors.userTextWhite),
                   ),
-                  Text(
+                  const Text(
                     'hadir',
                     style: TextStyle(fontSize: 11, color: AppColors.userTextMuted),
                   ),
@@ -848,15 +770,15 @@ class UserDashboardWidgets {
               ),
               const SizedBox(width: 24),
 
-              // Bar Chart: Hadir (Lime), Telat (Yellow), Izin (Blue)
+              // Bar Chart: Hadir tepat (Lime), Telat (Yellow), Izin disetujui (Blue)
               Expanded(
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    _buildBarItem(label: 'Hadir', count: 1, color: AppColors.userLimeAccent, height: 50),
-                    _buildBarItem(label: 'Telat', count: 0, color: const Color(0xFFFBBF24), height: 16),
-                    _buildBarItem(label: 'Izin', count: 0, color: const Color(0xFF60A5FA), height: 16),
+                    _buildBarItem(label: 'Tepat', count: hadirTepat, color: AppColors.userLimeAccent, height: tinggi(hadirTepat)),
+                    _buildBarItem(label: 'Telat', count: ringkasan.totalTerlambat, color: const Color(0xFFD97706), height: tinggi(ringkasan.totalTerlambat)),
+                    _buildBarItem(label: 'Izin', count: ringkasan.totalIzin, color: const Color(0xFF2563EB), height: tinggi(ringkasan.totalIzin)),
                   ],
                 ),
               ),
@@ -899,7 +821,7 @@ class UserDashboardWidgets {
   // ===========================================================================
   // 6. PENGUMUMAN DARI PERUSAHAAN (GAMBAR 1)
   // ===========================================================================
-  static Widget buildPengumumanCard({required VoidCallback onTapDetail}) {
+  static Widget buildPengumumanCard({required List<Informasi> pengumuman, required VoidCallback onTapDetail}) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -935,37 +857,49 @@ class UserDashboardWidgets {
           ),
           const SizedBox(height: 12),
 
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: AppColors.userCardSubtle,
+          if (pengumuman.isEmpty)
+            UserUi.kosong('Belum ada pengumuman terbaru.', icon: Icons.campaign_outlined),
+          for (final (i, info) in pengumuman.indexed) ...[
+            if (i > 0) const SizedBox(height: 8),
+            InkWell(
+              onTap: onTapDetail,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: AppColors.userCardBorder),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: AppColors.userCardSubtle,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: AppColors.userCardBorder),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      info.judul,
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.userTextWhite,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      info.konten,
+                      style: const TextStyle(fontSize: 11, color: AppColors.userTextMuted, height: 1.35),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      info.terbitAt != null ? Fmt.relatif(info.terbitAt!) : '',
+                      style: const TextStyle(fontSize: 10, color: Color(0xFF6B7280)),
+                    ),
+                  ],
+                ),
+              ),
             ),
-            child: const Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Pengumuman Pengisian Logbook Harian Terintegrasi',
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.userTextWhite,
-                  ),
-                ),
-                SizedBox(height: 4),
-                Text(
-                  'Seluruh mahasiswa magang diwajibkan mengisi logbook kegiatan harian sebelum pukul 17:00 WIB...',
-                  style: TextStyle(fontSize: 11, color: AppColors.userTextMuted, height: 1.35),
-                ),
-                SizedBox(height: 8),
-                Text(
-                  '1 hari yang lalu',
-                  style: TextStyle(fontSize: 10, color: Color(0xFF6B7280)),
-                ),
-              ],
-            ),
-          ),
+          ],
         ],
       ),
     );
@@ -975,25 +909,31 @@ class UserDashboardWidgets {
   // 7. SUMMARY METRIC CARDS (LOGBOOK, ADUAN, RATA-RATA NILAI, IZIN/CUTI)
   // ===========================================================================
   static Widget buildMetricCardsGrid({
+    required RingkasanPeserta ringkasan,
     required VoidCallback onLogbookTap,
     required VoidCallback onAduanTap,
     required VoidCallback onNilaiTap,
     required VoidCallback onCutiTap,
   }) {
+    final persenLogbook = ringkasan.totalLogbook == 0 ? 0.0 : ringkasan.logbookDisetujui / ringkasan.totalLogbook;
+    final adaNilai = ringkasan.rataRataNilai > 0;
+
     return Column(
       children: [
         Row(
           children: [
-            // Logbook Disetujui 100%
+            // Logbook Disetujui
             Expanded(
               child: _buildMetricCard(
                 title: 'Logbook',
                 subtitle: 'disetujui',
-                badgeText: '✓ 100%',
-                badgeColor: const Color(0xFF0F9D58),
-                statText: '1',
-                statTotal: '/ 1',
-                hasProgressBar: true,
+                badgeText: ringkasan.logbookRevisi > 0
+                    ? '! ${ringkasan.logbookRevisi} perlu revisi'
+                    : '✓ ${(persenLogbook * 100).round()}%',
+                badgeColor: ringkasan.logbookRevisi > 0 ? const Color(0xFFD97706) : const Color(0xFF0F9D58),
+                statText: '${ringkasan.logbookDisetujui}',
+                statTotal: '/ ${ringkasan.totalLogbook}',
+                progress: persenLogbook,
                 onTap: onLogbookTap,
               ),
             ),
@@ -1004,9 +944,9 @@ class UserDashboardWidgets {
               child: _buildMetricCard(
                 title: 'Aduan Aktif',
                 subtitle: 'sedang diproses',
-                badgeText: '✓ Tidak ada',
-                badgeColor: const Color(0xFF0F9D58),
-                statText: '0',
+                badgeText: ringkasan.aduanAktif == 0 ? '✓ Tidak ada' : '● Diproses',
+                badgeColor: ringkasan.aduanAktif == 0 ? const Color(0xFF0F9D58) : const Color(0xFF2563EB),
+                statText: '${ringkasan.aduanAktif}',
                 onTap: onAduanTap,
               ),
             ),
@@ -1016,26 +956,26 @@ class UserDashboardWidgets {
 
         Row(
           children: [
-            // Rata-rata Nilai (Evaluasi) - Gambar 2
+            // Rata-rata Nilai (Evaluasi)
             Expanded(
               child: _buildMetricCard(
-                title: 'Rata-rata Nilai',
-                subtitle: 'evaluasi',
-                statText: '88.5',
+                title: 'Nilai Akhir',
+                subtitle: 'penilaian magang',
+                statText: adaNilai ? Fmt.skor(ringkasan.rataRataNilai) : '-',
                 statTotal: '/ 100',
-                badgeText: 'Predikat A',
-                badgeColor: AppColors.userLimeAccent,
+                badgeText: adaNilai ? 'Predikat ${Evaluasi.predikat(ringkasan.rataRataNilai)}' : 'Belum dinilai',
+                badgeColor: adaNilai ? AppColors.userLimeAccent : AppColors.userTextMuted,
                 onTap: onNilaiTap,
               ),
             ),
             const SizedBox(width: 10),
 
-            // Izin / Sakit / Cuti
+            // Izin / Sakit / Cuti disetujui
             Expanded(
               child: _buildMetricCard(
                 title: 'Izin / Sakit / Cuti',
-                subtitle: 'total pengajuan',
-                statText: '0',
+                subtitle: 'disetujui',
+                statText: '${ringkasan.totalIzin}',
                 onTap: onCutiTap,
               ),
             ),
@@ -1052,7 +992,7 @@ class UserDashboardWidgets {
     String? statTotal,
     String? badgeText,
     Color? badgeColor,
-    bool hasProgressBar = false,
+    double? progress,
     required VoidCallback onTap,
   }) {
     return InkWell(
@@ -1132,12 +1072,12 @@ class UserDashboardWidgets {
               overflow: TextOverflow.ellipsis,
             ),
 
-            if (hasProgressBar) ...[
+            if (progress != null) ...[
               const SizedBox(height: 6),
               ClipRRect(
                 borderRadius: BorderRadius.circular(2),
-                child: const LinearProgressIndicator(
-                  value: 1.0,
+                child: LinearProgressIndicator(
+                  value: progress,
                   backgroundColor: AppColors.userCardSubtle,
                   valueColor: AlwaysStoppedAnimation<Color>(AppColors.userLimeAccent),
                   minHeight: 4,
@@ -1182,15 +1122,15 @@ class UserDashboardWidgets {
 
           _buildQuickActionItem(
             icon: Icons.qr_code_scanner_rounded,
-            iconBg: const Color(0xFF2E3820),
+            iconBg: const Color(0xFFE6F4EA),
             iconColor: AppColors.userLimeAccent,
-            title: 'Presensi Kehadiran',
+            title: 'Presensi (Kehadiran)',
             desc: 'Check-in & check-out GPS',
             onTap: onPresensi,
           ),
           _buildQuickActionItem(
             icon: Icons.edit_note_rounded,
-            iconBg: const Color(0xFF2E3820),
+            iconBg: const Color(0xFFE6F4EA),
             iconColor: AppColors.userLimeAccent,
             title: 'Logbook Harian',
             desc: 'Catat aktivitas & bukti',
@@ -1198,32 +1138,32 @@ class UserDashboardWidgets {
           ),
           _buildQuickActionItem(
             icon: Icons.calendar_month_outlined,
-            iconBg: const Color(0xFF202A38),
-            iconColor: const Color(0xFF60A5FA),
-            title: 'Cuti / Izin',
+            iconBg: const Color(0xFFE0F2FE),
+            iconColor: const Color(0xFF2563EB),
+            title: 'Ketidakhadiran',
             desc: 'Sakit, kampus, atau cuti',
             onTap: onCuti,
           ),
           _buildQuickActionItem(
             icon: Icons.chat_bubble_outline_rounded,
-            iconBg: const Color(0xFF382020),
-            iconColor: const Color(0xFFF87171),
+            iconBg: const Color(0xFFFEE2E2),
+            iconColor: const Color(0xFFDC2626),
             title: 'Aduan Masalah',
             desc: 'Laporkan kendala lapangan',
             onTap: onAduan,
           ),
           _buildQuickActionItem(
             icon: Icons.star_outline_rounded,
-            iconBg: const Color(0xFF322038),
-            iconColor: const Color(0xFFC084FC),
+            iconBg: const Color(0xFFF3E8FF),
+            iconColor: const Color(0xFF9333EA),
             title: 'Arsip Nilai',
             desc: 'Nilai & umpan balik',
             onTap: onNilai,
           ),
           _buildQuickActionItem(
             icon: Icons.menu_book_rounded,
-            iconBg: const Color(0xFF383420),
-            iconColor: const Color(0xFFFBBF24),
+            iconBg: const Color(0xFFFEF9C3),
+            iconColor: const Color(0xFFD97706),
             title: 'Info & Panduan PLTU',
             desc: 'Pedoman K3 & tata tertib',
             onTap: onPanduan,
@@ -1279,7 +1219,10 @@ class UserDashboardWidgets {
   // ===========================================================================
   // 9. AKTIVITAS & NOTIFIKASI TERBARU (GAMBAR 1 & 2)
   // ===========================================================================
-  static Widget buildAktivitasNotifikasiCard({required VoidCallback onTapDetail}) {
+  static Widget buildAktivitasNotifikasiCard({
+    required List<Notifikasi> notifikasi,
+    required VoidCallback onTapDetail,
+  }) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -1315,28 +1258,39 @@ class UserDashboardWidgets {
           ),
           const SizedBox(height: 12),
 
-          // Item 1: Presensi Masuk Berhasil
-          _buildNotifItem(
-            icon: Icons.info_outline_rounded,
-            iconColor: AppColors.userLimeAccent,
-            title: 'Presensi Masuk Berhasil',
-            desc: 'Check-in hari ini berhasil tercatat pada pukul 07:45 WIB. Selamat bertugas.',
-            time: '1 hari yang lalu',
-          ),
-          const Divider(height: 16, color: AppColors.userCardBorder),
-
-          // Item 2: Logbook Harian Disetujui
-          _buildNotifItem(
-            icon: Icons.check_circle_outline_rounded,
-            iconColor: const Color(0xFF60A5FA),
-            title: 'Logbook Harian Disetujui',
-            desc: 'Logbook tanggal 02 Nov 2026 telah disetujui oleh pembimbing Kang Cihuy.',
-            time: '1 hari yang lalu',
-          ),
+          if (notifikasi.isEmpty) UserUi.kosong('Belum ada aktivitas.', icon: Icons.notifications_none_rounded),
+          for (final (i, n) in notifikasi.take(3).indexed) ...[
+            if (i > 0) const Divider(height: 16, color: AppColors.userCardBorder),
+            _buildNotifItem(
+              icon: ikonNotifikasi(n),
+              iconColor: warnaNotifikasi(n.type),
+              title: n.judul,
+              desc: n.pesan,
+              time: n.waktu != null ? Fmt.relatif(n.waktu!) : '',
+            ),
+          ],
         ],
       ),
     );
   }
+
+  /// Warna ikon notifikasi menurut jenisnya (success/info/warning/danger dari web).
+  static Color warnaNotifikasi(String type) => switch (type) {
+        'success' => AppColors.userLimeAccent,
+        'warning' => const Color(0xFFD97706),
+        'danger' || 'error' => const Color(0xFFDC2626),
+        _ => const Color(0xFF2563EB),
+      };
+
+  static IconData ikonNotifikasi(Notifikasi n) => switch (n.target) {
+        'absensi' => Icons.location_on_outlined,
+        'logbook' => Icons.edit_note_rounded,
+        'cuti' => Icons.calendar_month_outlined,
+        'aduan' => Icons.chat_bubble_outline_rounded,
+        'nilai' => Icons.star_outline_rounded,
+        'informasi' => Icons.campaign_outlined,
+        _ => n.type == 'success' ? Icons.check_circle_outline_rounded : Icons.info_outline_rounded,
+      };
 
   static Widget _buildNotifItem({
     required IconData icon,
@@ -1385,7 +1339,7 @@ class UserDashboardWidgets {
   static Widget buildFloatingChatbot({required VoidCallback onTap}) {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF1E293B),
+        color: const Color(0xFF00A2B9),
         borderRadius: BorderRadius.circular(30),
         border: Border.all(color: const Color(0xFF00A2B9).withValues(alpha: 0.6), width: 1.2),
         boxShadow: const [
@@ -1402,7 +1356,7 @@ class UserDashboardWidgets {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.smart_toy_rounded, color: Color(0xFF38BDF8), size: 18),
+                Icon(Icons.smart_toy_rounded, color: Colors.white, size: 18),
                 SizedBox(width: 8),
                 Text(
                   'Tanya Kami',

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../common/app_header_bar.dart';
 import '../mahasiswa_bimbingan/mahasiswa_bimbingan_page.dart';
 import '../aduan/pembimbing_aduan_page.dart';
 import '../cuti_izin/pembimbing_cuti_izin_page.dart';
@@ -34,69 +35,7 @@ class PembimbingDashboardWidgets {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Baris Atas: Logo PLN di kiri, Profil Pembimbing & Hamburger di kanan
-            Row(
-              children: [
-                // Logo Resmi PLN Indonesia Power
-                Image.asset(
-                  'assets/logo-pln.png',
-                  height: 26,
-                  fit: BoxFit.contain,
-                ),
-                const Spacer(),
-
-                // Profil Badge (Avatar 'K' + Nama 'Kang Cihuy')
-                Flexible(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF1F5F9),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: const Color(0xFFE2E8F0)),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        CircleAvatar(
-                          radius: 12,
-                          backgroundColor: const Color(0xFF00A2B9),
-                          child: Text(
-                            nama.isNotEmpty ? nama[0].toUpperCase() : 'K',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        Flexible(
-                          child: Text(
-                            nama,
-                            style: const TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF1E293B),
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 4),
-
-                // Tombol Hamburger Menu (Membuka Sidebar Drawer Pembimbing)
-                IconButton(
-                  icon: const Icon(Icons.menu, color: Color(0xFF1E293B), size: 22),
-                  tooltip: 'Menu Pembimbing',
-                  padding: const EdgeInsets.all(6),
-                  constraints: const BoxConstraints(),
-                  onPressed: () => scaffoldKey.currentState?.openEndDrawer(),
-                ),
-              ],
-            ),
+            const AppHeaderBar(),
             const SizedBox(height: 12),
 
             // Judul & Subtitle Dashboard Pembimbing Lapangan (Gambar 1)
@@ -209,7 +148,7 @@ class PembimbingDashboardWidgets {
                   _buildDrawerItem(
                     context: context,
                     icon: Icons.location_on_outlined,
-                    label: 'Presensi & Koreksi',
+                    label: 'Presensi (Kehadiran)',
                     isActive: activeRoute == 'presensi_koreksi',
                     onTap: () {
                       Navigator.pop(context);
@@ -243,7 +182,7 @@ class PembimbingDashboardWidgets {
                   _buildDrawerItem(
                     context: context,
                     icon: Icons.calendar_today_outlined,
-                    label: 'Cuti & Izin',
+                    label: 'Ketidakhadiran',
                     isActive: activeRoute == 'cuti_izin',
                     onTap: () {
                       Navigator.pop(context);
@@ -478,7 +417,7 @@ class PembimbingDashboardWidgets {
             // Kartu 4: Pengajuan Cuti
             Expanded(
               child: _buildSingleStatCard(
-                title: 'Pengajuan Cuti',
+                title: 'Ketidakhadiran',
                 value: pengajuanCuti.toString().padLeft(2, '0'),
                 icon: Icons.event_available_rounded,
                 bgColor: const Color(0xFFDCFCE7),

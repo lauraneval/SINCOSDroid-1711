@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
 import '../../../constants/app_colors.dart';
-import '../../login/login_page.dart';
+import '../../../models/peserta.dart';
+import '../../../services/api_client.dart';
+import '../../../services/auth_service.dart';
+import '../../../services/peserta_service.dart';
+import '../../../utils/formatters.dart';
 import '../dashboard/user_dashboard_widgets.dart';
 import '../presensi/user_presensi_page.dart';
+import '../user_common.dart';
 import 'user_info_perusahaan_widgets.dart';
 
 /// ============================================================================
@@ -10,23 +15,11 @@ import 'user_info_perusahaan_widgets.dart';
 /// FOLDER: lib/views/user/info_perusahaan/
 /// DESKRIPSI:
 /// Halaman Informasi Perusahaan & Panduan Magang Peserta Magang (Gambar 1, 2, dan 3).
+/// Profil perusahaan, penempatan, jadwal kerja, dan pengumuman diambil dari API /peserta/informasi.
 /// ============================================================================
 
 class UserInfoPerusahaanPage extends StatefulWidget {
-  final String nama;
-  final String divisi;
-  final String pembimbing;
-  final String tglMulai;
-  final String tglSelesai;
-
-  const UserInfoPerusahaanPage({
-    super.key,
-    this.nama = 'Rian Pratama',
-    this.divisi = 'Sistem Informasi',
-    this.pembimbing = 'Kang Cihuy',
-    this.tglMulai = '01 Oct 2026',
-    this.tglSelesai = '31 Jan 2027',
-  });
+  const UserInfoPerusahaanPage({super.key});
 
   @override
   State<UserInfoPerusahaanPage> createState() => _UserInfoPerusahaanPageState();
@@ -35,32 +28,46 @@ class UserInfoPerusahaanPage extends StatefulWidget {
 class _UserInfoPerusahaanPageState extends State<UserInfoPerusahaanPage> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
-  void _confirmLogout() {
-    Navigator.pushAndRemoveUntil(
-      context,
-      MaterialPageRoute(builder: (_) => const LoginPage()),
-      (route) => false,
-    );
+  InfoPerusahaan? _info;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _muat();
+  }
+
+  Future<void> _muat() async {
+    try {
+      final info = await InformasiService.semua();
+      if (mounted) {
+        setState(() {
+          _info = info;
+          _error = null;
+        });
+      }
+    } on ApiException catch (e) {
+      if (mounted) setState(() => _error = e.message);
+    }
   }
 
   void _unduhDokumen(String filename) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Mengunduh "$filename"... Berkas siap dibuka.'),
-        backgroundColor: const Color(0xFF1E293B),
-      ),
-    );
+    // Di web tautan dokumen panduan ini juga belum berisi berkas
+    UserUi.pesan(context, '"$filename" belum tersedia. Silakan minta ke admin SDM.');
   }
 
   @override
   Widget build(BuildContext context) {
+    final info = _info;
+    final penempatan = info?.penempatan;
+
     return Scaffold(
       key: _scaffoldKey,
       backgroundColor: AppColors.userDarkBg,
       endDrawer: UserDashboardWidgets.buildDrawer(
         context: context,
         activeRoute: 'info_perusahaan',
-        onLogout: _confirmLogout,
+        onLogout: () => UserUi.keluar(context),
       ),
       body: Column(
         children: [
@@ -69,46 +76,59 @@ class _UserInfoPerusahaanPageState extends State<UserInfoPerusahaanPage> {
             context: context,
             scaffoldKey: _scaffoldKey,
             onBack: () => Navigator.pop(context),
-            nama: widget.nama,
+            nama: AuthService.currentUser?.nama ?? '',
           ),
 
           // 2. Konten Scrollable
           Expanded(
-            child: ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                // 1. Profil Perusahaan (Gambar 1)
-                UserInfoPerusahaanWidgets.buildProfilPerusahaanCard(),
-                const SizedBox(height: 14),
+            child: RefreshIndicator(
+              color: AppColors.userLimeAccent,
+              backgroundColor: AppColors.userCardBg,
+              onRefresh: _muat,
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.all(16),
+                children: info == null
+                    ? [_error != null ? UserUi.gagal(_error!, _muat) : UserUi.memuat()]
+                    : [
+                        // 1. Profil Perusahaan (Gambar 1)
+                        UserInfoPerusahaanWidgets.buildProfilPerusahaanCard(info: info, context: context),
+                        const SizedBox(height: 14),
 
-                // 2. Penempatan & Jadwal Magang (Gambar 1)
-                UserInfoPerusahaanWidgets.buildPenempatanJadwalCard(
-                  divisi: widget.divisi,
-                  pembimbing: widget.pembimbing,
-                  tglMulai: widget.tglMulai,
-                  tglSelesai: widget.tglSelesai,
-                  onBukaPresensi: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const UserPresensiPage()),
-                    );
-                  },
-                ),
-                const SizedBox(height: 14),
+                        // 2. Penempatan & Jadwal Magang (Gambar 1)
+                        UserInfoPerusahaanWidgets.buildPenempatanJadwalCard(
+                          divisi: penempatan?.divisi ?? 'Belum Ditentukan',
+                          pembimbing: penempatan?.namaPembimbing ?? 'Belum Diplot',
+                          tglMulai: penempatan?.tanggalMulai != null ? Fmt.tanggalPendek(penempatan!.tanggalMulai!) : '-',
+                          tglSelesai: penempatan?.tanggalSelesai != null ? Fmt.tanggalPendek(penempatan!.tanggalSelesai!) : '-',
+                          kantor: info.kantor,
+                          onBukaPresensi: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(builder: (_) => const UserPresensiPage()),
+                            );
+                          },
+                        ),
+                        const SizedBox(height: 14),
 
-                // 3. Tata Tertib Magang (Gambar 2)
-                UserInfoPerusahaanWidgets.buildTataTertibCard(),
-                const SizedBox(height: 14),
+                        // Pengumuman & informasi yang diterbitkan admin
+                        UserInfoPerusahaanWidgets.buildInformasiCard(context: context, informasi: info.informasi),
+                        const SizedBox(height: 14),
 
-                // 4. Prosedur Keselamatan Kerja (K3) (Gambar 2)
-                UserInfoPerusahaanWidgets.buildK3ProcedureCard(),
-                const SizedBox(height: 14),
+                        // 3. Tata Tertib Magang (Gambar 2)
+                        UserInfoPerusahaanWidgets.buildTataTertibCard(),
+                        const SizedBox(height: 14),
 
-                // 5. Kontak Penting & Dokumen Panduan (Gambar 3)
-                UserInfoPerusahaanWidgets.buildKontakDokumenCard(
-                  onUnduhDokumen: _unduhDokumen,
-                ),
-              ],
+                        // 4. Prosedur Keselamatan Kerja (K3) (Gambar 2)
+                        UserInfoPerusahaanWidgets.buildK3ProcedureCard(),
+                        const SizedBox(height: 14),
+
+                        // 5. Kontak Penting & Dokumen Panduan (Gambar 3)
+                        UserInfoPerusahaanWidgets.buildKontakDokumenCard(
+                          onUnduhDokumen: _unduhDokumen,
+                        ),
+                      ],
+              ),
             ),
           ),
         ],

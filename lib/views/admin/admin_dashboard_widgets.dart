@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../common/app_header_bar.dart';
 import '../../constants/app_colors.dart';
 import 'admin_dashboard_page.dart';
 import 'data_mahasiswa_page.dart';
@@ -12,7 +13,8 @@ import 'aduan_masalah_page.dart';
 import 'nilai_harian_page.dart';
 import 'info_pengumuman_page.dart';
 import 'chatbot_faq_page.dart';
-import '../login/login_page.dart';
+import 'admin_profile_page.dart';
+import 'admin_common.dart';
 
 class AdminDashboardWidgets {
   // ==========================================
@@ -40,39 +42,7 @@ class AdminDashboardWidgets {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                if (showBackButton) ...[
-                  IconButton(
-                    icon: const Icon(Icons.arrow_back, color: AppColors.textDark, size: 22),
-                    tooltip: 'Kembali',
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
-                    onPressed: onBackTap ?? () => Navigator.pop(context),
-                  ),
-                  const SizedBox(width: 10),
-                ],
-                // Logo PLN Indonesia Power (Vivid dan Sangat Jelas di Atas Putih)
-                Image.asset(
-                  'assets/logo-pln.png',
-                  height: 30,
-                  fit: BoxFit.contain,
-                ),
-                const Spacer(),
-                // Tombol Menu Drawer
-                IconButton(
-                  icon: const Icon(Icons.menu, color: AppColors.textDark, size: 24),
-                  tooltip: 'Menu Navigasi',
-                  onPressed: () => scaffoldKey.currentState?.openEndDrawer(),
-                ),
-                // Tombol Keluar (Logout)
-                IconButton(
-                  icon: const Icon(Icons.exit_to_app_rounded, color: AppColors.dangerRed, size: 24),
-                  tooltip: 'Keluar',
-                  onPressed: onLogoutTap,
-                ),
-              ],
-            ),
+            AppHeaderBar(onBack: showBackButton ? (onBackTap ?? () => Navigator.pop(context)) : null),
             const SizedBox(height: 10),
             Text(
               title,
@@ -168,6 +138,7 @@ class AdminDashboardWidgets {
     required int totalMahasiswa,
     required int akanDatang,
     required int divisiTerlibat,
+    int? belumSelesai,
   }) {
     return Column(
       children: [
@@ -287,7 +258,7 @@ class AdminDashboardWidgets {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '$totalMahasiswa mahasiswa belum selesai',
+                      '${belumSelesai ?? totalMahasiswa} mahasiswa belum selesai',
                       style: const TextStyle(
                         color: AppColors.textGrey,
                         fontSize: 10.5,
@@ -429,9 +400,11 @@ class AdminDashboardWidgets {
   }
 
   // ==========================================
-  // 4. GRAFIK 1: JUMLAH MAHASISWA PER DIVISI
+  // 4. GRAFIK 1: JUMLAH MAHASISWA PER DIVISI (data API)
   // ==========================================
-  static Widget buildDivisiBarChartCard() {
+  static Widget buildDivisiBarChartCard({List<(String, int)> data = const []}) {
+    final maks = data.fold<int>(0, (m, e) => math.max(m, e.$2));
+    final skala = math.max(maks, 1);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -444,128 +417,108 @@ class AdminDashboardWidgets {
         children: [
           const Text(
             'Jumlah Mahasiswa per Divisi',
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.bold,
-              color: AppColors.textDark,
-            ),
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textDark),
           ),
           const SizedBox(height: 2),
           const Text(
-            'Total mahasiswa magang aktif pada setiap divisi penempatan.',
-            style: TextStyle(
-              fontSize: 11,
-              color: AppColors.textGrey,
-            ),
+            'Total mahasiswa magang pada setiap divisi penempatan.',
+            style: TextStyle(fontSize: 11, color: AppColors.textGrey),
           ),
           const SizedBox(height: 20),
-
-          // Area Diagram Batang Vertikal
-          SizedBox(
-            height: 170,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                // Sumbu Y (Nilai 0 dan 1)
-                const SizedBox(
-                  width: 24,
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('1', style: TextStyle(fontSize: 11, color: Color(0xFF94A3B8))),
-                      Text('0', style: TextStyle(fontSize: 11, color: Color(0xFF94A3B8))),
-                    ],
+          if (data.isEmpty)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 24),
+              child: Center(child: Text('Belum ada data divisi.', style: TextStyle(fontSize: 12, color: AppColors.textGrey))),
+            )
+          else
+            SizedBox(
+              height: 220,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Sumbu Y (maksimal & 0)
+                  SizedBox(
+                    width: 24,
+                    height: 150,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('$skala', style: const TextStyle(fontSize: 11, color: Color(0xFF94A3B8))),
+                        const Text('0', style: TextStyle(fontSize: 11, color: Color(0xFF94A3B8))),
+                      ],
+                    ),
                   ),
-                ),
-                const SizedBox(width: 6),
-
-                // Area Bar
-                Expanded(
-                  child: Stack(
-                    children: [
-                      // Garis panduan horizontal (Grid line)
-                      Column(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Container(height: 1, color: const Color(0xFFE2E8F0)),
-                          Container(height: 1, color: const Color(0xFFCBD5E1)),
-                        ],
-                      ),
-                      // Bar 1 & Bar 2
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          // Bar SDM & Umum
-                          Column(
-                            mainAxisAlignment: MainAxisAlignment.end,
-                            children: [
-                              Container(
-                                width: 36,
-                                height: 110,
-                                decoration: BoxDecoration(
-                                  color: AppColors.adminCyan,
-                                  borderRadius: const BorderRadius.vertical(top: Radius.circular(8)),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: AppColors.adminCyan.withValues(alpha: 0.25),
-                                      blurRadius: 4,
-                                      offset: const Offset(0, -2),
-                                    ),
-                                  ],
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(minWidth: math.max(0, 260 - 30)),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            for (final e in data)
+                              Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 8),
+                                child: SizedBox(
+                                  width: 76,
+                                  child: Column(
+                                    children: [
+                                      SizedBox(
+                                        height: 150,
+                                        child: Column(
+                                          mainAxisAlignment: MainAxisAlignment.end,
+                                          children: [
+                                            Text('${e.$2}', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.adminCyan)),
+                                            const SizedBox(height: 4),
+                                            Container(
+                                              width: 36,
+                                              height: 130 * e.$2 / skala,
+                                              decoration: BoxDecoration(
+                                                color: AppColors.adminCyan,
+                                                borderRadius: const BorderRadius.vertical(top: Radius.circular(8)),
+                                                boxShadow: [
+                                                  BoxShadow(color: AppColors.adminCyan.withValues(alpha: 0.25), blurRadius: 4, offset: const Offset(0, -2)),
+                                                ],
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      Container(height: 1, color: const Color(0xFFCBD5E1)),
+                                      const SizedBox(height: 8),
+                                      Text(
+                                        e.$1,
+                                        textAlign: TextAlign.center,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF334155)),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
-                              const SizedBox(height: 8),
-                              const Text(
-                                'SDM & Umum',
-                                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF334155)),
-                              ),
-                            ],
-                          ),
-                          // Bar Sistem Informasi
-                          Column(
-                            mainAxisAlignment: MainAxisAlignment.end,
-                            children: [
-                              Container(
-                                width: 36,
-                                height: 110,
-                                decoration: BoxDecoration(
-                                  color: AppColors.adminCyan,
-                                  borderRadius: const BorderRadius.vertical(top: Radius.circular(8)),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: AppColors.adminCyan.withValues(alpha: 0.25),
-                                      blurRadius: 4,
-                                      offset: const Offset(0, -2),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              const Text(
-                                'Sistem Informasi',
-                                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF334155)),
-                              ),
-                            ],
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
         ],
       ),
     );
   }
 
   // ==========================================
-  // 5. GRAFIK 2: STATUS MAGANG (DONUT CHART)
+  // 5. GRAFIK 2: STATUS MAGANG (DONUT CHART, data API)
   // ==========================================
-  static Widget buildStatusDonutChartCard() {
+  static Widget buildStatusDonutChartCard({int aktif = 0, int akanDatang = 0, int selesai = 0}) {
+    final total = aktif + akanDatang + selesai;
+    final persenAktif = total == 0 ? 0 : (aktif * 100 / total).round();
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -578,48 +531,33 @@ class AdminDashboardWidgets {
         children: [
           const Text(
             'Status Magang',
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.bold,
-              color: AppColors.textDark,
-            ),
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textDark),
           ),
           const SizedBox(height: 2),
           const Text(
             'Proporsi mahasiswa berdasarkan status magang.',
-            style: TextStyle(
-              fontSize: 11,
-              color: AppColors.textGrey,
-            ),
+            style: TextStyle(fontSize: 11, color: AppColors.textGrey),
           ),
           const SizedBox(height: 20),
-
-          // Donut Chart Custom Painter
           Center(
             child: SizedBox(
               width: 150,
               height: 150,
               child: CustomPaint(
-                painter: _DonutChartPainter(),
-                child: const Center(
+                painter: _DonutChartPainter([
+                  (aktif, AppColors.adminCyan),
+                  (akanDatang, const Color(0xFF38BDF8)),
+                  (selesai, const Color(0xFF64748B)),
+                ]),
+                child: Center(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        '100%',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.adminCyan,
-                        ),
+                        '$persenAktif%',
+                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.adminCyan),
                       ),
-                      Text(
-                        'Aktif',
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: AppColors.textGrey,
-                        ),
-                      ),
+                      const Text('Aktif', style: TextStyle(fontSize: 11, color: AppColors.textGrey)),
                     ],
                   ),
                 ),
@@ -627,16 +565,14 @@ class AdminDashboardWidgets {
             ),
           ),
           const SizedBox(height: 20),
-
-          // Legend di Bawah Donut Chart (Aktif, Akan Datang, Selesai)
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 14,
+            runSpacing: 6,
             children: [
-              _buildLegendItem(color: AppColors.adminCyan, label: 'Aktif'),
-              const SizedBox(width: 14),
-              _buildLegendItem(color: const Color(0xFF38BDF8), label: 'Akan Datang'),
-              const SizedBox(width: 14),
-              _buildLegendItem(color: const Color(0xFF64748B), label: 'Selesai'),
+              _buildLegendItem(color: AppColors.adminCyan, label: 'Aktif ($aktif)'),
+              _buildLegendItem(color: const Color(0xFF38BDF8), label: 'Akan Datang ($akanDatang)'),
+              _buildLegendItem(color: const Color(0xFF64748B), label: 'Selesai ($selesai)'),
             ],
           ),
         ],
@@ -663,9 +599,10 @@ class AdminDashboardWidgets {
   }
 
   // ==========================================
-  // 6. GRAFIK 3: SEBARAN MAHASISWA PER UNIVERSITAS
+  // 6. GRAFIK 3: SEBARAN MAHASISWA PER UNIVERSITAS (data API)
   // ==========================================
-  static Widget buildUniversitasBarChartCard() {
+  static Widget buildUniversitasBarChartCard({List<(String, int)> data = const []}) {
+    final skala = math.max(data.fold<int>(0, (m, e) => math.max(m, e.$2)), 1);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -678,68 +615,58 @@ class AdminDashboardWidgets {
         children: [
           const Text(
             'Sebaran Mahasiswa per Universitas',
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.bold,
-              color: AppColors.textDark,
-            ),
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textDark),
           ),
           const SizedBox(height: 2),
           const Text(
             'Jumlah mahasiswa PKL berdasarkan institusi pendidikan.',
-            style: TextStyle(
-              fontSize: 11,
-              color: AppColors.textGrey,
-            ),
+            style: TextStyle(fontSize: 11, color: AppColors.textGrey),
           ),
           const SizedBox(height: 20),
-
-          // Label Universitas & Horizontal Bar
-          const Text(
-            'Telkom University',
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: Color(0xFF334155),
+          if (data.isEmpty)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 16),
+              child: Center(child: Text('Belum ada data universitas.', style: TextStyle(fontSize: 12, color: AppColors.textGrey))),
             ),
-          ),
-          const SizedBox(height: 8),
-
-          // Bar Horizontal dengan Nilai 2
-          Container(
-            height: 18,
-            width: double.infinity,
-            decoration: BoxDecoration(
-              color: const Color(0xFFF1F5F9),
-              borderRadius: BorderRadius.circular(4),
-            ),
-            child: FractionallySizedBox(
-              alignment: Alignment.centerLeft,
-              widthFactor: 1.0, // 2 dari skala 2 (100%)
-              child: Container(
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [
-                      Color(0xFF22D3EE),
-                      AppColors.adminCyan,
-                    ],
+          for (final e in data) ...[
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    e.$1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF334155)),
                   ),
-                  borderRadius: BorderRadius.circular(4),
+                ),
+                Text('${e.$2}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.adminCyan)),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Container(
+              height: 18,
+              width: double.infinity,
+              decoration: BoxDecoration(color: const Color(0xFFF1F5F9), borderRadius: BorderRadius.circular(4)),
+              child: FractionallySizedBox(
+                alignment: Alignment.centerLeft,
+                widthFactor: e.$2 / skala,
+                child: Container(
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(colors: [Color(0xFF22D3EE), AppColors.adminCyan]),
+                    borderRadius: BorderRadius.circular(4),
+                  ),
                 ),
               ),
             ),
-          ),
-          const SizedBox(height: 8),
-
-          // Ticks Sumbu X (0, 1, 2)
-          const Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text('0', style: TextStyle(fontSize: 11, color: Color(0xFF94A3B8))),
-              Text('1', style: TextStyle(fontSize: 11, color: Color(0xFF94A3B8))),
-              Text('2', style: TextStyle(fontSize: 11, color: Color(0xFF94A3B8))),
-            ],
-          ),
+            const SizedBox(height: 14),
+          ],
+          if (data.isNotEmpty)
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text('0', style: TextStyle(fontSize: 11, color: Color(0xFF94A3B8))),
+                Text('$skala', style: const TextStyle(fontSize: 11, color: Color(0xFF94A3B8))),
+              ],
+            ),
         ],
       ),
     );
@@ -885,7 +812,7 @@ class AdminDashboardWidgets {
                   _buildDrawerItem(
                     context: context,
                     icon: Icons.location_on_outlined,
-                    label: 'Presensi & Koreksi',
+                    label: 'Presensi (Kehadiran)',
                     isSelected: currentRoute == 'presensi',
                     onTap: () {
                       Navigator.pop(context);
@@ -919,7 +846,7 @@ class AdminDashboardWidgets {
                   _buildDrawerItem(
                     context: context,
                     icon: Icons.calendar_today_outlined,
-                    label: 'Cuti & Izin',
+                    label: 'Ketidakhadiran',
                     isSelected: currentRoute == 'cuti_izin',
                     onTap: () {
                       Navigator.pop(context);
@@ -953,7 +880,7 @@ class AdminDashboardWidgets {
                   _buildDrawerItem(
                     context: context,
                     icon: Icons.star_outline_rounded,
-                    label: 'Nilai Harian',
+                    label: 'Penilaian Akhir',
                     isSelected: currentRoute == 'nilai_harian',
                     onTap: () {
                       Navigator.pop(context);
@@ -1006,6 +933,18 @@ class AdminDashboardWidgets {
                   const Divider(color: Color(0xFFE2E8F0)),
                   const SizedBox(height: 6),
 
+                  // Profil admin (web: menu Profil) — halaman profil mode admin
+                  _buildDrawerItem(
+                    context: context,
+                    icon: Icons.account_circle_outlined,
+                    label: 'Profil Saya',
+                    isSelected: currentRoute == 'profil',
+                    onTap: () {
+                      Navigator.pop(context);
+                      Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminProfilePage(isAdmin: true)));
+                    },
+                  ),
+
                   _buildDrawerItem(
                     context: context,
                     icon: Icons.logout,
@@ -1014,11 +953,8 @@ class AdminDashboardWidgets {
                     isDanger: true,
                     onTap: () {
                       Navigator.pop(context);
-                      Navigator.pushAndRemoveUntil(
-                        context,
-                        MaterialPageRoute(builder: (_) => const LoginPage()),
-                        (route) => false,
-                      );
+                      // Konfirmasi + cabut token di server (sebelumnya langsung ke login tanpa logout)
+                      AdminUi.keluar(context);
                     },
                   ),
                 ],
@@ -1072,30 +1008,39 @@ class AdminDashboardWidgets {
   }
 }
 
-/// Custom Painter Donut Chart Sesuai Image 2 dengan Warna Admin Cyan
+/// Donut chart status magang: tiap segmen (jumlah, warna); kosong = lingkaran abu-abu.
 class _DonutChartPainter extends CustomPainter {
+  final List<(int, Color)> segmen;
+
+  _DonutChartPainter(this.segmen);
+
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
     final radius = size.width / 2;
     const strokeWidth = 24.0;
+    final rect = Rect.fromCircle(center: center, radius: radius - strokeWidth / 2);
+    final total = segmen.fold<int>(0, (t, e) => t + e.$1);
 
-    // Paint Lingkaran Donut Aktif (Warna Admin Cyan)
-    final paintAktif = Paint()
-      ..color = AppColors.adminCyan
+    Paint cat(Color c) => Paint()
+      ..color = c
       ..style = PaintingStyle.stroke
-      ..strokeWidth = strokeWidth
-      ..strokeCap = StrokeCap.round;
+      ..strokeWidth = strokeWidth;
 
-    canvas.drawArc(
-      Rect.fromCircle(center: center, radius: radius - strokeWidth / 2),
-      -math.pi / 2,
-      2 * math.pi, // 100% penuh lingkaran
-      false,
-      paintAktif,
-    );
+    if (total == 0) {
+      canvas.drawArc(rect, 0, 2 * math.pi, false, cat(const Color(0xFFE2E8F0)));
+      return;
+    }
+
+    var mulai = -math.pi / 2;
+    for (final (jumlah, warna) in segmen) {
+      if (jumlah == 0) continue;
+      final sudut = 2 * math.pi * jumlah / total;
+      canvas.drawArc(rect, mulai, sudut, false, cat(warna));
+      mulai += sudut;
+    }
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _DonutChartPainter oldDelegate) => oldDelegate.segmen != segmen;
 }

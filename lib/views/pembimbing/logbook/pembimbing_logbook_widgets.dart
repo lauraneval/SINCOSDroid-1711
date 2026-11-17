@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../common/app_header_bar.dart';
 
 /// Kumpulan widget modular untuk menu Logbook PKL dan Modal Tinjau & Validasi (Gambar 2 & 3).
 class PembimbingLogbookWidgets {
@@ -25,75 +26,7 @@ class PembimbingLogbookWidgets {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                IconButton(
-                  icon: const Icon(Icons.arrow_back, color: Color(0xFF1E293B), size: 20),
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
-                  tooltip: 'Kembali',
-                  onPressed: onBack,
-                ),
-                const SizedBox(width: 8),
-                Image.asset(
-                  'assets/logo-pln.png',
-                  height: 24,
-                  fit: BoxFit.contain,
-                ),
-                const Spacer(),
-
-                // Profil Badge
-                Flexible(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF1F5F9),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: const Color(0xFFE2E8F0)),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        CircleAvatar(
-                          radius: 12,
-                          backgroundColor: const Color(0xFF00A2B9),
-                          child: Text(
-                            nama.isNotEmpty ? nama[0].toUpperCase() : 'K',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        Flexible(
-                          child: Text(
-                            nama,
-                            style: const TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF1E293B),
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 4),
-
-                IconButton(
-                  icon: const Icon(Icons.menu, color: Color(0xFF1E293B), size: 22),
-                  tooltip: 'Menu Pembimbing',
-                  padding: const EdgeInsets.all(6),
-                  constraints: const BoxConstraints(),
-                  onPressed: () => scaffoldKey.currentState?.openEndDrawer(),
-                ),
-              ],
-            ),
+            AppHeaderBar(onBack: onBack),
             const SizedBox(height: 12),
 
             // Judul & Subtitle Sesuai Gambar 2
@@ -609,6 +542,14 @@ class PembimbingLogbookWidgets {
       bg = const Color(0xFFFEE2E2);
       text = const Color(0xFFEF4444);
       label = '⚠ Perlu Revisi';
+    } else if (status.contains('Ditolak')) {
+      bg = const Color(0xFFFEE2E2);
+      text = const Color(0xFFB91C1C);
+      label = '✕ Ditolak';
+    } else if (!status.contains('Disetujui')) {
+      bg = const Color(0xFFF1F5F9);
+      text = const Color(0xFF64748B);
+      label = status;
     }
 
     return Container(
@@ -635,7 +576,7 @@ class PembimbingLogbookWidgets {
   static void showTinjauValidasiModal({
     required BuildContext context,
     required Map<String, dynamic> item,
-    required Function(String status, String catatan) onSave,
+    required Future<String?> Function(String status, String catatan) onSave,
   }) {
     showModalBottomSheet(
       context: context,
@@ -649,7 +590,9 @@ class PembimbingLogbookWidgets {
 /// Widget Stateful untuk Modal Tinjau & Validasi Logbook Sesuai Gambar 3
 class _TinjauValidasiDialogContent extends StatefulWidget {
   final Map<String, dynamic> item;
-  final Function(String status, String catatan) onSave;
+
+  /// Kirim keputusan ke server; null = berhasil, selain itu pesan error.
+  final Future<String?> Function(String status, String catatan) onSave;
 
   const _TinjauValidasiDialogContent({
     required this.item,
@@ -663,11 +606,13 @@ class _TinjauValidasiDialogContent extends StatefulWidget {
 class _TinjauValidasiDialogContentState extends State<_TinjauValidasiDialogContent> {
   late String _statusVerifikasi;
   late TextEditingController _catatanCtrl;
+  bool _menyimpan = false;
 
+  // Pilihan keputusan sama dengan web pembimbing (approved / revision_required / rejected)
   final List<String> _statusOptions = [
     'Disetujui (Approved)',
     'Perlu Revisi',
-    'Menunggu Validasi',
+    'Ditolak',
   ];
 
   @override
@@ -676,14 +621,14 @@ class _TinjauValidasiDialogContentState extends State<_TinjauValidasiDialogConte
     final rawStatus = widget.item['status'] ?? 'Disetujui';
     if (rawStatus.contains('Revisi')) {
       _statusVerifikasi = 'Perlu Revisi';
-    } else if (rawStatus.contains('Menunggu')) {
-      _statusVerifikasi = 'Menunggu Validasi';
+    } else if (rawStatus.contains('Ditolak')) {
+      _statusVerifikasi = 'Ditolak';
     } else {
       _statusVerifikasi = 'Disetujui (Approved)';
     }
 
     _catatanCtrl = TextEditingController(
-      text: widget.item['catatan'] ?? 'Pekerjaan sangat baik dan deskriptif. Pertahankan!',
+      text: widget.item['catatan'] ?? '',
     );
   }
 
@@ -1038,10 +983,19 @@ class _TinjauValidasiDialogContentState extends State<_TinjauValidasiDialogConte
                     Expanded(
                       flex: 2,
                       child: ElevatedButton(
-                        onPressed: () {
-                          widget.onSave(_statusVerifikasi, _catatanCtrl.text.trim());
-                          Navigator.pop(context);
-                        },
+                        onPressed: _menyimpan
+                            ? null
+                            : () async {
+                                setState(() => _menyimpan = true);
+                                final error = await widget.onSave(_statusVerifikasi, _catatanCtrl.text.trim());
+                                if (!context.mounted) return;
+                                setState(() => _menyimpan = false);
+                                if (error == null) {
+                                  Navigator.pop(context);
+                                } else {
+                                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error), backgroundColor: const Color(0xFFDC2626)));
+                                }
+                              },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFF00A2B9),
                           foregroundColor: Colors.white,
@@ -1049,7 +1003,9 @@ class _TinjauValidasiDialogContentState extends State<_TinjauValidasiDialogConte
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                           elevation: 0,
                         ),
-                        child: const Text('Simpan Keputusan', style: TextStyle(fontWeight: FontWeight.bold)),
+                        child: _menyimpan
+                            ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                            : const Text('Simpan Keputusan', style: TextStyle(fontWeight: FontWeight.bold)),
                       ),
                     ),
                   ],

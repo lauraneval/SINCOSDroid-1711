@@ -1,6 +1,13 @@
 import 'package:flutter/material.dart';
 import '../../constants/app_colors.dart';
+import '../../models/admin.dart';
+import '../../services/admin_service.dart';
+import '../../services/api_client.dart';
+import 'admin_common.dart';
 import 'tambah_akun_widgets.dart';
+
+const _divisiBaru = '+ Tambah divisi baru...';
+const _tanpaMhs = '-- Tidak ditautkan --';
 
 class TambahAkunPage extends StatefulWidget {
   const TambahAkunPage({super.key});
@@ -12,7 +19,7 @@ class TambahAkunPage extends StatefulWidget {
 class _TambahAkunPageState extends State<TambahAkunPage> {
   // Controller Input Formulir Akun
   final _namaCtrl = TextEditingController();
-  final _usernameCtrl = TextEditingController(text: 'superadmin@pltu.com');
+  final _usernameCtrl = TextEditingController();
   final _emailCtrl = TextEditingController();
   final _passwordCtrl = TextEditingController();
 
@@ -20,13 +27,77 @@ class _TambahAkunPageState extends State<TambahAkunPage> {
   bool _obscurePassword = true;
 
   // Nilai Pilihan Dropdown
-  String _selectedDivisi = 'SDM & Umum';
+  String _selectedDivisi = 'Belum Diatur';
+  String? _namaDivisiBaru;
+  String _selectedMhs = _tanpaMhs;
+  bool _menyimpan = false;
+  List<ItemRef> _divisiRef = [];
+  List<Map<String, dynamic>> _mhsTanpaAkun = [];
   String _selectedRole = 'Admin';
   String _selectedStatus = 'Aktif';
 
   // Daftar Opsi Dropdown
-  final _divisiList = ['SDM & Umum', 'Sistem Informasi', 'Operasi & Pemeliharaan', 'Belum Diatur'];
-  final _roleList = ['Super Admin', 'Admin', 'Pembimbing', 'Peserta'];
+  List<String> get _divisiList => ['Belum Diatur', ..._divisiRef.map((d) => d.nama), ?_namaDivisiBaru, _divisiBaru];
+  final _roleList = [...SuperAdminService.roles];
+  List<String> get _mhsList => [_tanpaMhs, ..._mhsTanpaAkun.map((m) => '${m['nama_lengkap']} - ${m['nim']}')];
+
+  @override
+  void initState() {
+    super.initState();
+    SuperAdminService.referensi().then((d) {
+      if (!mounted) return;
+      setState(() {
+        _divisiRef = daftar(d['divisi'], ItemRef.fromJson);
+        _mhsTanpaAkun = ((d['mahasiswa_tanpa_akun'] as List?) ?? []).cast<Map<String, dynamic>>();
+      });
+    }).catchError((e) {
+      if (mounted) AdminUi.pesan(context, 'Gagal memuat pilihan: $e', error: true);
+    });
+  }
+
+  Future<void> _pilihDivisi(String? val) async {
+    if (val == _divisiBaru) {
+      final n = await AdminUi.mintaTeks(context, judul: 'Nama Divisi Baru', tombol: 'Gunakan', wajib: true);
+      if (n != null && n.isNotEmpty) setState(() => _selectedDivisi = _namaDivisiBaru = n);
+      return;
+    }
+    setState(() => _selectedDivisi = val!);
+  }
+
+  Future<void> _simpan() async {
+    if (_namaCtrl.text.trim().isEmpty || _usernameCtrl.text.trim().isEmpty || _emailCtrl.text.trim().isEmpty) {
+      AdminUi.pesan(context, 'Nama, username, dan email wajib diisi.', error: true);
+      return;
+    }
+    if (_passwordCtrl.text.length < 6) {
+      AdminUi.pesan(context, 'Password minimal 6 karakter.', error: true);
+      return;
+    }
+    final baru = _namaDivisiBaru != null && _selectedDivisi == _namaDivisiBaru;
+    final divisi = _divisiRef.where((d) => d.nama == _selectedDivisi).firstOrNull;
+    final idx = _mhsList.indexOf(_selectedMhs) - 1;
+    setState(() => _menyimpan = true);
+    try {
+      final (_, msg) = await SuperAdminService.simpanAkun(
+        nama: _namaCtrl.text,
+        username: _usernameCtrl.text,
+        email: _emailCtrl.text,
+        password: _passwordCtrl.text,
+        role: _selectedRole,
+        divisiId: baru ? 'new' : (divisi != null ? '${divisi.id}' : ''),
+        divisiBaru: baru ? _namaDivisiBaru : null,
+        mahasiswaId: _selectedRole == 'Peserta' && idx >= 0 ? _mhsTanpaAkun[idx]['id'] as int : null,
+        aktif: _selectedStatus == 'Aktif',
+      );
+      if (!mounted) return;
+      AdminUi.pesan(context, msg);
+      Navigator.pop(context, true);
+    } on ApiException catch (e) {
+      if (mounted) AdminUi.pesan(context, e.message, error: true);
+    } finally {
+      if (mounted) setState(() => _menyimpan = false);
+    }
+  }
   final _statusList = ['Aktif', 'Nonaktif'];
 
   @override
@@ -36,12 +107,6 @@ class _TambahAkunPageState extends State<TambahAkunPage> {
     _emailCtrl.dispose();
     _passwordCtrl.dispose();
     super.dispose();
-  }
-
-  void _showToast(String msg) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(msg), duration: const Duration(seconds: 1), behavior: SnackBarBehavior.floating),
-    );
   }
 
   @override
@@ -116,7 +181,7 @@ class _TambahAkunPageState extends State<TambahAkunPage> {
             // 3. Input Username
             TambahAkunWidgets.buildInputField(
               label: 'Username *',
-              hint: 'superadmin@pltu.com',
+              hint: 'Contoh: ahmadrizki',
               controller: _usernameCtrl,
             ),
             const SizedBox(height: 12),
@@ -146,7 +211,7 @@ class _TambahAkunPageState extends State<TambahAkunPage> {
               label: 'Bagian / Divisi Penugasan *',
               value: _selectedDivisi,
               items: _divisiList,
-              onChanged: (val) => setState(() => _selectedDivisi = val!),
+              onChanged: _pilihDivisi,
             ),
             const SizedBox(height: 12),
 
@@ -157,6 +222,15 @@ class _TambahAkunPageState extends State<TambahAkunPage> {
               items: _roleList,
               onChanged: (val) => setState(() => _selectedRole = val!),
             ),
+            if (_selectedRole == 'Peserta') ...[
+              const SizedBox(height: 12),
+              TambahAkunWidgets.buildDropdownField(
+                label: 'Tautkan ke Mahasiswa (belum punya akun)',
+                value: _mhsList.contains(_selectedMhs) ? _selectedMhs : _tanpaMhs,
+                items: _mhsList,
+                onChanged: (val) => setState(() => _selectedMhs = val ?? _tanpaMhs),
+              ),
+            ],
             const SizedBox(height: 12),
 
             // 8. Dropdown Status Akun Saat Ini
@@ -188,12 +262,9 @@ class _TambahAkunPageState extends State<TambahAkunPage> {
                 Expanded(
                   flex: 2,
                   child: ElevatedButton.icon(
-                    onPressed: () {
-                      _showToast('Akun administrator berhasil disimpan!');
-                      Navigator.pop(context);
-                    },
+                    onPressed: _menyimpan ? null : _simpan,
                     icon: const Icon(Icons.save, size: 18, color: Colors.white),
-                    label: const Text('Simpan Akun', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                    label: Text(_menyimpan ? 'Menyimpan...' : 'Simpan Akun', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.adminCyan,
                       padding: const EdgeInsets.symmetric(vertical: 14),

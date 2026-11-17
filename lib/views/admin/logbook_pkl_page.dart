@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
 import '../../constants/app_colors.dart';
+import '../../models/peserta.dart';
+import '../../services/api_client.dart';
+import '../../services/pembimbing_service.dart';
+import '../../utils/formatters.dart';
+import 'admin_common.dart';
 import 'admin_dashboard_widgets.dart';
 import 'logbook_pkl_widgets.dart';
-import '../login/login_page.dart';
 
+/// Pemeriksaan logbook seluruh mahasiswa (API /admin/logbook).
 class LogbookPklPage extends StatefulWidget {
   const LogbookPklPage({super.key});
 
@@ -18,53 +23,86 @@ class _LogbookPklPageState extends State<LogbookPklPage> {
   DateTime? _selectedDate;
   final _searchCtrl = TextEditingController();
 
-  final List<String> _listStatus = [
-    'Semua Status',
-    'Menunggu Review',
-    'Disetujui',
-    'Perlu Revisi',
-  ];
+  // Label tampilan → status logbook API
+  static const Map<String, String?> _statusFilter = {
+    'Semua Status': null,
+    'Menunggu Review': 'submitted',
+    'Disetujui': 'approved',
+    'Perlu Revisi': 'revision_required',
+    'Ditolak': 'rejected',
+  };
+  List<String> get _listStatus => _statusFilter.keys.toList();
 
-  // Data Logbook Mahasiswa Dummy (Sesuai Image 3 & Image 4)
-  late List<Map<String, dynamic>> _dataLogbook;
+  final List<Map<String, dynamic>> _dataLogbook = [];
+  Map<String, dynamic> _meta = {};
+  bool _memuat = true;
+  bool _adaLagi = false;
+  int _page = 1;
+  String? _error;
 
   @override
   void initState() {
     super.initState();
-    _dataLogbook = [
-      {
-        'nim': '2311102001',
-        'nama': 'Rian Pratama',
-        'tanggal': '02/11/2026',
-        'waktu': '08:00 - 16:00',
-        'tanggalIso': '2026-11-01T17:00:00.000000Z',
-        'judul': 'Implementasi Modul Pemantauan Jaringan & Telemetry PLTU',
-        'aktivitas': 'Mempelajari arsitektur database operasional monitoring PLTU dan konfigurasi telemetry sensor suhu boiler.',
-        'hasil': 'Data telemetri berhasil terhubung dengan sistem visualisasi dashboard lokal.',
-        'kendala': 'Tidak ada kendala berarti selama kegiatan.',
-        'solusi': 'Melakukan koordinasi aktif bersama tim divisi.',
-        'lampiran': '-',
-        'status': 'Disetujui',
-        'catatanResmi': 'Pekerjaan sangat baik dan deskriptif. Pertahankan!',
+    _muat();
+  }
+
+  static String _label(String status) => switch (status) {
+        'submitted' => 'Menunggu Review',
+        'approved' => 'Disetujui',
+        'revision_required' => 'Perlu Revisi',
+        'rejected' => 'Ditolak',
+        'draft' => 'Draft',
+        _ => status,
+      };
+
+  Map<String, dynamic> _baris(Logbook l) => {
+        'id': l.id,
+        'nim': l.pemilik?.nim ?? '-',
+        'nama': l.pemilik?.nama ?? '-',
+        'tanggal': l.tanggal != null ? Fmt.tanggalPendek(l.tanggal!) : '-',
+        'waktu': l.jamKerja,
+        'tanggalIso': l.tanggal != null ? Fmt.tanggalPanjang(l.tanggal!) : '-',
+        'judul': l.judul,
+        'aktivitas': l.aktivitas,
+        'hasil': (l.hasil ?? '').isEmpty ? '-' : l.hasil,
+        'kendala': (l.kendala ?? '').isEmpty ? '-' : l.kendala,
+        'solusi': (l.solusi ?? '').isEmpty ? '-' : l.solusi,
+        'lampiran': l.lampiranNama ?? '-',
+        'lampiranUrl': l.lampiranUrl,
+        'status': _label(l.status),
+        'catatanResmi': l.catatanReview ?? '',
         'komentarTambahan': '',
-      },
-      {
-        'nim': '2311102002',
-        'nama': 'Siti Nurhaliza',
-        'tanggal': '02/11/2026',
-        'waktu': '07:45 - 16:05',
-        'tanggalIso': '2026-11-01T17:00:00.000000Z',
-        'judul': 'Test',
-        'aktivitas': 'Cuman sekedar test apapun',
-        'hasil': 'Test',
-        'kendala': 'Test',
-        'solusi': 'Koordinasi dengan pembimbing',
-        'lampiran': '-',
-        'status': 'Menunggu Review',
-        'catatanResmi': '',
-        'komentarTambahan': '',
-      },
-    ];
+      };
+
+  Future<void> _muat({bool lanjut = false}) async {
+    setState(() {
+      _memuat = true;
+      _error = null;
+    });
+    try {
+      final page = lanjut ? _page + 1 : 1;
+      final h = await PembimbingService.logbook(
+        page: page,
+        status: _statusFilter[_selectedStatus],
+        tanggal: _selectedDate,
+        cari: _searchCtrl.text.trim(),
+      );
+      if (!mounted) return;
+      setState(() {
+        if (!lanjut) _dataLogbook.clear();
+        _dataLogbook.addAll(h.items.map(_baris));
+        _meta = h.meta;
+        _page = page;
+        _adaLagi = h.adaLagi;
+        _memuat = false;
+      });
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = e.message;
+        _memuat = false;
+      });
+    }
   }
 
   @override
@@ -73,35 +111,12 @@ class _LogbookPklPageState extends State<LogbookPklPage> {
     super.dispose();
   }
 
-  void _confirmLogout() {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Konfirmasi Keluar'),
-        content: const Text('Apakah Anda yakin ingin keluar dari akun admin?'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Batal')),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              Navigator.pushAndRemoveUntil(
-                context,
-                MaterialPageRoute(builder: (_) => const LoginPage()),
-                (route) => false,
-              );
-            },
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.dangerRed),
-            child: const Text('Keluar', style: TextStyle(color: Colors.white)),
-          ),
-        ],
-      ),
-    );
-  }
+  void _confirmLogout() => AdminUi.keluar(context);
 
   Future<void> _pickDate() async {
     final picked = await showDatePicker(
       context: context,
-      initialDate: _selectedDate ?? DateTime.now(),
+      initialDate: _selectedDate ?? Fmt.nowWib(),
       firstDate: DateTime(2024),
       lastDate: DateTime(2030),
       builder: (context, child) {
@@ -117,59 +132,39 @@ class _LogbookPklPageState extends State<LogbookPklPage> {
         );
       },
     );
-    if (picked != null) {
-      setState(() => _selectedDate = picked);
-    }
+    // Batal memilih = hapus filter tanggal
+    setState(() => _selectedDate = picked);
   }
 
   void _bukaReviewModal(Map<String, dynamic> item) {
+    if (item['status'] == 'Draft') {
+      AdminUi.pesan(context, 'Logbook masih draft dan belum dikirim peserta.', error: true);
+      return;
+    }
     LogbookPklWidgets.showReviewModal(
       context: context,
       item: item,
-      onSave: (keputusan, catatan, komentar) {
-        setState(() {
-          if (keputusan.contains('Approved') || keputusan.contains('Setujui')) {
-            item['status'] = 'Disetujui';
-          } else if (keputusan.contains('Revisi')) {
-            item['status'] = 'Perlu Revisi';
-          } else {
-            item['status'] = 'Ditolak';
-          }
-          item['catatanResmi'] = catatan;
-          item['komentarTambahan'] = komentar;
+      onSave: (keputusan, catatan, komentar) async {
+        final status = keputusan.contains('Revisi')
+            ? 'revision_required'
+            : keputusan.contains('Tolak')
+                ? 'rejected'
+                : 'approved';
+        final ok = await AdminUi.jalankan(context, () async {
+          final (l, msg) = await PembimbingService.reviewLogbook(item['id'] as int, status: status, catatan: catatan, komentar: komentar);
+          final i = _dataLogbook.indexWhere((d) => d['id'] == l.id);
+          if (i >= 0 && mounted) setState(() => _dataLogbook[i] = _baris(l));
+          return msg;
         });
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Review logbook ${item['nama']} berhasil disimpan!'),
-            backgroundColor: AppColors.adminCyan,
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
+        if (ok) _muat();
       },
     );
   }
 
-  List<Map<String, dynamic>> get _filteredItems {
-    final q = _searchCtrl.text.trim().toLowerCase();
-    return _dataLogbook.where((item) {
-      final matchesSearch = q.isEmpty ||
-          item['nama'].toString().toLowerCase().contains(q) ||
-          item['nim'].toString().toLowerCase().contains(q) ||
-          item['judul'].toString().toLowerCase().contains(q);
-      final matchesStatus = _selectedStatus == 'Semua Status' || item['status'] == _selectedStatus;
-      return matchesSearch && matchesStatus;
-    }).toList();
-  }
+  int _stat(String kunci) => (_meta[kunci] as num?)?.toInt() ?? 0;
 
   @override
   Widget build(BuildContext context) {
-    final filtered = _filteredItems;
-
-    // Hitung statistik
-    final menungguCount = _dataLogbook.where((e) => e['status'] == 'Menunggu Review').length;
-    final disetujuiCount = _dataLogbook.where((e) => e['status'] == 'Disetujui').length;
-    final revisiCount = _dataLogbook.where((e) => e['status'] == 'Perlu Revisi').length;
-
     return Scaffold(
       key: _scaffoldKey,
       backgroundColor: AppColors.scaffoldBackground,
@@ -189,39 +184,60 @@ class _LogbookPklPageState extends State<LogbookPklPage> {
 
           // 2. KONTEN SCROLLABLE
           Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // 3 SUMMARY STAT CARDS (Sesuai Image 3)
-                  LogbookPklWidgets.buildStatCards(
-                    menungguPeninjauan: menungguCount,
-                    logbookDisetujui: disetujuiCount,
-                    perluRevisi: revisiCount,
-                  ),
-                  const SizedBox(height: 16),
+            child: RefreshIndicator(
+              color: AppColors.adminCyan,
+              onRefresh: _muat,
+              child: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // 3 SUMMARY STAT CARDS (statistik seluruh logbook)
+                    LogbookPklWidgets.buildStatCards(
+                      menungguPeninjauan: _stat('pending'),
+                      logbookDisetujui: _stat('approved'),
+                      perluRevisi: _stat('revision'),
+                    ),
+                    const SizedBox(height: 16),
 
-                  // FILTER CARD (Status, Tanggal, Cari)
-                  LogbookPklWidgets.buildFilterCard(
-                    selectedStatus: _selectedStatus,
-                    listStatus: _listStatus,
-                    selectedDate: _selectedDate,
-                    searchCtrl: _searchCtrl,
-                    onStatusChanged: (v) => setState(() => _selectedStatus = v ?? 'Semua Status'),
-                    onPickDate: _pickDate,
-                    onApply: () => setState(() {}),
-                  ),
-                  const SizedBox(height: 20),
+                    // FILTER CARD (Status, Tanggal, Cari)
+                    LogbookPklWidgets.buildFilterCard(
+                      selectedStatus: _selectedStatus,
+                      listStatus: _listStatus,
+                      selectedDate: _selectedDate,
+                      searchCtrl: _searchCtrl,
+                      onStatusChanged: (v) => setState(() => _selectedStatus = v ?? 'Semua Status'),
+                      onPickDate: _pickDate,
+                      onApply: () {
+                        FocusScope.of(context).unfocus();
+                        _muat();
+                      },
+                    ),
+                    const SizedBox(height: 20),
 
-                  // DAFTAR LOGBOOK MAHASISWA CARD (Sesuai Image 3 & Image 4)
-                  LogbookPklWidgets.buildDaftarLogbookCard(
-                    context: context,
-                    items: filtered,
-                    onReviewTap: _bukaReviewModal,
-                  ),
-                  const SizedBox(height: 24),
-                ],
+                    if (_memuat && _dataLogbook.isEmpty) AdminUi.memuat(),
+                    if (_error != null && _dataLogbook.isEmpty) AdminUi.gagal(_error!, _muat),
+
+                    // DAFTAR LOGBOOK MAHASISWA CARD (Sesuai Image 3 & Image 4)
+                    if (!_memuat || _dataLogbook.isNotEmpty)
+                      LogbookPklWidgets.buildDaftarLogbookCard(
+                        context: context,
+                        items: _dataLogbook,
+                        onReviewTap: _bukaReviewModal,
+                      ),
+                    if (_adaLagi)
+                      Center(
+                        child: TextButton.icon(
+                          onPressed: _memuat ? null : () => _muat(lanjut: true),
+                          icon: const Icon(Icons.expand_more, size: 18),
+                          label: Text(_memuat ? 'Memuat...' : 'Muat lebih banyak'),
+                          style: TextButton.styleFrom(foregroundColor: AppColors.adminCyan),
+                        ),
+                      ),
+                    const SizedBox(height: 24),
+                  ],
+                ),
               ),
             ),
           ),

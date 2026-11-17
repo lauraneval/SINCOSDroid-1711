@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
+import '../../common/app_header_bar.dart';
 import '../../../constants/app_colors.dart';
+import '../../../models/peserta.dart';
+import '../../../utils/formatters.dart';
+import '../user_common.dart';
 
 /// ============================================================================
 /// FILE: user_info_perusahaan_widgets.dart
@@ -30,40 +34,7 @@ class UserInfoPerusahaanWidgets {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                IconButton(
-                  icon: const Icon(Icons.arrow_back, color: AppColors.userTextWhite, size: 20),
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
-                  tooltip: 'Kembali',
-                  onPressed: onBack,
-                ),
-                const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
-                  child: Image.asset('assets/logo-pln.png', height: 20, fit: BoxFit.contain),
-                ),
-                const Spacer(),
-                CircleAvatar(
-                  radius: 13,
-                  backgroundColor: AppColors.userLimeAccent,
-                  child: Text(
-                    nama.isNotEmpty ? nama[0].toUpperCase() : 'R',
-                    style: const TextStyle(color: Color(0xFF181B20), fontSize: 11, fontWeight: FontWeight.bold),
-                  ),
-                ),
-                const SizedBox(width: 6),
-                IconButton(
-                  icon: const Icon(Icons.menu_rounded, color: AppColors.userTextWhite, size: 22),
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
-                  tooltip: 'Menu Utama',
-                  onPressed: () => scaffoldKey.currentState?.openEndDrawer(),
-                ),
-              ],
-            ),
+            AppHeaderBar(onBack: onBack),
             const SizedBox(height: 12),
             const Text(
               'Informasi Perusahaan & Panduan Magang',
@@ -83,7 +54,14 @@ class UserInfoPerusahaanWidgets {
   // ===========================================================================
   // 2. KARTU PROFIL PERUSAHAAN (SESUAI GAMBAR 1 - KIRI)
   // ===========================================================================
-  static Widget buildProfilPerusahaanCard() {
+  static Widget buildProfilPerusahaanCard({required InfoPerusahaan info, BuildContext? context}) {
+    // Media sosial resmi (diatur admin) — ketuk untuk membuka
+    final sosmed = <(IconData, String, String)>[
+      if ((info.instagram ?? '').isNotEmpty) (Icons.camera_alt_outlined, 'Instagram', info.instagram!),
+      if ((info.youtube ?? '').isNotEmpty) (Icons.smart_display_outlined, 'YouTube', info.youtube!),
+      if ((info.facebook ?? '').isNotEmpty) (Icons.facebook_rounded, 'Facebook', info.facebook!),
+    ];
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -123,18 +101,18 @@ class UserInfoPerusahaanWidgets {
                   child: Image.asset('assets/logo-pln.png', height: 24, fit: BoxFit.contain),
                 ),
                 const SizedBox(width: 10),
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'PT PLN Indonesia Power UBP Jawa Tengah 2 Adipala',
-                        style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: AppColors.userTextWhite),
+                        info.kantor.nama,
+                        style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: AppColors.userTextWhite),
                       ),
-                      SizedBox(height: 3),
+                      const SizedBox(height: 3),
                       Text(
-                        'KETENAGALISTRIKAN & ENERGI TERBARUKAN',
-                        style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold, color: AppColors.userLimeAccent, letterSpacing: 0.3),
+                        (info.industri ?? 'Ketenagalistrikan & Energi').toUpperCase(),
+                        style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold, color: AppColors.userLimeAccent, letterSpacing: 0.3),
                       ),
                     ],
                   ),
@@ -144,20 +122,120 @@ class UserInfoPerusahaanWidgets {
           ),
           const SizedBox(height: 12),
 
-          const Text(
-            'Unit Bisnis Pembangkitan Jawa Tengah 2 Adipala mengoperasikan PLTU berbahan bakar batubara berkapasitas 1 x 660 MW dengan teknologi Supercritical yang andal dan ramah lingkungan.',
-            style: TextStyle(fontSize: 11.5, color: Color(0xFFCBD5E1), height: 1.4),
+          Text(
+            info.deskripsi ?? 'Informasi deskripsi perusahaan belum tersedia dalam sistem.',
+            style: const TextStyle(fontSize: 11.5, color: Color(0xFF475569), height: 1.4),
           ),
           const SizedBox(height: 14),
 
           // Detail Kontak & Lokasi
-          _buildInfoDetailRow(Icons.location_on_outlined, 'Jl. Laut, Desa Bunton, Kecamatan Adipala, Kabupaten Cilacap, Jawa Tengah 53271'),
+          _buildInfoDetailRow(Icons.location_on_outlined, info.alamat ?? 'Alamat belum diatur'),
           const SizedBox(height: 8),
-          _buildInfoDetailRow(Icons.phone_outlined, '(0282) 555-PLTU'),
+          _buildInfoDetailRow(Icons.phone_outlined, info.telepon ?? '-'),
           const SizedBox(height: 8),
-          _buildInfoDetailRow(Icons.email_outlined, 'sdm.adipala@indonesiapower.co.id'),
+          _buildInfoDetailRow(Icons.email_outlined, info.email ?? '-'),
           const SizedBox(height: 8),
-          _buildInfoDetailRow(Icons.language_rounded, 'https://plnindonesiapower.co.id'),
+          _buildInfoDetailRow(Icons.language_rounded, info.website ?? 'Website belum tersedia'),
+          if (sosmed.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final (ikon, label, url) in sosmed)
+                  ActionChip(
+                    avatar: Icon(ikon, size: 16, color: AppColors.userLimeAccent),
+                    label: Text(label, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600)),
+                    backgroundColor: AppColors.userCardSubtle,
+                    side: const BorderSide(color: AppColors.userCardBorder),
+                    onPressed: context == null ? null : () => UserUi.bukaUrl(context, url),
+                  ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  // ===========================================================================
+  // 2b. PENGUMUMAN & INFORMASI DARI ADMIN (data company_information)
+  // ===========================================================================
+  static Widget buildInformasiCard({required BuildContext context, required List<Informasi> informasi}) {
+    IconData ikon(String kategori) => switch (kategori) {
+          'announcement' => Icons.campaign_outlined,
+          'work_rule' => Icons.rule_rounded,
+          'safety' => Icons.health_and_safety_outlined,
+          'contact' => Icons.contact_phone_outlined,
+          'document' => Icons.description_outlined,
+          _ => Icons.info_outline_rounded,
+        };
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.userCardBg,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.userCardBorder),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Icon(Icons.campaign_rounded, color: AppColors.userLimeAccent, size: 18),
+              SizedBox(width: 8),
+              Text(
+                'Pengumuman & Informasi',
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.userTextWhite),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          if (informasi.isEmpty) UserUi.kosong('Belum ada informasi yang diterbitkan.'),
+          for (final info in informasi)
+            Container(
+              width: double.infinity,
+              margin: const EdgeInsets.only(bottom: 8),
+              decoration: BoxDecoration(
+                color: AppColors.userCardSubtle,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: AppColors.userCardBorder),
+              ),
+              child: Theme(
+                data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+                child: ExpansionTile(
+                  tilePadding: const EdgeInsets.symmetric(horizontal: 12),
+                  leading: Icon(ikon(info.kategori), color: AppColors.userLimeAccent, size: 18),
+                  iconColor: AppColors.userLimeAccent,
+                  collapsedIconColor: AppColors.userTextMuted,
+                  title: Text(info.judul, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.userTextWhite)),
+                  subtitle: Text(
+                    '${info.kategoriLabel}${info.terbitAt != null ? ' · ${Fmt.tanggalPendek(Fmt.wib(info.terbitAt!))}' : ''}',
+                    style: const TextStyle(fontSize: 10.5, color: AppColors.userTextMuted),
+                  ),
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(info.konten, style: const TextStyle(fontSize: 11.5, color: Color(0xFF475569), height: 1.45)),
+                          if (info.lampiranUrl != null)
+                            TextButton.icon(
+                              onPressed: () => UserUi.bukaUrl(context, info.lampiranUrl!),
+                              icon: const Icon(Icons.download_rounded, size: 15),
+                              label: const Text('Unduh lampiran', style: TextStyle(fontSize: 11.5)),
+                              style: TextButton.styleFrom(foregroundColor: AppColors.userLimeAccent, padding: EdgeInsets.zero),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
         ],
       ),
     );
@@ -187,6 +265,7 @@ class UserInfoPerusahaanWidgets {
     required String pembimbing,
     required String tglMulai,
     required String tglSelesai,
+    required KonfigurasiKantor kantor,
     required VoidCallback onBukaPresensi,
   }) {
     return Container(
@@ -238,9 +317,9 @@ class UserInfoPerusahaanWidgets {
             style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.userTextWhite),
           ),
           const SizedBox(height: 8),
-          _buildJadwalItem('Hari Kerja', 'Senin - Jumat'),
-          _buildJadwalItem('Jam Masuk', '08:00 WIB (Toleransi keterlambatan presensi 08:15 WIB)'),
-          _buildJadwalItem('Jam Pulang', '16:00 WIB'),
+          _buildJadwalItem('Hari Kerja', kantor.hariKerja.replaceAll(',', ', ')),
+          _buildJadwalItem('Jam Masuk', '${kantor.jamMulai} WIB (Toleransi keterlambatan presensi ${kantor.batasTerlambat} WIB)'),
+          _buildJadwalItem('Jam Pulang', '${kantor.jamSelesai} WIB'),
           _buildJadwalItem('Istirahat', '12:00 - 13:00 WIB (Jumat: 11:30 - 13:00)'),
           const SizedBox(height: 14),
 
@@ -253,7 +332,7 @@ class UserInfoPerusahaanWidgets {
               label: const Text('Buka Halaman Presensi', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.userLimeAccent,
-                foregroundColor: const Color(0xFF181B20),
+                foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 11),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
               ),
@@ -407,7 +486,7 @@ class UserInfoPerusahaanWidgets {
         children: [
           const Row(
             children: [
-              Icon(Icons.health_and_safety_rounded, color: Color(0xFFFBBF24), size: 18),
+              Icon(Icons.health_and_safety_rounded, color: Color(0xFFD97706), size: 18),
               SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -452,7 +531,7 @@ class UserInfoPerusahaanWidgets {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.warning_amber_rounded, size: 16, color: Color(0xFFFBBF24)),
+          const Icon(Icons.warning_amber_rounded, size: 16, color: Color(0xFFD97706)),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -553,14 +632,14 @@ class UserInfoPerusahaanWidgets {
                 const SizedBox(height: 8),
                 _buildDocDownloadButton(
                   icon: Icons.description_rounded,
-                  iconColor: const Color(0xFF60A5FA),
+                  iconColor: const Color(0xFF2563EB),
                   filename: 'Form Orientasi & Komitmen K3.pdf',
                   onTap: () => onUnduhDokumen('Form Orientasi & Komitmen K3.pdf'),
                 ),
                 const SizedBox(height: 8),
                 _buildDocDownloadButton(
                   icon: Icons.article_rounded,
-                  iconColor: const Color(0xFF38BDF8),
+                  iconColor: const Color(0xFF0284C7),
                   filename: 'Format Laporan Akhir PKL.docx',
                   onTap: () => onUnduhDokumen('Format Laporan Akhir PKL.docx'),
                 ),

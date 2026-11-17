@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
-import '../admin/admin_dashboard_page.dart';
-import '../admin/admin_kelola_akun_page.dart';
-import '../dashboard/dashboard_page.dart';
+import '../../services/api_client.dart';
+import '../../services/auth_service.dart';
+import '../../services/role_router.dart';
 import '../register/register_page.dart';
-import '../pembimbing/dashboard/pembimbing_dashboard_page.dart';
-import '../user/dashboard/user_dashboard_page.dart';
 import 'login_widgets.dart';
 
 class LoginPage extends StatefulWidget {
@@ -18,7 +16,15 @@ class _LoginPageState extends State<LoginPage> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   bool _obscurePassword = true;
-  bool _rememberMe = false;
+  bool _rememberMe = true;
+  bool _loading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Semua tombol "Keluar" kembali ke halaman ini: akhiri sesi di server jika token masih ada
+    if (ApiClient.instance.hasToken) AuthService.logout();
+  }
 
   @override
   void dispose() {
@@ -27,112 +33,36 @@ class _LoginPageState extends State<LoginPage> {
     super.dispose();
   }
 
-  void _handleLogin() {
-    final inputUser = _emailController.text.trim().toLowerCase();
-    final inputPassword = _passwordController.text.trim();
+  void _showMessage(String message, Color color) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text(message), backgroundColor: color, behavior: SnackBarBehavior.floating),
+      );
+  }
+
+  Future<void> _handleLogin() async {
+    final inputUser = _emailController.text.trim();
+    final inputPassword = _passwordController.text;
 
     if (inputUser.isEmpty || inputPassword.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Harap masukkan Email/NIM dan Password'),
-          backgroundColor: Colors.orangeAccent,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+      _showMessage('Harap masukkan Email/NIM dan Password', Colors.orangeAccent);
       return;
     }
 
-    // 1. Akun Admin -> Mengarah ke Dashboard Admin Baru
-    if ((inputUser == 'admin' ||
-            inputUser == 'admin@pltu.com' ||
-            inputUser.startsWith('admin@')) &&
-        (inputPassword == 'admin123' || inputPassword == 'admin')) {
+    FocusScope.of(context).unfocus();
+    setState(() => _loading = true);
+    try {
+      final akun = await AuthService.login(inputUser, inputPassword, ingatSaya: _rememberMe);
+      if (!mounted) return;
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(
-          builder: (context) => const AdminDashboardPage(
-            nama: 'Admin PLTU',
-            email: 'admin@pltu.com',
-            role: 'Administrator',
-          ),
-        ),
+        MaterialPageRoute(builder: (context) => RoleRouter.halamanAwal(akun)),
       );
-    }
-    // 2. Akun Super Admin -> Mengarah ke Halaman Kelola Akun Awal
-    else if ((inputUser == 'superadmin' ||
-            inputUser == 'superadmin@pltu.com' ||
-            inputUser.startsWith('superadmin@')) &&
-        (inputPassword == 'admin123' || inputPassword == 'admin')) {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (context) => const AdminKelolaAkunPage(
-            nama: 'Super Admin PLTU',
-            email: 'superadmin@pltu.com',
-            role: 'Super Admin',
-          ),
-        ),
-      );
-    }
-    // 3. Akses Akun Khusus User Peserta Magang (Rian Pratama - Gambar 1 & 2)
-    else if ((inputUser == 'rian.pratama@pltu.com' ||
-            inputUser == 'rian' ||
-            inputUser == 'rian.pratama' ||
-            inputUser.startsWith('rian@')) &&
-        (inputPassword == 'mhs123' || inputPassword == 'mhs123!' || inputPassword == 'mhs')) {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (context) => const UserDashboardPage(
-            nama: 'Rian Pratama',
-            nim: '2311102001',
-            kampus: 'Telkom University',
-            prodi: 'Sistem Informasi',
-            email: 'rian.pratama@pltu.com',
-            role: 'Peserta Magang',
-          ),
-        ),
-      );
-    }
-    // 4. Akses Akun Mahasiswa Magang (Nabila)
-    else if (inputUser == 'nabila' ||
-        inputUser == 'nabila.ayu@students.undip.ac.id') {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (context) => const DashboardPage(
-            nama: 'Nabila',
-            email: 'nabila.ayu@students.undip.ac.id',
-            role: 'Mahasiswa Magang',
-          ),
-        ),
-      );
-    }
-    // 4. Akses Akun Pembimbing Lapangan (Kang Cihuy)
-    else if ((inputUser == 'pembimbing' ||
-            inputUser == 'pembimbing@pltu.com' ||
-            inputUser.startsWith('pembimbing@')) &&
-        (inputPassword == 'pembimbing123!' || inputPassword == 'pembimbing123')) {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (context) => const PembimbingDashboardPage(
-            nama: 'Kang Cihuy',
-            email: 'pembimbing@pltu.com',
-            role: 'Pembimbing Lapangan',
-          ),
-        ),
-      );
-    }
-    // 4. Jika Kredensial Salah
-    else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Email/NIM atau Password salah'),
-          backgroundColor: Colors.redAccent,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+    } on ApiException catch (e) {
+      if (mounted) _showMessage(e.message, Colors.redAccent);
+    } finally {
+      if (mounted) setState(() => _loading = false);
     }
   }
 
@@ -264,8 +194,9 @@ class _LoginPageState extends State<LoginPage> {
                 autocorrect: false,
                 style: const TextStyle(fontSize: 14, color: Color(0xFF1E293B)),
                 decoration: LoginWidgets.inputDecoration(
-                  hint: 'pembimbing@pltu.com, admin@pltu.com, dll',
+                  hint: 'nama@email.com atau NIM',
                 ),
+                textInputAction: TextInputAction.next,
               ),
               const SizedBox(height: 16),
 
@@ -274,6 +205,8 @@ class _LoginPageState extends State<LoginPage> {
               TextField(
                 controller: _passwordController,
                 obscureText: _obscurePassword,
+                textInputAction: TextInputAction.done,
+                onSubmitted: (_) => _handleLogin(),
                 textCapitalization: TextCapitalization.none,
                 autocorrect: false,
                 style: const TextStyle(fontSize: 14, color: Color(0xFF1E293B)),
@@ -352,29 +285,36 @@ class _LoginPageState extends State<LoginPage> {
                 width: double.infinity,
                 height: 48,
                 child: ElevatedButton(
-                  onPressed: _handleLogin,
+                  onPressed: _loading ? null : _handleLogin,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF00A2B9),
                     foregroundColor: Colors.white,
+                    disabledBackgroundColor: const Color(0xFF00A2B9).withValues(alpha: 0.6),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
                     ),
                     elevation: 0,
                   ),
-                  child: const Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.login_rounded, size: 20),
-                      SizedBox(width: 8),
-                      Text(
-                        'Masuk ke Dashboard',
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.bold,
+                  child: _loading
+                      ? const SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
+                        )
+                      : const Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.login_rounded, size: 20),
+                            SizedBox(width: 8),
+                            Text(
+                              'Masuk ke Dashboard',
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
-                    ],
-                  ),
                 ),
               ),
               const SizedBox(height: 24),

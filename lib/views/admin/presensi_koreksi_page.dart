@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
 import '../../constants/app_colors.dart';
+import '../../models/peserta.dart';
+import '../../services/api_client.dart';
+import '../../services/pembimbing_service.dart';
+import '../../utils/formatters.dart';
+import 'admin_common.dart';
 import 'admin_dashboard_widgets.dart';
 import 'presensi_koreksi_widgets.dart';
-import '../login/login_page.dart';
 
+/// Monitoring presensi seluruh mahasiswa (API /admin/absensi) + review pengajuan koreksi
+/// (web admin tidak mengubah presensi langsung; koreksi lewat pengajuan peserta).
 class PresensiKoreksiPage extends StatefulWidget {
   const PresensiKoreksiPage({super.key});
 
@@ -14,50 +20,50 @@ class PresensiKoreksiPage extends StatefulWidget {
 class _PresensiKoreksiPageState extends State<PresensiKoreksiPage> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
-  DateTime _selectedDate = DateTime(2026, 11, 4);
+  late DateTime _selectedDate;
   String _selectedStatus = 'Semua Status';
   final _searchCtrl = TextEditingController();
 
-  final List<String> _listStatus = [
-    'Semua Status',
-    'Hadir Tepat',
-    'Terlambat',
-    'Izin / Sakit',
-    'Tidak Hadir',
-  ];
+  // Label tampilan → status presensi API
+  static const Map<String, List<String>?> _statusFilter = {
+    'Semua Status': null,
+    'Hadir Tepat': ['present'],
+    'Terlambat': ['late'],
+    'Izin / Sakit': ['leave', 'sick'],
+    'Tidak Hadir': ['absent'],
+  };
+  List<String> get _listStatus => _statusFilter.keys.toList();
 
-  // Data Presensi Dummy (Sesuai Image 2)
-  late List<Map<String, dynamic>> _dataPresensi;
+  List<Absensi>? _dataPresensi;
+  Map<String, dynamic> _meta = {};
+  List<KoreksiAbsensi> _koreksiMenunggu = [];
+  String? _error;
 
   @override
   void initState() {
     super.initState();
-    _dataPresensi = [
-      {
-        'nim': '2311102001',
-        'nama': 'Rian Pratama',
-        'jamMasuk': '07:45 WIB',
-        'jamPulang': '16:05 WIB',
-        'buktiSelfie': '-',
-        'status': 'Hadir Tepat',
-        'keterlambatan': '-',
-        'jamKerja': '8j 15m',
-        'geofence': '20 m',
-        'catatan': 'Hadir tepat waktu di PLTU Adipala.',
-      },
-      {
-        'nim': '2311102002',
-        'nama': 'Siti Nurhaliza',
-        'jamMasuk': '07:45 WIB',
-        'jamPulang': '16:05 WIB',
-        'buktiSelfie': '-',
-        'status': 'Hadir Tepat',
-        'keterlambatan': '-',
-        'jamKerja': '8j 15m',
-        'geofence': '20 m',
-        'catatan': 'Hadir tepat waktu di PLTU Adipala.',
-      },
-    ];
+    final h = Fmt.nowWib();
+    _selectedDate = DateTime(h.year, h.month, h.day);
+    _muat();
+  }
+
+  Future<void> _muat() async {
+    try {
+      final hasil = await Future.wait([
+        PembimbingService.presensi(tanggal: _selectedDate),
+        PembimbingService.koreksi(status: 'submitted'),
+      ]);
+      if (!mounted) return;
+      final presensi = hasil[0] as Halaman<Absensi>;
+      setState(() {
+        _dataPresensi = presensi.items;
+        _meta = presensi.meta;
+        _koreksiMenunggu = (hasil[1] as Halaman<KoreksiAbsensi>).items;
+        _error = null;
+      });
+    } on ApiException catch (e) {
+      if (mounted) setState(() => _error = e.message);
+    }
   }
 
   @override
@@ -66,30 +72,7 @@ class _PresensiKoreksiPageState extends State<PresensiKoreksiPage> {
     super.dispose();
   }
 
-  void _confirmLogout() {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Konfirmasi Keluar'),
-        content: const Text('Apakah Anda yakin ingin keluar dari akun admin?'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Batal')),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              Navigator.pushAndRemoveUntil(
-                context,
-                MaterialPageRoute(builder: (_) => const LoginPage()),
-                (route) => false,
-              );
-            },
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.dangerRed),
-            child: const Text('Keluar', style: TextStyle(color: Colors.white)),
-          ),
-        ],
-      ),
-    );
-  }
+  void _confirmLogout() => AdminUi.keluar(context);
 
   Future<void> _pickDate() async {
     final picked = await showDatePicker(
@@ -111,28 +94,54 @@ class _PresensiKoreksiPageState extends State<PresensiKoreksiPage> {
       },
     );
     if (picked != null) {
-      setState(() => _selectedDate = picked);
+      setState(() {
+        _selectedDate = picked;
+        _dataPresensi = null;
+      });
+      _muat();
     }
   }
 
-  void _bukaModalKoreksi(Map<String, dynamic> item) {
-    String statusKoreksi = item['status'] ?? 'Hadir Tepat';
-    final catatanCtrl = TextEditingController(text: item['catatan'] ?? '');
+  static String _label(String status) => switch (status) {
+        'present' => 'Hadir Tepat',
+        'late' => 'Terlambat',
+        'leave' || 'sick' => 'Izin / Sakit',
+        'absent' => 'Tidak Hadir',
+        _ => status,
+      };
 
+  Map<String, dynamic> _baris(Absensi a) {
+    final jam = a.totalMenitKerja;
+    return {
+      'id': a.id,
+      'mahasiswaId': a.pemilik?.id,
+      'nim': a.pemilik?.nim ?? '-',
+      'nama': a.pemilik?.nama ?? '-',
+      'jamMasuk': a.checkInAt != null ? '${Fmt.jam(a.checkInAt!)} WIB' : '--:--',
+      'jamPulang': a.checkOutAt != null ? '${Fmt.jam(a.checkOutAt!)} WIB' : '--:--',
+      'buktiSelfie': a.selfieMasukUrl ?? '-',
+      'status': _label(a.status),
+      'keterlambatan': a.menitTerlambat > 0 ? '${a.menitTerlambat} menit' : '-',
+      'jamKerja': jam > 0 ? '${jam ~/ 60}j ${jam % 60}m' : '-',
+      'geofence': a.jarakMasuk != null ? '${a.jarakMasuk!.round()} m' : '-',
+      'catatan': (a.catatan ?? '').isEmpty ? a.statusLabel : a.catatan,
+    };
+  }
+
+  /// Tombol "Koreksi" pada baris → pengajuan koreksi peserta tersebut (jika ada).
+  void _bukaModalKoreksi(Map<String, dynamic> item) {
+    final milik = _koreksiMenunggu.where((k) => k.pemilik?.id == item['mahasiswaId']).toList();
+    if (milik.isEmpty) {
+      AdminUi.pesan(context, 'Tidak ada pengajuan koreksi menunggu dari ${item['nama']}. Koreksi presensi diajukan peserta melalui menu Presensi.');
+      return;
+    }
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
-      builder: (ctx) => StatefulBuilder(
-        builder: (context, setModalState) => Padding(
-          padding: EdgeInsets.only(
-            left: 20,
-            right: 20,
-            top: 20,
-            bottom: MediaQuery.of(context).viewInsets.bottom + 20,
-          ),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(16))),
+      builder: (ctx) => SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -142,81 +151,15 @@ class _PresensiKoreksiPageState extends State<PresensiKoreksiPage> {
                   const Icon(Icons.edit_calendar_rounded, color: AppColors.adminCyan),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text(
-                      'Koreksi Presensi: ${item['nama']}',
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                    ),
+                    child: Text('Koreksi Presensi: ${item['nama']}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                   ),
                 ],
               ),
               const SizedBox(height: 14),
-              Text(
-                'NIM: ${item['nim']} · Jam Masuk: ${item['jamMasuk']}',
-                style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
-              ),
-              const SizedBox(height: 14),
-
-              const Text(
-                'Pilih Status Baru',
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 6),
-              DropdownButtonFormField<String>(
-                initialValue: statusKoreksi,
-                isExpanded: true,
-                decoration: const InputDecoration(
-                  contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                  border: OutlineInputBorder(),
-                ),
-                items: ['Hadir Tepat', 'Terlambat', 'Izin / Sakit', 'Tidak Hadir']
-                    .map((s) => DropdownMenuItem(value: s, child: Text(s)))
-                    .toList(),
-                onChanged: (val) {
-                  if (val != null) setModalState(() => statusKoreksi = val);
-                },
-              ),
-              const SizedBox(height: 12),
-
-              const Text(
-                'Alasan / Catatan Koreksi',
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 6),
-              TextField(
-                controller: catatanCtrl,
-                maxLines: 2,
-                style: const TextStyle(fontSize: 13),
-                decoration: const InputDecoration(
-                  hintText: 'Tuliskan catatan alasan penyesuaian...',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 18),
-
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton.icon(
-                  onPressed: () {
-                    setState(() {
-                      item['status'] = statusKoreksi;
-                      item['catatan'] = catatanCtrl.text.trim();
-                    });
+              ...milik.map((k) => AdminUi.kartuKoreksi(ctx, k, (setujui) {
                     Navigator.pop(ctx);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text('Presensi ${item['nama']} berhasil dikoreksi!'),
-                        backgroundColor: AppColors.adminCyan,
-                      ),
-                    );
-                  },
-                  icon: const Icon(Icons.check, size: 16),
-                  label: const Text('Simpan Koreksi'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.adminCyan,
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                  ),
-                ),
-              ),
+                    _reviewKoreksi(k, setujui);
+                  })),
             ],
           ),
         ),
@@ -224,26 +167,33 @@ class _PresensiKoreksiPageState extends State<PresensiKoreksiPage> {
     );
   }
 
+  Future<void> _reviewKoreksi(KoreksiAbsensi k, bool setujui) async {
+    final catatan = await AdminUi.mintaTeks(
+      context,
+      judul: setujui ? 'Setujui koreksi presensi?' : 'Tolak koreksi presensi?',
+      tombol: setujui ? 'Setujui' : 'Tolak',
+      warna: setujui ? const Color(0xFF16A34A) : const Color(0xFFDC2626),
+    );
+    if (catatan == null || !mounted) return;
+    if (await AdminUi.jalankan(context, () => PembimbingService.reviewKoreksi(k.id, setujui: setujui, catatan: catatan))) _muat();
+  }
+
   List<Map<String, dynamic>> get _filteredItems {
     final q = _searchCtrl.text.trim().toLowerCase();
-    return _dataPresensi.where((item) {
-      final matchesSearch = q.isEmpty ||
-          item['nama'].toString().toLowerCase().contains(q) ||
-          item['nim'].toString().toLowerCase().contains(q);
-      final matchesStatus = _selectedStatus == 'Semua Status' || item['status'] == _selectedStatus;
-      return matchesSearch && matchesStatus;
-    }).toList();
+    final status = _statusFilter[_selectedStatus];
+    return (_dataPresensi ?? [])
+        .where((a) => status == null || status.contains(a.status))
+        .map(_baris)
+        .where((item) => q.isEmpty || item['nama'].toString().toLowerCase().contains(q) || item['nim'].toString().toLowerCase().contains(q))
+        .toList();
   }
+
+  int _stat(String kunci) => (_meta[kunci] as num?)?.toInt() ?? 0;
 
   @override
   Widget build(BuildContext context) {
     final filtered = _filteredItems;
-    final dateStr = '${_selectedDate.day.toString().padLeft(2, '0')} November ${_selectedDate.year}';
-
-    // Statistik
-    final hadirTepatCount = _dataPresensi.where((e) => e['status'] == 'Hadir Tepat').length;
-    final terlambatCount = _dataPresensi.where((e) => e['status'] == 'Terlambat').length;
-    final izinCount = _dataPresensi.where((e) => e['status'] == 'Izin / Sakit').length;
+    final dateStr = Fmt.tanggalPanjang(_selectedDate);
 
     return Scaffold(
       key: _scaffoldKey,
@@ -251,54 +201,77 @@ class _PresensiKoreksiPageState extends State<PresensiKoreksiPage> {
       endDrawer: AdminDashboardWidgets.buildDrawer(context, currentRoute: 'presensi'),
       body: Column(
         children: [
-          // 1. TOPBAR DENGAN LOGO PLN INDONESIA POWER (Image 2)
+          // 1. TopBar
           AdminDashboardWidgets.buildHeader(
             context: context,
             onLogoutTap: _confirmLogout,
             scaffoldKey: _scaffoldKey,
-            title: 'Monitoring Presensi & Koreksi',
+            title: 'Monitoring Presensi (Kehadiran)',
             subtitle: 'Pantau kehadiran harian dan validasi pengajuan koreksi absensi mahasiswa',
             showBackButton: true,
             onBackTap: () => Navigator.pop(context),
           ),
 
-          // 2. KONTEN SCROLLABLE
+          // 2. Konten Utama
           Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // 4 SUMMARY STAT CARDS (Sesuai Image 2)
-                  PresensiKoreksiWidgets.buildStatCards(
-                    hadirTepat: hadirTepatCount,
-                    terlambat: terlambatCount,
-                    izinSakitCuti: izinCount,
-                    totalMahasiswa: _dataPresensi.length,
-                  ),
-                  const SizedBox(height: 16),
+            child: RefreshIndicator(
+              color: AppColors.adminCyan,
+              onRefresh: _muat,
+              child: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Stat cards
+                    PresensiKoreksiWidgets.buildStatCards(
+                      hadirTepat: _stat('hadir'),
+                      terlambat: _stat('terlambat'),
+                      izinSakitCuti: _stat('izin'),
+                      totalMahasiswa: _stat('total_mahasiswa'),
+                    ),
+                    const SizedBox(height: 16),
 
-                  // FILTER CARD (Tanggal, Status, Cari)
-                  PresensiKoreksiWidgets.buildFilterCard(
-                    selectedDate: _selectedDate,
-                    selectedStatus: _selectedStatus,
-                    listStatus: _listStatus,
-                    searchCtrl: _searchCtrl,
-                    onPickDate: _pickDate,
-                    onStatusChanged: (v) => setState(() => _selectedStatus = v ?? 'Semua Status'),
-                    onApply: () => setState(() {}),
-                  ),
-                  const SizedBox(height: 20),
+                    // Pengajuan koreksi menunggu review (fitur web admin)
+                    if (_koreksiMenunggu.isNotEmpty) ...[
+                      Text(
+                        'Pengajuan Koreksi Menunggu Review (${_koreksiMenunggu.length})',
+                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.textDark),
+                      ),
+                      const SizedBox(height: 8),
+                      ..._koreksiMenunggu.map((k) => AdminUi.kartuKoreksi(context, k, (setujui) => _reviewKoreksi(k, setujui))),
+                      const SizedBox(height: 10),
+                    ],
 
-                  // DAFTAR KEHADIRAN (Sesuai Image 2)
-                  PresensiKoreksiWidgets.buildDaftarKehadiranCard(
-                    context: context,
-                    tanggalJudul: dateStr,
-                    items: filtered,
-                    onKoreksiTap: _bukaModalKoreksi,
-                  ),
-                  const SizedBox(height: 24),
-                ],
+                    // Filter card
+                    PresensiKoreksiWidgets.buildFilterCard(
+                      selectedDate: _selectedDate,
+                      selectedStatus: _selectedStatus,
+                      listStatus: _listStatus,
+                      searchCtrl: _searchCtrl,
+                      onPickDate: _pickDate,
+                      onStatusChanged: (v) => setState(() => _selectedStatus = v ?? 'Semua Status'),
+                      onApply: () {
+                        FocusScope.of(context).unfocus();
+                        setState(() {});
+                      },
+                    ),
+                    const SizedBox(height: 20),
+
+                    if (_dataPresensi == null && _error == null) AdminUi.memuat(),
+                    if (_error != null && _dataPresensi == null) AdminUi.gagal(_error!, _muat),
+
+                    // Daftar kehadiran
+                    if (_dataPresensi != null)
+                      PresensiKoreksiWidgets.buildDaftarKehadiranCard(
+                        context: context,
+                        tanggalJudul: dateStr,
+                        items: filtered,
+                        onKoreksiTap: _bukaModalKoreksi,
+                      ),
+                    const SizedBox(height: 24),
+                  ],
+                ),
               ),
             ),
           ),

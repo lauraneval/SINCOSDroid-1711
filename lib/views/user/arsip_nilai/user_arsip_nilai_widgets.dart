@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import '../../common/app_header_bar.dart';
 import '../../../constants/app_colors.dart';
+import '../../../models/peserta.dart';
+import '../../../utils/formatters.dart';
 
 /// ============================================================================
 /// FILE: user_arsip_nilai_widgets.dart
@@ -30,40 +33,7 @@ class UserArsipNilaiWidgets {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                IconButton(
-                  icon: const Icon(Icons.arrow_back, color: AppColors.userTextWhite, size: 20),
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
-                  tooltip: 'Kembali',
-                  onPressed: onBack,
-                ),
-                const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
-                  child: Image.asset('assets/logo-pln.png', height: 20, fit: BoxFit.contain),
-                ),
-                const Spacer(),
-                CircleAvatar(
-                  radius: 13,
-                  backgroundColor: AppColors.userLimeAccent,
-                  child: Text(
-                    nama.isNotEmpty ? nama[0].toUpperCase() : 'R',
-                    style: const TextStyle(color: Color(0xFF181B20), fontSize: 11, fontWeight: FontWeight.bold),
-                  ),
-                ),
-                const SizedBox(width: 6),
-                IconButton(
-                  icon: const Icon(Icons.menu_rounded, color: AppColors.userTextWhite, size: 22),
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
-                  tooltip: 'Menu Utama',
-                  onPressed: () => scaffoldKey.currentState?.openEndDrawer(),
-                ),
-              ],
-            ),
+            AppHeaderBar(onBack: onBack),
             const SizedBox(height: 12),
             const Text(
               'Arsip Nilai & Rekapitulasi Evaluasi',
@@ -71,7 +41,7 @@ class UserArsipNilaiWidgets {
             ),
             const SizedBox(height: 3),
             const Text(
-              'Pantau hasil penilaian harian dan performa magang yang telah dipublikasikan oleh pembimbing lapangan.',
+              'Pantau hasil nilai keseluruhan berdasarkan kontrak magang dan evaluasi performa yang telah dipublikasikan.',
               style: TextStyle(fontSize: 11.5, color: AppColors.userTextMuted, height: 1.35),
             ),
           ],
@@ -84,9 +54,9 @@ class UserArsipNilaiWidgets {
   // 2. 3 KARTU SUMMARY ARSIP NILAI (SESUAI GAMBAR 6)
   // ===========================================================================
   static Widget buildSummaryCards({
-    String rataRata = '-',
-    String nilaiTertinggi = '-',
-    int sesiPublikasi = 0,
+    String skorAkhir = '-',
+    String predikat = '-',
+    String statusMagang = '-',
   }) {
     return Row(
       children: [
@@ -94,10 +64,10 @@ class UserArsipNilaiWidgets {
         Expanded(
           child: _buildStatCard(
             icon: Icons.military_tech_rounded,
-            iconBg: const Color(0xFF2E2238),
-            iconColor: const Color(0xFFC084FC),
-            title: 'Rata-rata Nilai Keseluruhan',
-            value: rataRata,
+            iconBg: const Color(0xFFF3E8FF),
+            iconColor: const Color(0xFF9333EA),
+            title: 'Skor Akhir Magang',
+            value: skorAkhir,
           ),
         ),
         const SizedBox(width: 8),
@@ -106,10 +76,10 @@ class UserArsipNilaiWidgets {
         Expanded(
           child: _buildStatCard(
             icon: Icons.trending_up_rounded,
-            iconBg: const Color(0xFF2E3820),
+            iconBg: const Color(0xFFE6F4EA),
             iconColor: AppColors.userLimeAccent,
-            title: 'Nilai Tertinggi Dicapai',
-            value: nilaiTertinggi,
+            title: 'Predikat Kelulusan',
+            value: predikat,
           ),
         ),
         const SizedBox(width: 8),
@@ -118,10 +88,10 @@ class UserArsipNilaiWidgets {
         Expanded(
           child: _buildStatCard(
             icon: Icons.verified_outlined,
-            iconBg: const Color(0xFF1E2838),
-            iconColor: const Color(0xFF60A5FA),
-            title: 'Sesi Penilaian Dipublikasikan',
-            value: '$sesiPublikasi',
+            iconBg: const Color(0xFFE0F2FE),
+            iconColor: const Color(0xFF2563EB),
+            title: 'Status Mahasiswa',
+            value: statusMagang,
           ),
         ),
       ],
@@ -176,6 +146,83 @@ class UserArsipNilaiWidgets {
   // ===========================================================================
   // 3. EMPTY STATE NILAI BELUM DIPUBLIKASIKAN (SESUAI GAMBAR 6)
   // ===========================================================================
+  /// Alumni yang sertifikatnya belum diterbitkan admin.
+  static Widget buildSertifikatMenungguCard() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFFBEB),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFFFDE68A)),
+      ),
+      child: const Row(
+        children: [
+          Icon(Icons.hourglass_top_rounded, color: Color(0xFFB45309), size: 24),
+          SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              'Sertifikat magang sedang diproses admin. Anda akan menerima notifikasi & email saat sertifikat diterbitkan.',
+              style: TextStyle(fontSize: 12, color: Color(0xFF92400E), height: 1.4),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Kartu sertifikat magang (nomor, tanggal terbit, tombol unduh PDF).
+  static Widget buildSertifikatCard({required Map<String, dynamic> data, required VoidCallback onUnduh}) {
+    final nomor = data['nomor'] as String?;
+    final tanggal = DateTime.tryParse(data['tanggal_terbit'] as String? ?? '');
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFFECFDF5),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFFA7F3D0)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(color: const Color(0xFFD1FAE5), borderRadius: BorderRadius.circular(12)),
+            child: const Icon(Icons.workspace_premium_rounded, color: Color(0xFF047857), size: 26),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Sertifikat Magang Telah Terbit',
+                    style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold, color: Color(0xFF065F46))),
+                const SizedBox(height: 2),
+                Text(
+                  [if (nomor != null) 'No. $nomor', if (tanggal != null) Fmt.tanggalPendek(tanggal)].join(' • '),
+                  style: const TextStyle(fontSize: 11.5, color: Color(0xFF047857)),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          ElevatedButton.icon(
+            onPressed: onUnduh,
+            icon: const Icon(Icons.download_rounded, size: 16),
+            label: const Text('Unduh', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF059669),
+              foregroundColor: Colors.white,
+              elevation: 0,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   static Widget buildEmptyState() {
     return Container(
       width: double.infinity,
@@ -201,7 +248,7 @@ class UserArsipNilaiWidgets {
           ),
           const SizedBox(height: 4),
           const Text(
-            'Nilai harian yang telah ditinjau dan dipublikasikan oleh pembimbing akan tampil secara otomatis di sini.',
+            'Penilaian akhir magang yang telah diterbitkan oleh pembimbing akan tampil secara otomatis di sini.',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 11.5, color: AppColors.userTextMuted, height: 1.35),
           ),
@@ -214,14 +261,20 @@ class UserArsipNilaiWidgets {
   // 4. KARTU DETAIL EVALUASI (KETIKA TELAH DIPUBLIKASIKAN)
   // ===========================================================================
   static Widget buildEvaluasiCard({
-    required Map<String, dynamic> data,
+    required Evaluasi data,
   }) {
-    final double skorAkhir = (data['skorAkhir'] as num?)?.toDouble() ?? 88.50;
-    final String predikat = data['predikat'] ?? 'Predikat A (Sangat Baik)';
-    final String penilai = data['penilai'] ?? 'Kang Cihuy';
-    final String tanggal = data['tanggal'] ?? '05 Nov 2026';
-    final String catatan = data['catatan'] ?? 'Pekerjaan sangat baik, pertahankan dedikasi dan inisiatif kerja.';
-    final List<Map<String, dynamic>> komponen = (data['komponen'] as List?)?.cast<Map<String, dynamic>>() ?? [];
+    final double skorAkhir = data.totalNilai;
+    final String predikat = 'Predikat ${data.grade} (${data.predikatTeks})';
+    final String penilai = data.evaluator?.nama ?? '-';
+    final String tanggal = data.tanggal != null ? Fmt.tanggalPendek(data.tanggal!) : '-';
+    final String catatan = (data.catatan ?? '').isNotEmpty ? data.catatan! : '-';
+    final komponen = data.detail
+        .map((d) => {
+              'nama': d.kriteria,
+              'bobot': d.bobot ?? '-',
+              'nilai': Fmt.skor(d.nilai),
+            })
+        .toList();
 
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
@@ -240,13 +293,13 @@ class UserArsipNilaiWidgets {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Skor Akhir Evaluasi', style: TextStyle(fontSize: 11.5, color: AppColors.userTextMuted)),
+                    const Text('Nilai Akhir Magang', style: TextStyle(fontSize: 11.5, color: AppColors.userTextMuted)),
                     const SizedBox(height: 2),
                     RichText(
                       text: TextSpan(
                         children: [
                           TextSpan(
-                            text: skorAkhir.toStringAsFixed(1),
+                            text: Fmt.skor(skorAkhir),
                             style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: AppColors.userLimeAccent),
                           ),
                           const TextSpan(text: ' / 100', style: TextStyle(fontSize: 13, color: AppColors.userTextMuted)),
@@ -297,7 +350,7 @@ class UserArsipNilaiWidgets {
                       Expanded(
                         child: Text(
                           '${k['nama']} (${k['bobot']}%)',
-                          style: const TextStyle(fontSize: 11.5, color: Color(0xFFCBD5E1)),
+                          style: const TextStyle(fontSize: 11.5, color: Color(0xFF475569)),
                         ),
                       ),
                       Text(
@@ -315,19 +368,19 @@ class UserArsipNilaiWidgets {
             width: double.infinity,
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: const Color(0xFF2C2818),
+              color: const Color(0xFFFEF3C7),
               borderRadius: BorderRadius.circular(8),
               border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.3)),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(Icons.chat_bubble_outline_rounded, size: 14, color: Color(0xFFFBBF24)),
+                const Icon(Icons.chat_bubble_outline_rounded, size: 14, color: Color(0xFFD97706)),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     'Catatan: $catatan',
-                    style: const TextStyle(fontSize: 11, color: Color(0xFFFDE68A), height: 1.3),
+                    style: const TextStyle(fontSize: 11, color: Color(0xFF92400E), height: 1.3),
                   ),
                 ),
               ],

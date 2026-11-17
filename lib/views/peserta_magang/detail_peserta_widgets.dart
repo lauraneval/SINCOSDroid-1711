@@ -117,7 +117,7 @@ class DetailPesertaWidgets {
         const SizedBox(height: 10),
         _buildInfoRow(
           'Pembimbing Lapangan',
-          '$pembimbing\nNIP: $nip • $emailPembimbing',
+          nip == '-' ? pembimbing : '$pembimbing\nNIP: $nip • $emailPembimbing',
         ),
         const SizedBox(height: 10),
         _buildInfoRow(
@@ -225,16 +225,22 @@ class DetailPesertaWidgets {
   }
 
   // 5. Kartu Berkas Dokumen Persyaratan
-  static Widget buildDocumentsCard() {
+  /// Berkas dari API; tersedia = dapat diketuk untuk dibuka ([onOpen]).
+  static Widget buildDocumentsCard({String? cvUrl, String? proposalUrl, String? suratUrl, void Function(String url)? onOpen}) {
+    Widget tile(IconData icon, String nama, String? url) => InkWell(
+          onTap: url == null || onOpen == null ? null : () => onOpen(url),
+          borderRadius: BorderRadius.circular(8),
+          child: _buildDocumentTile(icon, url == null ? '$nama Tidak Tersedia' : '$nama • ketuk untuk membuka'),
+        );
     return _buildSectionCard(
       icon: Icons.folder_outlined,
       title: 'Berkas Dokumen Persyaratan',
       children: [
-        _buildDocumentTile(Icons.description_outlined, 'CV Tidak Tersedia'),
+        tile(Icons.description_outlined, 'CV', cvUrl),
         const SizedBox(height: 8),
-        _buildDocumentTile(Icons.assignment_outlined, 'Proposal Tidak Tersedia'),
+        tile(Icons.assignment_outlined, 'Proposal', proposalUrl),
         const SizedBox(height: 8),
-        _buildDocumentTile(Icons.mail_outline, 'Surat Pengantar Tidak Tersedia'),
+        tile(Icons.mail_outline, 'Surat Pengantar', suratUrl),
       ],
     );
   }

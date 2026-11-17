@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import '../../../constants/app_colors.dart';
-import '../../login/login_page.dart';
+import '../../../services/api_client.dart';
+import '../../../services/auth_service.dart';
+import '../../../services/pembimbing_service.dart';
+import '../pembimbing_common.dart';
+import 'detail_mahasiswa_bimbingan_page.dart';
 import 'mahasiswa_bimbingan_widgets.dart';
 import '../dashboard/pembimbing_dashboard_widgets.dart';
 
@@ -8,16 +12,7 @@ import '../dashboard/pembimbing_dashboard_widgets.dart';
 /// Menampilkan database mahasiswa bimbingan, pencarian, filter status,
 /// rincian institusi, kontak darurat wali, serta tombol aksi cepat.
 class MahasiswaBimbinganPage extends StatefulWidget {
-  final String nama;
-  final String email;
-  final String role;
-
-  const MahasiswaBimbinganPage({
-    super.key,
-    this.nama = 'Kang Cihuy',
-    this.email = 'pembimbing@pltu.com',
-    this.role = 'Pembimbing Lapangan',
-  });
+  const MahasiswaBimbinganPage({super.key});
 
   @override
   State<MahasiswaBimbinganPage> createState() => _MahasiswaBimbinganPageState();
@@ -33,41 +28,18 @@ class _MahasiswaBimbinganPageState extends State<MahasiswaBimbinganPage> {
   // Status Magang yang Dipilih untuk Filter
   String _selectedStatus = 'Semua Status Magang';
 
-  // Opsi Dropdown Status Magang (Gambar 2)
-  final List<String> _listStatus = [
-    'Semua Status Magang',
-    'Sedang Magang',
-    'Selesai Magang',
-    'Akan Datang',
-  ];
+  // Opsi Dropdown Status Magang (Gambar 2) → nilai status pengajuan di database
+  static const Map<String, String?> _statusMagang = {
+    'Semua Status Magang': null,
+    'Sedang Magang': 'Sedang Magang',
+    'Selesai Magang': 'Selesai Magang',
+    'Akan Datang': 'Akan Magang',
+  };
+  List<String> get _listStatus => _statusMagang.keys.toList();
 
-  // Data Dummy Mahasiswa Bimbingan (Sesuai Gambar 2: Rian Pratama & Tambahan)
-  final List<Map<String, dynamic>> _semuaMahasiswa = [
-    {
-      'nama': 'Rian Pratama',
-      'nim': '2311102001',
-      'kampus': 'Telkom University',
-      'prodi': 'S1 Informatika',
-      'divisi': 'Sistem Informasi',
-      'telepon': '081234567801',
-      'email': 'rian.pratama@pltu.com',
-      'wali': 'Wali (Bapak Joko Pratama (Orang Tua)): 081298765001',
-      'periode': '01 Oct 2026 s/d 31 Jan 2027',
-      'status': 'Sedang Magang',
-    },
-    {
-      'nama': 'Siti Nurhaliza',
-      'nim': '2311102002',
-      'kampus': 'Universitas Diponegoro',
-      'prodi': 'S1 Teknik Elektro',
-      'divisi': 'Pemeliharaan & Enjiniring',
-      'telepon': '081234567802',
-      'email': 'siti.nurhaliza@pltu.com',
-      'wali': 'Wali (Ibu Siti Aminah (Orang Tua)): 081298765002',
-      'periode': '01 Oct 2026 s/d 31 Jan 2027',
-      'status': 'Sedang Magang',
-    },
-  ];
+  // Data mahasiswa bimbingan dari API /pembimbing/mahasiswa
+  List<Map<String, dynamic>>? _semuaMahasiswa;
+  String? _error;
 
   @override
   void initState() {
@@ -76,6 +48,7 @@ class _MahasiswaBimbinganPageState extends State<MahasiswaBimbinganPage> {
     _searchController.addListener(() {
       setState(() {});
     });
+    _muat();
   }
 
   @override
@@ -84,61 +57,38 @@ class _MahasiswaBimbinganPageState extends State<MahasiswaBimbinganPage> {
     super.dispose();
   }
 
+  Future<void> _muat() async {
+    try {
+      final halaman = await PembimbingService.mahasiswa();
+      if (!mounted) return;
+      setState(() {
+        _semuaMahasiswa = halaman.items.map(PembimbingUi.mahasiswa).toList();
+        _error = null;
+      });
+    } on ApiException catch (e) {
+      if (mounted) setState(() => _error = e.message);
+    }
+  }
+
   // Logika Filter Mahasiswa Berdasarkan Teks Pencarian dan Pilihan Status
   List<Map<String, dynamic>> get _filteredMahasiswa {
     final query = _searchController.text.trim().toLowerCase();
-    return _semuaMahasiswa.where((mhs) {
+    final statusDipilih = _statusMagang[_selectedStatus];
+    return (_semuaMahasiswa ?? []).where((mhs) {
       final nama = (mhs['nama'] ?? '').toLowerCase();
       final nim = (mhs['nim'] ?? '').toLowerCase();
       final cocokQuery = query.isEmpty || nama.contains(query) || nim.contains(query);
-
-      final status = mhs['status'] ?? '';
-      final cocokStatus = _selectedStatus == 'Semua Status Magang' || status == _selectedStatus;
-
+      final cocokStatus = statusDipilih == null || mhs['status'] == statusDipilih;
       return cocokQuery && cocokStatus;
     }).toList();
   }
 
-  // Fungsi Konfirmasi Logout
-  void _confirmLogout() {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        title: const Row(
-          children: [
-            Icon(Icons.logout, color: Colors.redAccent),
-            SizedBox(width: 8),
-            Text('Konfirmasi Keluar', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-          ],
-        ),
-        content: const Text(
-          'Apakah Anda yakin ingin keluar dari akun Pembimbing Lapangan?',
-          style: TextStyle(fontSize: 13, height: 1.4),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Batal', style: TextStyle(color: Color(0xFF64748B))),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              Navigator.pushAndRemoveUntil(
-                context,
-                MaterialPageRoute(builder: (_) => const LoginPage()),
-                (route) => false,
-              );
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.redAccent,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-            ),
-            child: const Text('Keluar'),
-          ),
-        ],
-      ),
+  void _confirmLogout() => PembimbingUi.keluar(context);
+
+  void _bukaDetail(Map<String, dynamic> student, {int tab = 0}) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => DetailMahasiswaBimbinganPage(id: student['id'] as int, tabAwal: tab)),
     );
   }
 
@@ -178,14 +128,17 @@ class _MahasiswaBimbinganPageState extends State<MahasiswaBimbinganPage> {
             context: context,
             scaffoldKey: _scaffoldKey,
             onBack: () => Navigator.pop(context),
-            nama: widget.nama,
-            role: widget.role,
+            nama: PembimbingUi.namaAkun,
+            role: AuthService.currentUser?.role ?? 'Pembimbing Lapangan',
           ),
 
           // 2. Konten Utama Daftar Mahasiswa Bimbingan yang Bisa Di-scroll
           Expanded(
-            child: SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
+            child: RefreshIndicator(
+              color: PembimbingUi.utama,
+              onRefresh: _muat,
+              child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
               padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 16.0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -242,7 +195,9 @@ class _MahasiswaBimbinganPageState extends State<MahasiswaBimbinganPage> {
                   const SizedBox(height: 8),
 
                   // Jika Data Kosong
-                  if (daftarTampil.isEmpty)
+                  if (_semuaMahasiswa == null)
+                    (_error != null ? PembimbingUi.gagal(_error!, _muat) : PembimbingUi.memuat())
+                  else if (daftarTampil.isEmpty)
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 20),
@@ -284,24 +239,9 @@ class _MahasiswaBimbinganPageState extends State<MahasiswaBimbinganPage> {
                             student,
                           );
                         },
-                        onPresensi: () {
-                          MahasiswaBimbinganWidgets.showPresensiBottomSheet(
-                            context,
-                            student,
-                          );
-                        },
-                        onLogbook: () {
-                          MahasiswaBimbinganWidgets.showLogbookBottomSheet(
-                            context,
-                            student,
-                          );
-                        },
-                        onPenilaian: () {
-                          MahasiswaBimbinganWidgets.showPenilaianBottomSheet(
-                            context,
-                            student,
-                          );
-                        },
+                        onPresensi: () => _bukaDetail(student, tab: 0),
+                        onLogbook: () => _bukaDetail(student, tab: 1),
+                        onPenilaian: () => _bukaDetail(student, tab: 2),
                       );
                     }),
 
@@ -319,6 +259,7 @@ class _MahasiswaBimbinganPageState extends State<MahasiswaBimbinganPage> {
                   const SizedBox(height: 16),
                 ],
               ),
+            ),
             ),
           ),
         ],

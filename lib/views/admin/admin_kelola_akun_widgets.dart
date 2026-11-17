@@ -1,5 +1,12 @@
 import 'package:flutter/material.dart';
+import '../common/app_header_bar.dart';
 import '../../constants/app_colors.dart';
+import '../../services/auth_service.dart';
+import '../pembimbing/kelola_pembimbing/pembimbing_page.dart';
+import '../peserta_magang/peserta_magang_page.dart';
+import 'admin_common.dart';
+import 'admin_kelola_akun_page.dart';
+import 'admin_profile_page.dart';
 
 /// Model Data untuk Akun Administrator & Pengguna PKL
 class AdminAccount {
@@ -43,105 +50,7 @@ class AdminKelolaAkunWidgets {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Baris Atas: Branding PLN & Profil Super Admin
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                // Branding Logo PLN Indonesia Power (Responsif dengan Expanded)
-                Expanded(
-                  child: Row(
-                    children: [
-                      Image.asset(
-                        'assets/logo-pln.png',
-                        height: 28,
-                        fit: BoxFit.contain,
-                      ),
-                      const SizedBox(width: 8),
-                      Container(
-                        height: 20,
-                        width: 1,
-                        color: const Color(0xFFCBD5E1),
-                      ),
-                      const SizedBox(width: 8),
-                      const Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'PLN Indonesia Power',
-                              style: TextStyle(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.textDark,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            Text(
-                              'Monitoring PKL · Superadmin',
-                              style: TextStyle(
-                                fontSize: 9.5,
-                                color: AppColors.textGrey,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-
-                // Avatar Super Admin di Kanan Atas (Aman dari Overflow)
-                InkWell(
-                  onTap: onProfileTap,
-                  borderRadius: BorderRadius.circular(20),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.surfaceGrey,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: AppColors.cardBorder),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        CircleAvatar(
-                          radius: 12,
-                          backgroundColor: AppColors.adminCyan,
-                          child: Text(
-                            adminName.isNotEmpty ? adminName[0].toUpperCase() : 'S',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 105),
-                          child: Text(
-                            adminName,
-                            style: const TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.textDark,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
+            const AppHeaderBar(),
 
             const SizedBox(height: 16),
 
@@ -173,35 +82,35 @@ class AdminKelolaAkunWidgets {
   // 2. STATISTIK RINGKASAN (Grid 2x2 Adaptif)
   // ==========================================
   /// Grid Statistik: 2x2 di Smartphone, 4 Kolom di Tablet (>600px)
-  static Widget buildStatGrid({required BuildContext context}) {
+  static Widget buildStatGrid({required BuildContext context, int admin = 0, int pembimbing = 0, int peserta = 0, int tanpaAkun = 0}) {
     final double screenWidth = MediaQuery.of(context).size.width;
     final bool isTablet = screenWidth >= 600;
 
     final stats = [
       {
         'title': 'Admin Sistem',
-        'value': '2',
+        'value': '$admin',
         'icon': Icons.shield_outlined,
         'bgColor': const Color(0xFFE0F2FE),
         'iconColor': const Color(0xFF0284C7),
       },
       {
         'title': 'Pembimbing Lapangan',
-        'value': '2',
+        'value': '$pembimbing',
         'icon': Icons.person_outline,
         'bgColor': AppColors.accentAmber,
         'iconColor': AppColors.accentAmberText,
       },
       {
         'title': 'Total Peserta Magang',
-        'value': '2',
+        'value': '$peserta',
         'icon': Icons.school_outlined,
         'bgColor': AppColors.activeGreenBg,
         'iconColor': AppColors.activeGreen,
       },
       {
         'title': 'Peserta Belum Ada Akun',
-        'value': '0',
+        'value': '$tanpaAkun',
         'icon': Icons.group_add_outlined,
         'bgColor': AppColors.mintLight,
         'iconColor': AppColors.primaryTeal,
@@ -786,5 +695,119 @@ class AdminKelolaAkunWidgets {
       ),
     );
   }
-}
 
+  // ==========================================
+  // 6. MENU SAMPING (DRAWER) SUPER ADMIN — sama dengan role lain: navigasi + Keluar
+  // ==========================================
+  /// [currentRoute]: kelola_akun | pembimbing | peserta | profil | notifikasi
+  static Widget buildDrawer(BuildContext context, {String currentRoute = 'kelola_akun'}) {
+    final akun = AuthService.currentUser;
+
+    void buka(String route, Widget halaman) {
+      Navigator.pop(context);
+      if (route == currentRoute) return;
+      Navigator.pushReplacement(
+        context,
+        PageRouteBuilder(pageBuilder: (_, __, ___) => halaman, transitionDuration: Duration.zero),
+      );
+    }
+
+    Widget item(IconData icon, String label, String route, Widget halaman) {
+      final aktif = route == currentRoute;
+      return Container(
+        margin: const EdgeInsets.only(bottom: 4),
+        decoration: BoxDecoration(
+          color: aktif ? AppColors.adminCyanLight : Colors.transparent,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: ListTile(
+          dense: true,
+          visualDensity: const VisualDensity(horizontal: 0, vertical: -2),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 10),
+          leading: Icon(icon, color: aktif ? AppColors.adminCyan : const Color(0xFF475569), size: 22),
+          title: Text(
+            label,
+            style: TextStyle(
+              color: aktif ? AppColors.adminCyan : const Color(0xFF1E293B),
+              fontWeight: aktif ? FontWeight.bold : FontWeight.w500,
+              fontSize: 13.5,
+            ),
+          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          onTap: () => buka(route, halaman),
+        ),
+      );
+    }
+
+    return Drawer(
+      backgroundColor: Colors.white,
+      child: SafeArea(
+        child: Column(
+          children: [
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.fromLTRB(16, 14, 8, 14),
+              decoration: const BoxDecoration(
+                border: Border(bottom: BorderSide(color: Color(0xFFE2E8F0))),
+              ),
+              child: Row(
+                children: [
+                  CircleAvatar(
+                    radius: 18,
+                    backgroundColor: AppColors.adminCyan,
+                    child: Text(akun?.inisial ?? 'SA', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13)),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(akun?.nama ?? 'Super Admin', maxLines: 1, overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppColors.textDark)),
+                        Text(akun?.role ?? 'Super Admin', style: const TextStyle(fontSize: 11.5, color: AppColors.adminCyan)),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close, color: Color(0xFF475569), size: 22),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                children: [
+                  const Padding(
+                    padding: EdgeInsets.only(left: 6, bottom: 8),
+                    child: Text('MENU UTAMA',
+                        style: TextStyle(color: AppColors.adminCyan, fontWeight: FontWeight.bold, fontSize: 11.5, letterSpacing: 0.5)),
+                  ),
+                  item(Icons.manage_accounts_outlined, 'Kelola Akun', 'kelola_akun', const AdminKelolaAkunPage()),
+                  item(Icons.supervisor_account_outlined, 'Pembimbing Lapangan', 'pembimbing', const PembimbingPage()),
+                  item(Icons.school_outlined, 'Peserta Magang', 'peserta', const PesertaMagangPage()),
+                  const SizedBox(height: 14),
+                  const Divider(color: Color(0xFFE2E8F0)),
+                  const SizedBox(height: 6),
+                  item(Icons.account_circle_outlined, 'Profil Saya', 'profil', const AdminProfilePage()),
+                  ListTile(
+                    dense: true,
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 10),
+                    leading: const Icon(Icons.logout, color: AppColors.dangerRed, size: 22),
+                    title: const Text('Keluar (Logout)',
+                        style: TextStyle(color: AppColors.dangerRed, fontWeight: FontWeight.w500, fontSize: 13.5)),
+                    onTap: () {
+                      Navigator.pop(context);
+                      AdminUi.keluar(context, superAdmin: true);
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

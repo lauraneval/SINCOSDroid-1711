@@ -1,22 +1,16 @@
 import 'package:flutter/material.dart';
 import '../../../constants/app_colors.dart';
-import '../../login/login_page.dart';
+import '../../../services/api_client.dart';
+import '../../../services/auth_service.dart';
+import '../../../services/pembimbing_service.dart';
+import '../pembimbing_common.dart';
 import '../mahasiswa_bimbingan/mahasiswa_bimbingan_page.dart';
 import 'pembimbing_dashboard_widgets.dart';
 
 /// Halaman Utama: Dashboard Pembimbing Lapangan
 /// Halaman ini menampilkan ringkasan data bimbingan sesuai Gambar 1.
 class PembimbingDashboardPage extends StatefulWidget {
-  final String nama;
-  final String email;
-  final String role;
-
-  const PembimbingDashboardPage({
-    super.key,
-    this.nama = 'Kang Cihuy',
-    this.email = 'pembimbing@pltu.com',
-    this.role = 'Pembimbing Lapangan',
-  });
+  const PembimbingDashboardPage({super.key});
 
   @override
   State<PembimbingDashboardPage> createState() => _PembimbingDashboardPageState();
@@ -26,73 +20,44 @@ class _PembimbingDashboardPageState extends State<PembimbingDashboardPage> {
   // Key untuk mengontrol pembukaan Sidebar Drawer dari tombol Hamburger
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
-  // Data Dummy Mahasiswa Bimbingan Aktif (Sesuai dengan Gambar 2: Rian Pratama)
-  final List<Map<String, dynamic>> _mahasiswaAktif = [
-    {
-      'nama': 'Rian Pratama',
-      'nim': '2311102001',
-      'kampus': 'Telkom University',
-      'prodi': 'S1 Informatika',
-      'divisi': 'Sistem Informasi',
-      'telepon': '081234567801',
-      'email': 'rian.pratama@pltu.com',
-      'wali': 'Wali (Bapak Joko Pratama (Orang Tua)): 081298765001',
-      'periode': '01 Oct 2026 s/d 31 Jan 2027',
-      'status': 'Sedang Magang',
-    },
-  ];
+  // Ringkasan dari API /pembimbing/dashboard
+  DashboardPembimbing? _data;
+  String? _error;
 
-  // Fungsi Konfirmasi Logout (Kembali ke Halaman Login)
-  void _confirmLogout() {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        title: const Row(
-          children: [
-            Icon(Icons.logout, color: Colors.redAccent),
-            SizedBox(width: 8),
-            Text('Konfirmasi Keluar', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-          ],
-        ),
-        content: const Text(
-          'Apakah Anda yakin ingin keluar dari akun Pembimbing Lapangan?',
-          style: TextStyle(fontSize: 13, height: 1.4),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Batal', style: TextStyle(color: Color(0xFF64748B))),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              Navigator.pushAndRemoveUntil(
-                context,
-                MaterialPageRoute(builder: (_) => const LoginPage()),
-                (route) => false,
-              );
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.redAccent,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-            ),
-            child: const Text('Keluar'),
-          ),
-        ],
-      ),
-    );
+  @override
+  void initState() {
+    super.initState();
+    _muat();
   }
 
+  Future<void> _muat() async {
+    try {
+      final data = await PembimbingService.dashboard();
+      if (mounted) {
+        setState(() {
+          _data = data;
+          _error = null;
+        });
+      }
+    } on ApiException catch (e) {
+      if (mounted) setState(() => _error = e.message);
+    }
+  }
+
+  int _ringkasan(String kunci) => _data?.ringkasan[kunci] ?? 0;
+
+  // Fungsi Konfirmasi Logout (cabut token lalu kembali ke Halaman Login)
+  void _confirmLogout() => PembimbingUi.keluar(context);
+
   // Fungsi Berpindah ke Halaman Daftar Mahasiswa Bimbingan (Gambar 2)
-  void _bukaMahasiswaBimbingan() {
-    Navigator.push(
+  Future<void> _bukaMahasiswaBimbingan() async {
+    await Navigator.push(
       context,
       MaterialPageRoute(
         builder: (_) => const MahasiswaBimbinganPage(),
       ),
     );
+    if (mounted) _muat();
   }
 
   @override
@@ -115,24 +80,44 @@ class _PembimbingDashboardPageState extends State<PembimbingDashboardPage> {
             context: context,
             scaffoldKey: _scaffoldKey,
             onLogout: _confirmLogout,
-            nama: widget.nama,
-            role: widget.role,
+            nama: PembimbingUi.namaAkun,
+            role: AuthService.currentUser?.role ?? 'Pembimbing Lapangan',
           ),
 
           // 2. Konten Utama Dashboard yang Bisa Di-scroll
           Expanded(
-            child: SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
+            child: RefreshIndicator(
+              color: PembimbingUi.utama,
+              onRefresh: _muat,
+              child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
               padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 16.0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // 4 Kotak Ringkasan Statistik (Gambar 1: Mahasiswa, Logbook, Koreksi, Cuti)
+                  if (_data == null && _error != null) PembimbingUi.gagal(_error!, _muat),
                   PembimbingDashboardWidgets.buildStatCards(
-                    mahasiswaCount: _mahasiswaAktif.length,
-                    logbookPending: 0,
-                    koreksiAbsensi: 0,
-                    pengajuanCuti: 0,
+                    mahasiswaCount: _ringkasan('total_mahasiswa'),
+                    logbookPending: _ringkasan('logbook_menunggu'),
+                    koreksiAbsensi: _ringkasan('koreksi_menunggu'),
+                    pengajuanCuti: _ringkasan('cuti_menunggu'),
+                  ),
+                  const SizedBox(height: 12),
+                  // Kehadiran hari ini & aduan aktif (ringkasan dashboard web)
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: const Color(0xFFE2E8F0)),
+                    ),
+                    child: Text(
+                      'Hari ini: ${_ringkasan('hadir_hari_ini')} hadir, ${_ringkasan('terlambat_hari_ini')} terlambat, '
+                      '${_ringkasan('izin_hari_ini')} izin, ${_ringkasan('belum_hadir')} belum hadir · ${_ringkasan('aduan_aktif')} aduan aktif',
+                      style: const TextStyle(fontSize: 12, color: Color(0xFF334155), height: 1.4),
+                    ),
                   ),
                   const SizedBox(height: 16),
 
@@ -140,7 +125,7 @@ class _PembimbingDashboardPageState extends State<PembimbingDashboardPage> {
                   PembimbingDashboardWidgets.buildMahasiswaBimbinganAktifCard(
                     context: context,
                     onLihatSemua: _bukaMahasiswaBimbingan,
-                    mahasiswaList: _mahasiswaAktif,
+                    mahasiswaList: (_data?.mahasiswa ?? []).map(PembimbingUi.mahasiswa).toList(),
                   ),
                   const SizedBox(height: 24),
 
@@ -173,6 +158,7 @@ class _PembimbingDashboardPageState extends State<PembimbingDashboardPage> {
                   const SizedBox(height: 24),
                 ],
               ),
+            ),
             ),
           ),
         ],

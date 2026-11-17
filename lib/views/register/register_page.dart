@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
+import '../../services/api_client.dart';
+import '../../services/pendaftaran_service.dart';
+import '../../utils/lampiran.dart';
 import 'register_widgets.dart';
 
+/// Formulir Pengajuan Magang Baru (calon peserta, tanpa akun).
+/// Dikirim ke API publik /api/pendaftaran — sama dengan formulir web /pengajuan-magang.
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
 
@@ -18,28 +23,34 @@ class _RegisterPageState extends State<RegisterPage> {
   final _kontakDaruratHpController = TextEditingController();
   String? _jenisKelamin;
 
-  // Section 2: Asal Institusi & Rencana Penempatan
+  // Section 2: Asal Institusi & Rencana Penempatan (pilihan dari server; universitas/jurusan boleh nama baru)
   final _asalKampusController = TextEditingController();
   final _jurusanController = TextEditingController();
-  String? _divisiTujuan;
+  final _asalKampusFocus = FocusNode();
+  final _jurusanFocus = FocusNode();
+  int? _divisiTujuan;
   DateTime? _tanggalMulai;
   DateTime? _tanggalSelesai;
 
-  // Section 3: Dokumen Persyaratan Magang
-  String? _cvFileName;
-  String? _proposalFileName;
-  String? _suratPengantarFileName;
+  // Section 3: Dokumen Persyaratan Magang (berkas asli dari HP)
+  LampiranTerpilih? _cv;
+  LampiranTerpilih? _proposal;
+  LampiranTerpilih? _suratPengantar;
 
   final List<String> _listJenisKelamin = ['Laki-laki', 'Perempuan'];
 
-  final List<String> _listDivisi = [
-    'Divisi Pemeliharaan Mesin & Enjiniring',
-    'Divisi Operasi PLTU Adipala',
-    'Divisi Keselamatan & Kesehatan Kerja serta Lingkungan (K3L)',
-    'Divisi Teknologi Informasi & Sistem Monitoring',
-    'Divisi Logistik, Material & Gudang',
-    'Divisi Keuangan & Administrasi SDM',
-  ];
+  ReferensiPendaftaran? _referensi;
+  String? _errorReferensi;
+  bool _mengirim = false;
+
+  /// Pesan validasi per kolom dari server (nama kolom API → pesan).
+  Map<String, String> _errors = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _muatReferensi();
+  }
 
   @override
   void dispose() {
@@ -51,7 +62,34 @@ class _RegisterPageState extends State<RegisterPage> {
     _kontakDaruratHpController.dispose();
     _asalKampusController.dispose();
     _jurusanController.dispose();
+    _asalKampusFocus.dispose();
+    _jurusanFocus.dispose();
     super.dispose();
+  }
+
+  Future<void> _muatReferensi() async {
+    setState(() => _errorReferensi = null);
+    try {
+      final ref = await PendaftaranService.referensi();
+      if (mounted) setState(() => _referensi = ref);
+    } on ApiException catch (e) {
+      if (mounted) setState(() => _errorReferensi = e.message);
+    }
+  }
+
+  String? _err(String kolom) => _errors[kolom];
+
+  Widget _teksError(String kolom) => _errors[kolom] == null
+      ? const SizedBox.shrink()
+      : Padding(
+          padding: const EdgeInsets.only(top: 6, left: 4),
+          child: Text(_errors[kolom]!, style: const TextStyle(fontSize: 12, color: Color(0xFFDC2626))),
+        );
+
+  void _pesan(String teks, {Color warna = Colors.orangeAccent}) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(teks), backgroundColor: warna, behavior: SnackBarBehavior.floating));
   }
 
   String _formatDate(DateTime? date) {
@@ -94,40 +132,88 @@ class _RegisterPageState extends State<RegisterPage> {
       setState(() {
         if (isStartDate) {
           _tanggalMulai = picked;
+          _errors.remove('tanggal_mulai');
         } else {
           _tanggalSelesai = picked;
+          _errors.remove('tanggal_selesai');
         }
       });
     }
   }
 
-  void _simulasiPilihFile(String docType) {
-    // Simulasi pemilihan berkas dokumen (PDF / Word)
+  /// Pilih berkas asli (format & ukuran sama dengan validasi web: maks 5MB).
+  Future<void> _pilihBerkas(String kolom) async {
+    final ekstensi = kolom == 'surat_permohonan' ? ['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png'] : ['pdf', 'doc', 'docx'];
+    final berkas = await Lampiran.pilih(ekstensi: ekstensi, maksByte: 5 * 1024 * 1024, onError: (p) => _pesan(p));
+    if (berkas == null || !mounted) return;
     setState(() {
-      final nimText = _nimController.text.trim().isNotEmpty
-          ? _nimController.text.trim()
-          : '2311102045';
-      if (docType == 'CV') {
-        _cvFileName =
-            'CV_${_namaLengkapController.text.trim().isNotEmpty ? _namaLengkapController.text.trim().replaceAll(' ', '_') : 'Peserta'}_$nimText.pdf';
-      } else if (docType == 'Proposal') {
-        _proposalFileName = 'Proposal_Magang_PLTU_$nimText.pdf';
-      } else if (docType == 'Surat') {
-        _suratPengantarFileName = 'Surat_Pengantar_Kampus_$nimText.pdf';
+      switch (kolom) {
+        case 'cv':
+          _cv = berkas;
+        case 'proposal':
+          _proposal = berkas;
+        default:
+          _suratPengantar = berkas;
       }
+      _errors.remove(kolom);
     });
+  }
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('File $docType berhasil dipilih!'),
-        backgroundColor: const Color(0xFF00A2B9),
-        behavior: SnackBarBehavior.floating,
-        duration: const Duration(seconds: 2),
+  String? _namaBerkas(LampiranTerpilih? b) => b == null ? null : '${b.nama} (${b.ukuranTeks})';
+
+  /// Isian universitas / jurusan: saran dari daftar server, atau ketik nama baru bila belum ada.
+  Widget _isianDenganSaran({
+    required TextEditingController controller,
+    required FocusNode focusNode,
+    required List<OpsiPendaftaran> opsi,
+    required String hint,
+    required String kolom,
+  }) {
+    return RawAutocomplete<OpsiPendaftaran>(
+      textEditingController: controller,
+      focusNode: focusNode,
+      displayStringForOption: (o) => o.nama,
+      optionsBuilder: (nilai) {
+        final kunci = nilai.text.trim().toLowerCase();
+        if (kunci.isEmpty) return opsi;
+        return opsi.where((o) => o.nama.toLowerCase().contains(kunci));
+      },
+      fieldViewBuilder: (context, ctrl, focus, onSubmit) => TextField(
+        controller: ctrl,
+        focusNode: focus,
+        style: const TextStyle(fontSize: 14),
+        onChanged: (_) {
+          if (_errors.remove(kolom) != null) setState(() {});
+        },
+        decoration: RegisterWidgets.inputDecoration(hint: hint).copyWith(errorText: _err(kolom)),
+      ),
+      optionsViewBuilder: (context, onSelected, pilihan) => Align(
+        alignment: Alignment.topLeft,
+        child: Material(
+          elevation: 4,
+          borderRadius: BorderRadius.circular(8),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: 220, maxWidth: MediaQuery.of(context).size.width - 40),
+            child: ListView(
+              padding: EdgeInsets.zero,
+              shrinkWrap: true,
+              children: [
+                for (final o in pilihan)
+                  ListTile(
+                    dense: true,
+                    title: Text(o.nama, style: const TextStyle(fontSize: 13)),
+                    onTap: () => onSelected(o),
+                  ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
 
-  void _submitForm() {
+  Future<void> _submitForm() async {
+    FocusScope.of(context).unfocus();
     if (_namaLengkapController.text.trim().isEmpty ||
         _nimController.text.trim().isEmpty ||
         _emailController.text.trim().isEmpty ||
@@ -138,32 +224,65 @@ class _RegisterPageState extends State<RegisterPage> {
         _divisiTujuan == null ||
         _tanggalMulai == null ||
         _tanggalSelesai == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Mohon lengkapi seluruh data bertanda bintang (*)'),
-          backgroundColor: Colors.orangeAccent,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+      _pesan('Mohon lengkapi seluruh data bertanda bintang (*)');
       return;
     }
 
-    if (_cvFileName == null ||
-        _proposalFileName == null ||
-        _suratPengantarFileName == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Mohon unggah seluruh berkas persyaratan (CV, Proposal, dan Surat Pengantar)',
-          ),
-          backgroundColor: Colors.orangeAccent,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+    if (_cv == null || _proposal == null || _suratPengantar == null) {
+      _pesan('Mohon unggah seluruh berkas persyaratan (CV, Proposal, dan Surat Pengantar)');
       return;
     }
 
-    // Tampilkan Dialog Sukses Pengajuan Magang
+    final ref = _referensi;
+    if (ref == null) {
+      _pesan('Data pilihan belum termuat. Periksa koneksi lalu coba lagi.');
+      return;
+    }
+
+    setState(() {
+      _mengirim = true;
+      _errors = {};
+    });
+    try {
+      final pesan = await PendaftaranService.kirim(
+        namaLengkap: _namaLengkapController.text,
+        nim: _nimController.text,
+        jenisKelamin: _jenisKelamin!,
+        email: _emailController.text,
+        noTelepon: _teleponController.text,
+        kontakDaruratNama: _kontakDaruratNamaController.text,
+        kontakDaruratTelepon: _kontakDaruratHpController.text,
+        universitasId: PendaftaranService.cariId(ref.universitas, _asalKampusController.text),
+        namaUniversitas: _asalKampusController.text,
+        jurusanId: PendaftaranService.cariId(ref.jurusan, _jurusanController.text),
+        namaJurusan: _jurusanController.text,
+        divisiId: _divisiTujuan!,
+        tanggalMulai: _tanggalMulai!,
+        tanggalSelesai: _tanggalSelesai!,
+        cv: _cv!,
+        proposal: _proposal!,
+        suratPermohonan: _suratPengantar!,
+      );
+      if (!mounted) return;
+      _tampilkanSukses(pesan);
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _errors = {
+          for (final entry in e.errors.entries)
+            // nama baru universitas/jurusan ditampilkan di kolom yang sama
+            entry.key.replaceAll('nama_universitas_baru', 'universitas_id').replaceAll('nama_jurusan_baru', 'jurusan_id'):
+                (entry.value is List && (entry.value as List).isNotEmpty) ? '${(entry.value as List).first}' : '${entry.value}',
+        };
+      });
+      _pesan(e.statusCode == 422 ? 'Periksa kembali isian bertanda merah. ${e.message}' : e.message,
+          warna: const Color(0xFFDC2626));
+    } finally {
+      if (mounted) setState(() => _mengirim = false);
+    }
+  }
+
+  void _tampilkanSukses(String pesan) {
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -197,7 +316,7 @@ class _RegisterPageState extends State<RegisterPage> {
             ),
             const SizedBox(height: 10),
             Text(
-              'Terima kasih ${_namaLengkapController.text.trim()}. Berkas pengajuan magang Anda di PT PLN Indonesia Power UBP Jawa Tengah 2 Adipala berhasil diterima dan sedang dalam tahap verifikasi oleh Administrator SDM.',
+              pesan,
               style: const TextStyle(
                 fontSize: 13,
                 color: Color(0xFF64748B),
@@ -234,17 +353,17 @@ class _RegisterPageState extends State<RegisterPage> {
                     ],
                   ),
                   const SizedBox(height: 4),
-                  Row(
+                  const Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
+                      Text(
                         'Status:',
                         style: TextStyle(
                           fontSize: 12,
                           color: Color(0xFF64748B),
                         ),
                       ),
-                      const Text(
+                      Text(
                         'Menunggu Verifikasi',
                         style: TextStyle(
                           fontSize: 12,
@@ -331,7 +450,7 @@ class _RegisterPageState extends State<RegisterPage> {
                             style: const TextStyle(fontSize: 14),
                             decoration: RegisterWidgets.inputDecoration(
                               hint: 'Contoh: Muhammad Farhan',
-                            ),
+                            ).copyWith(errorText: _err('nama_lengkap')),
                           ),
                           const SizedBox(height: 16),
 
@@ -342,11 +461,11 @@ class _RegisterPageState extends State<RegisterPage> {
                           ),
                           TextField(
                             controller: _nimController,
-                            keyboardType: TextInputType.number,
+                            keyboardType: TextInputType.text,
                             style: const TextStyle(fontSize: 14),
                             decoration: RegisterWidgets.inputDecoration(
                               hint: 'Contoh: 2311102045',
-                            ),
+                            ).copyWith(errorText: _err('nim')),
                           ),
                           RegisterWidgets.buildHelperText(
                             'NIM ini juga akan digunakan sebagai username akun Anda.',
@@ -362,7 +481,7 @@ class _RegisterPageState extends State<RegisterPage> {
                             initialValue: _jenisKelamin,
                             decoration: RegisterWidgets.inputDecoration(
                               hint: 'Pilih jenis kelamin',
-                            ),
+                            ).copyWith(errorText: _err('jenis_kelamin')),
                             items: _listJenisKelamin.map((item) {
                               return DropdownMenuItem<String>(
                                 value: item,
@@ -388,7 +507,7 @@ class _RegisterPageState extends State<RegisterPage> {
                             style: const TextStyle(fontSize: 14),
                             decoration: RegisterWidgets.inputDecoration(
                               hint: 'contoh: farhan@gmail.com',
-                            ),
+                            ).copyWith(errorText: _err('email')),
                           ),
                           RegisterWidgets.buildHelperText(
                             'Digunakan untuk login portal dan korespondensi.',
@@ -406,7 +525,7 @@ class _RegisterPageState extends State<RegisterPage> {
                             style: const TextStyle(fontSize: 14),
                             decoration: RegisterWidgets.inputDecoration(
                               hint: 'Contoh: 081234567890',
-                            ),
+                            ).copyWith(errorText: _err('no_telepon')),
                           ),
                           const SizedBox(height: 16),
 
@@ -419,7 +538,7 @@ class _RegisterPageState extends State<RegisterPage> {
                             style: const TextStyle(fontSize: 14),
                             decoration: RegisterWidgets.inputDecoration(
                               hint: 'Contoh: Joko Widodo (Ayah)',
-                            ),
+                            ).copyWith(errorText: _err('emergency_contact_name')),
                           ),
                           const SizedBox(height: 16),
 
@@ -431,7 +550,7 @@ class _RegisterPageState extends State<RegisterPage> {
                             style: const TextStyle(fontSize: 14),
                             decoration: RegisterWidgets.inputDecoration(
                               hint: 'Contoh: 081987654321',
-                            ),
+                            ).copyWith(errorText: _err('emergency_contact_phone')),
                           ),
                           const SizedBox(height: 32),
                           const Divider(color: Color(0xFFE2E8F0), thickness: 1),
@@ -453,13 +572,15 @@ class _RegisterPageState extends State<RegisterPage> {
                             'Asal Kampus / Sekolah',
                             isRequired: true,
                           ),
-                          TextField(
+                          _isianDenganSaran(
                             controller: _asalKampusController,
-                            style: const TextStyle(fontSize: 14),
-                            decoration: RegisterWidgets.inputDecoration(
-                              hint:
-                                  'Contoh: Universitas Diponegoro / Politeknik Negeri',
-                            ),
+                            focusNode: _asalKampusFocus,
+                            opsi: _referensi?.universitas ?? const [],
+                            hint: 'Contoh: Universitas Diponegoro / Politeknik Negeri',
+                            kolom: 'universitas_id',
+                          ),
+                          RegisterWidgets.buildHelperText(
+                            'Pilih dari daftar, atau ketik nama lengkap kampus jika belum tersedia.',
                           ),
                           const SizedBox(height: 16),
 
@@ -468,13 +589,12 @@ class _RegisterPageState extends State<RegisterPage> {
                             'Jurusan / Program Studi',
                             isRequired: true,
                           ),
-                          TextField(
+                          _isianDenganSaran(
                             controller: _jurusanController,
-                            style: const TextStyle(fontSize: 14),
-                            decoration: RegisterWidgets.inputDecoration(
-                              hint:
-                                  'Contoh: Teknik Elektro / Teknik Mesin / Informatika',
-                            ),
+                            focusNode: _jurusanFocus,
+                            opsi: _referensi?.jurusan ?? const [],
+                            hint: 'Contoh: Teknik Elektro / Teknik Mesin / Informatika',
+                            kolom: 'jurusan_id',
                           ),
                           const SizedBox(height: 16),
 
@@ -483,25 +603,44 @@ class _RegisterPageState extends State<RegisterPage> {
                             'Divisi Penempatan yang Dituju',
                             isRequired: true,
                           ),
-                          DropdownButtonFormField<String>(
+                          DropdownButtonFormField<int>(
                             initialValue: _divisiTujuan,
                             isExpanded: true,
                             decoration: RegisterWidgets.inputDecoration(
-                              hint: 'Pilih divisi tujuan di PLTU Adipala',
-                            ),
-                            items: _listDivisi.map((item) {
-                              return DropdownMenuItem<String>(
-                                value: item,
+                              hint: _referensi == null
+                                  ? 'Memuat daftar divisi...'
+                                  : 'Pilih divisi tujuan di PLTU Adipala',
+                            ).copyWith(errorText: _err('divisi_id')),
+                            items: (_referensi?.divisi ?? const <OpsiPendaftaran>[]).map((item) {
+                              return DropdownMenuItem<int>(
+                                value: item.id,
                                 child: Text(
-                                  item,
+                                  item.nama,
                                   style: const TextStyle(fontSize: 13),
                                   overflow: TextOverflow.ellipsis,
                                 ),
                               );
                             }).toList(),
-                            onChanged: (val) =>
-                                setState(() => _divisiTujuan = val),
+                            onChanged: (val) => setState(() {
+                              _divisiTujuan = val;
+                              _errors.remove('divisi_id');
+                            }),
                           ),
+                          if (_errorReferensi != null)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 6),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      'Gagal memuat pilihan: $_errorReferensi',
+                                      style: const TextStyle(fontSize: 12, color: Color(0xFFDC2626)),
+                                    ),
+                                  ),
+                                  TextButton(onPressed: _muatReferensi, child: const Text('Coba lagi')),
+                                ],
+                              ),
+                            ),
                           RegisterWidgets.buildHelperText(
                             'Pilih divisi yang paling relevan dengan bidang keahlian atau topik penelitian Anda.',
                           ),
@@ -615,6 +754,8 @@ class _RegisterPageState extends State<RegisterPage> {
                               ),
                             ],
                           ),
+                          _teksError('tanggal_mulai'),
+                          _teksError('tanggal_selesai'),
                           const SizedBox(height: 32),
                           const Divider(color: Color(0xFFE2E8F0), thickness: 1),
                           const SizedBox(height: 24),
@@ -635,9 +776,10 @@ class _RegisterPageState extends State<RegisterPage> {
                             title: 'Curriculum Vitae (CV)',
                             formats: 'PDF, DOC, DOCX • Maks. 5MB',
                             icon: Icons.badge_outlined,
-                            selectedFile: _cvFileName,
-                            onTap: () => _simulasiPilihFile('CV'),
+                            selectedFile: _namaBerkas(_cv),
+                            onTap: () => _pilihBerkas('cv'),
                           ),
+                          _teksError('cv'),
                           const SizedBox(height: 12),
 
                           // Card 2: Proposal Magang
@@ -645,19 +787,21 @@ class _RegisterPageState extends State<RegisterPage> {
                             title: 'Proposal Magang',
                             formats: 'PDF, DOC, DOCX • Maks. 5MB',
                             icon: Icons.description_outlined,
-                            selectedFile: _proposalFileName,
-                            onTap: () => _simulasiPilihFile('Proposal'),
+                            selectedFile: _namaBerkas(_proposal),
+                            onTap: () => _pilihBerkas('proposal'),
                           ),
+                          _teksError('proposal'),
                           const SizedBox(height: 12),
 
                           // Card 3: Surat Pengantar Kampus
                           RegisterWidgets.buildUploadCard(
                             title: 'Surat Pengantar Kampus',
-                            formats: 'PDF, DOC, DOCX, JPG • Maks. 5MB',
+                            formats: 'PDF, DOC, DOCX, JPG, PNG • Maks. 5MB',
                             icon: Icons.assignment_outlined,
-                            selectedFile: _suratPengantarFileName,
-                            onTap: () => _simulasiPilihFile('Surat'),
+                            selectedFile: _namaBerkas(_suratPengantar),
+                            onTap: () => _pilihBerkas('surat_permohonan'),
                           ),
+                          _teksError('surat_permohonan'),
                           const SizedBox(height: 24),
 
                           // Kotak Informasi Akun Portal Magang
@@ -699,13 +843,19 @@ class _RegisterPageState extends State<RegisterPage> {
                                 child: SizedBox(
                                   height: 48,
                                   child: ElevatedButton.icon(
-                                    onPressed: _submitForm,
-                                    icon: const Icon(
-                                      Icons.send_rounded,
-                                      size: 18,
-                                    ),
-                                    label: const Text(
-                                      'Kirim Pengajuan Magang',
+                                    onPressed: _mengirim ? null : _submitForm,
+                                    icon: _mengirim
+                                        ? const SizedBox(
+                                            width: 16,
+                                            height: 16,
+                                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                                          )
+                                        : const Icon(
+                                            Icons.send_rounded,
+                                            size: 18,
+                                          ),
+                                    label: Text(
+                                      _mengirim ? 'Mengirim...' : 'Kirim Pengajuan Magang',
                                       style: TextStyle(
                                         fontSize: 13,
                                         fontWeight: FontWeight.bold,

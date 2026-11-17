@@ -1,5 +1,11 @@
 import 'package:flutter/material.dart';
 import '../../constants/app_colors.dart';
+import '../../models/admin.dart';
+import '../../services/admin_service.dart';
+import '../../services/api_client.dart';
+import '../../utils/lampiran.dart';
+import 'admin_common.dart';
+
 class EditMahasiswaPage extends StatefulWidget {
   final Map<String, dynamic> mahasiswa;
 
@@ -28,66 +34,60 @@ class _EditMahasiswaPageState extends State<EditMahasiswaPage> {
   DateTime? _tglMulai;
   DateTime? _tglSelesai;
 
-  String? _suratPengantar;
-  String? _proposal;
-  String? _cv;
+  // Berkas pengganti (opsional) dari pemilih file
+  LampiranTerpilih? _berkasSurat;
+  LampiranTerpilih? _berkasProposal;
+  LampiranTerpilih? _berkasCv;
+  String? get _suratPengantar => _berkasSurat?.nama;
+  String? get _proposal => _berkasProposal?.nama;
+  String? get _cv => _berkasCv?.nama;
+
+  ReferensiAdmin? _ref;
+  bool _menyimpan = false;
+
+  /// Nama referensi (+ nilai saat ini agar dropdown selalu valid).
+  List<String> _nama(List<ItemRef>? data, String sekarang) {
+    final list = data?.map((e) => e.nama).toList() ?? <String>[];
+    return [...list, if (!list.contains(sekarang)) sekarang];
+  }
 
   final List<String> _listJenisKelamin = ['Perempuan', 'Laki-laki'];
-  final List<String> _listKampus = [
-    'Telkom University',
-    'Universitas Diponegoro',
-    'Politeknik Negeri Semarang',
-    'Universitas Gadjah Mada',
-    'Institut Teknologi Bandung',
-  ];
-  final List<String> _listJurusan = [
-    'S1 Sistem Informasi',
-    'S1 Informatika',
-    'Teknik Elektro',
-    'Teknik Mesin',
-    'Manajemen SDM',
-  ];
-  final List<String> _listDivisi = [
-    'SDM & Umum',
-    'Sistem Informasi',
-    'Pemeliharaan & Enjiniring',
-    'Operasi PLTU',
-  ];
-  final List<String> _listPembimbing = [
-    'Budi Santoso, S.T.',
-    'Kang Cihuy',
-    'Ahmad Fauzi, M.T.',
-    'Siti Rahmawati, S.Kom.',
-  ];
+  List<String> get _listKampus => _nama(_ref?.universitas, _asalKampus);
+  List<String> get _listJurusan => _nama(_ref?.jurusan, _jurusan);
+  List<String> get _listDivisi => _nama(_ref?.divisi, _divisi);
+  List<String> get _listPembimbing => _nama(_ref?.pembimbing.where((p) => p.aktif).toList(), _pembimbing);
 
   @override
   void initState() {
     super.initState();
     final m = widget.mahasiswa;
-    _namaCtrl = TextEditingController(text: m['nama'] ?? 'Siti Nurhaliza');
-    _nimCtrl = TextEditingController(text: m['nim'] ?? '2311102002');
-    _jenisKelamin = m['jenisKelamin'] ?? 'Perempuan';
-    _emailCtrl = TextEditingController(text: m['email'] ?? 'siti.nurhaliza@pltu.com');
-    _noHpCtrl = TextEditingController(text: m['noHp'] ?? '081234567802');
-    _kontakDaruratCtrl = TextEditingController(
-      text: m['kontakDarurat'] ?? 'Ibu Sri Wahyuni (Orang Tua)',
-    );
-    _noHpDaruratCtrl = TextEditingController(
-      text: m['noHpDarurat'] ?? '081298765002',
-    );
+    String isi(String k) => (m[k] == null || m[k] == '-') ? '' : '${m[k]}';
+    _namaCtrl = TextEditingController(text: isi('nama'));
+    _nimCtrl = TextEditingController(text: isi('nim'));
+    _jenisKelamin = _listJenisKelamin.contains(m['jenisKelamin']) ? m['jenisKelamin'] : 'Laki-laki';
+    _emailCtrl = TextEditingController(text: isi('email'));
+    _noHpCtrl = TextEditingController(text: isi('noHp'));
+    _kontakDaruratCtrl = TextEditingController(text: isi('kontakDarurat'));
+    _noHpDaruratCtrl = TextEditingController(text: isi('noHpDarurat'));
 
-    _asalKampus = m['universitas'] ?? 'Telkom University';
-    _jurusan = m['jurusan'] ?? 'S1 Sistem Informasi';
-    _divisi = m['divisi'] ?? 'SDM & Umum';
-    _pembimbing = m['pembimbing'] ?? 'Budi Santoso, S.T.';
+    _asalKampus = isi('universitas');
+    _jurusan = isi('jurusan');
+    _divisi = isi('divisi');
+    _pembimbing = isi('pembimbing');
 
-    try {
-      _tglMulai = DateTime.tryParse(m['tglMulai'] ?? '2026-10-01');
-      _tglSelesai = DateTime.tryParse(m['tglSelesai'] ?? '2027-01-31');
-    } catch (_) {
-      _tglMulai = DateTime(2026, 10, 1);
-      _tglSelesai = DateTime(2027, 1, 31);
-    }
+    _tglMulai = DateTime.tryParse(isi('tglMulai'));
+    _tglSelesai = DateTime.tryParse(isi('tglSelesai'));
+
+    AdminService.referensi(segarkan: true).then((r) {
+      if (mounted) setState(() => _ref = r);
+    }).catchError((e) {
+      if (mounted) AdminUi.pesan(context, 'Gagal memuat pilihan: $e', error: true);
+    });
+  }
+
+  Future<void> _gantiBerkas(List<String> ekstensi, void Function(LampiranTerpilih) simpan) async {
+    final b = await AdminUi.pilihBerkas(context, ekstensi: ekstensi, maksMb: 4);
+    if (b != null) setState(() => simpan(b));
   }
 
   @override
@@ -140,25 +140,56 @@ class _EditMahasiswaPageState extends State<EditMahasiswaPage> {
     }
   }
 
-  void _simpanPerubahan() {
-    final updated = Map<String, dynamic>.from(widget.mahasiswa);
-    updated['nama'] = _namaCtrl.text.trim();
-    updated['nim'] = _nimCtrl.text.trim();
-    updated['jenisKelamin'] = _jenisKelamin;
-    updated['email'] = _emailCtrl.text.trim();
-    updated['noHp'] = _noHpCtrl.text.trim();
-    updated['kontakDarurat'] = _kontakDaruratCtrl.text.trim();
-    updated['noHpDarurat'] = _noHpDaruratCtrl.text.trim();
+  String? _id(List<ItemRef>? data, String nama) => data?.where((e) => e.nama == nama).map((e) => '${e.id}').firstOrNull;
 
-    updated['universitas'] = _asalKampus;
-    updated['jurusan'] = _jurusan;
-    updated['divisi'] = _divisi;
-    updated['pembimbing'] = _pembimbing;
-    updated['tglMulai'] = _formatDate(_tglMulai);
-    updated['tglSelesai'] = _formatDate(_tglSelesai);
-    updated['periode'] = '${_tglMulai?.day ?? 1} Oct ${_tglMulai?.year ?? 2026} s.d. ${_tglSelesai?.day ?? 31} Jan ${_tglSelesai?.year ?? 2027}';
+  Future<void> _simpanPerubahan() async {
+    final univ = _id(_ref?.universitas, _asalKampus);
+    final jurusan = _id(_ref?.jurusan, _jurusan);
+    final divisi = _id(_ref?.divisi, _divisi);
+    final pembimbing = _ref?.pembimbing.where((p) => p.nama == _pembimbing).firstOrNull;
+    String? salah;
+    if (_namaCtrl.text.trim().isEmpty || _nimCtrl.text.trim().isEmpty || _emailCtrl.text.trim().isEmpty || _noHpCtrl.text.trim().isEmpty) {
+      salah = 'Nama, NIM, email, dan No. HP wajib diisi.';
+    } else if (univ == null || jurusan == null || divisi == null) {
+      salah = _ref == null ? 'Pilihan masih dimuat, coba lagi sebentar.' : 'Pilih asal kampus, jurusan, dan divisi.';
+    } else if (_tglMulai == null || _tglSelesai == null || _tglSelesai!.isBefore(_tglMulai!)) {
+      salah = 'Periksa tanggal mulai & selesai magang.';
+    }
+    if (salah != null) {
+      AdminUi.pesan(context, salah, error: true);
+      return;
+    }
 
-    Navigator.pop(context, updated);
+    final f = FormMahasiswa()
+      ..nama = _namaCtrl.text
+      ..nim = _nimCtrl.text
+      ..jenisKelamin = _jenisKelamin
+      ..email = _emailCtrl.text
+      ..telepon = _noHpCtrl.text
+      ..kontakDaruratNama = _kontakDaruratCtrl.text.trim().isEmpty ? null : _kontakDaruratCtrl.text.trim()
+      ..kontakDaruratTelepon = _noHpDaruratCtrl.text.trim().isEmpty ? null : _noHpDaruratCtrl.text.trim()
+      ..universitasId = univ!
+      ..jurusanId = jurusan!
+      ..divisiId = divisi!
+      ..pembimbingId = pembimbing?.id
+      ..namaPembimbing = pembimbing?.nama
+      ..mulai = _tglMulai
+      ..selesai = _tglSelesai
+      ..suratPermohonan = _berkasSurat
+      ..proposal = _berkasProposal
+      ..cv = _berkasCv;
+
+    setState(() => _menyimpan = true);
+    try {
+      final (p, msg) = await AdminService.editMahasiswa(widget.mahasiswa['id'] as int, f);
+      if (!mounted) return;
+      AdminUi.pesan(context, msg);
+      Navigator.pop(context, AdminUi.mapPengajuan(p));
+    } on ApiException catch (e) {
+      if (mounted) AdminUi.pesan(context, e.message, error: true);
+    } finally {
+      if (mounted) setState(() => _menyimpan = false);
+    }
   }
 
   @override
@@ -330,12 +361,7 @@ class _EditMahasiswaPageState extends State<EditMahasiswaPage> {
                     title: 'Klik untuk Ubah Dokumen',
                     subtitle: 'PDF / DOC / JPG (Maks 4MB)',
                     fileName: _suratPengantar,
-                    onTap: () {
-                      setState(() => _suratPengantar = 'Surat_Pengantar_Updated.pdf');
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Dokumen Surat Pengantar diperbarui')),
-                      );
-                    },
+                    onTap: () => _gantiBerkas(['pdf', 'doc', 'docx', 'txt'], (b) => _berkasSurat = b),
                   ),
                   const SizedBox(height: 12),
                   _buildUploadBox(
@@ -344,12 +370,7 @@ class _EditMahasiswaPageState extends State<EditMahasiswaPage> {
                     title: 'Klik untuk Ubah Proposal',
                     subtitle: 'PDF / DOCX (Maks 4MB)',
                     fileName: _proposal,
-                    onTap: () {
-                      setState(() => _proposal = 'Proposal_Updated.pdf');
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Dokumen Proposal diperbarui')),
-                      );
-                    },
+                    onTap: () => _gantiBerkas(['pdf', 'doc', 'docx', 'txt'], (b) => _berkasProposal = b),
                   ),
                   const SizedBox(height: 12),
                   _buildUploadBox(
@@ -358,12 +379,7 @@ class _EditMahasiswaPageState extends State<EditMahasiswaPage> {
                     title: 'Klik untuk Ubah CV',
                     subtitle: 'PDF / DOCX (Maks 4MB)',
                     fileName: _cv,
-                    onTap: () {
-                      setState(() => _cv = 'CV_Updated.pdf');
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('File CV diperbarui')),
-                      );
-                    },
+                    onTap: () => _gantiBerkas(['pdf', 'doc', 'docx', 'txt'], (b) => _berkasCv = b),
                   ),
 
                   const SizedBox(height: 28),
@@ -384,9 +400,11 @@ class _EditMahasiswaPageState extends State<EditMahasiswaPage> {
                       ),
                       const SizedBox(width: 10),
                       ElevatedButton.icon(
-                        onPressed: _simpanPerubahan,
-                        icon: const Icon(Icons.save_outlined, size: 18),
-                        label: const Text('Simpan Perubahan'),
+                        onPressed: _menyimpan ? null : _simpanPerubahan,
+                        icon: _menyimpan
+                            ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                            : const Icon(Icons.save_outlined, size: 18),
+                        label: Text(_menyimpan ? 'Menyimpan...' : 'Simpan Perubahan'),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.adminCyan,
                           foregroundColor: Colors.white,
@@ -470,7 +488,8 @@ class _EditMahasiswaPageState extends State<EditMahasiswaPage> {
         ),
         const SizedBox(height: 4),
         DropdownButtonFormField<T>(
-          initialValue: value,
+          key: ValueKey('$label$value${items.length}'),
+          initialValue: items.contains(value) ? value : null,
           isExpanded: true,
           icon: const Icon(Icons.keyboard_arrow_down, color: AppColors.adminCyan),
           style: const TextStyle(fontSize: 14, color: Color(0xFF1E293B)),

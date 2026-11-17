@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import '../../constants/app_colors.dart';
 import 'admin_dashboard_widgets.dart';
 import 'chatbot_faq_widgets.dart';
-import '../login/login_page.dart';
+import '../../models/admin.dart';
+import '../../services/admin_service.dart';
+import '../../services/api_client.dart';
+import 'admin_common.dart';
 
 class ChatbotFaqPage extends StatefulWidget {
   const ChatbotFaqPage({super.key});
@@ -33,103 +36,66 @@ class _ChatbotFaqPageState extends State<ChatbotFaqPage> {
   ];
 
   // 10 Data FAQ Sesuai Image 6 & Image 7
-  late List<Map<String, dynamic>> _dataFaq;
+  // Label hak akses (form mobile) ↔ role_access web
+  static const Map<String, String> _role = {
+    'Guest & Student': 'all',
+    'Hanya Guest': 'guest',
+    'Hanya Student': 'student',
+  };
+
+  final List<Map<String, dynamic>> _dataFaq = [];
+  final List<LogChatbot> _logs = [];
+  int _totalLog = 0;
+  Map<String, dynamic> _meta = {};
+  bool _memuat = true;
+  String? _error;
 
   @override
   void initState() {
     super.initState();
-    _dataFaq = [
-      {
-        'kode': 'FAQ-01',
-        'pertanyaan': 'Apakah PLTU Adipala menerima mahasiswa magang?',
-        'jawaban': 'Ya, PT PLN Indonesia Power UBP Jawa Tengah 2 Adipala menerima mahasiswa perguruan tinggi (D3/D4/S1) maupun siswa SMK untuk melaksanakan program PKL/Magang.',
-        'kategori': 'Umum',
-        'role': 'Guest & Student',
-        'klik': 0,
-        'status': 'Aktif',
-      },
-      {
-        'kode': 'FAQ-02',
-        'pertanyaan': 'Apa saja persyaratan untuk mengajukan magang?',
-        'jawaban': 'Persyaratan utama pengajuan magang di PLTU Adipala: 1) Surat Permohonan / Pengantar resmi bertandatangan dari pihak Kampus atau Sekolah, 2) Proposal Magang, 3) CV Mahasiswa.',
-        'kategori': 'Pendaftaran',
-        'role': 'Guest & Student',
-        'klik': 1,
-        'status': 'Aktif',
-      },
-      {
-        'kode': 'FAQ-03',
-        'pertanyaan': 'Bagaimana prosedur pengajuan magang?',
-        'jawaban': 'Prosedur pengajuan magang: 1) Klik tombol "Ajukan Magang Baru" pada halaman portal ini, 2) Lengkapi formulir biodata pribadi dan unggah berkas pendukung, 3) Tunggu proses verifikasi.',
-        'kategori': 'Pendaftaran',
-        'role': 'Hanya Guest',
-        'klik': 0,
-        'status': 'Aktif',
-      },
-      {
-        'kode': 'FAQ-04',
-        'pertanyaan': 'Apakah semua jurusan dapat mengikuti magang?',
-        'jawaban': 'PLTU Adipala terbuka untuk berbagai disiplin ilmu sesuai dengan kebutuhan divisi, di antaranya: Teknik Mesin, Teknik Elektro, Teknik Informatika, Sistem Informasi, dan Manajemen SDM.',
-        'kategori': 'Pendaftaran',
-        'role': 'Hanya Guest',
-        'klik': 0,
-        'status': 'Aktif',
-      },
-      {
-        'kode': 'FAQ-05',
-        'pertanyaan': 'Berapa kuota penerimaan mahasiswa magang?',
-        'jawaban': 'Kuota penerimaan peserta magang disesuaikan dengan kapasitas ruang kerja dan rasio ketersediaan Pembimbing Lapangan di setiap divisi penempatan PLTU.',
-        'kategori': 'Pendaftaran',
-        'role': 'Hanya Guest',
-        'klik': 0,
-        'status': 'Aktif',
-      },
-      {
-        'kode': 'FAQ-06',
-        'pertanyaan': 'Berapa lama durasi pelaksanaan magang?',
-        'jawaban': 'Durasi pelaksanaan magang di PLTU Adipala umumnya berkisar antara 1 bulan hingga 3 bulan (atau disesuaikan dengan ketetapan SKS kurikulum kampus).',
-        'kategori': 'Pelaksanaan',
-        'role': 'Guest & Student',
-        'klik': 0,
-        'status': 'Aktif',
-      },
-      {
-        'kode': 'FAQ-07',
-        'pertanyaan': 'Bagaimana cara mengetahui status pengajuan magang?',
-        'jawaban': 'Sebagai peserta yang telah memiliki akun, Anda dapat langsung melihat status pengajuan magang pada Dashboard portal peserta ini secara berkala.',
-        'kategori': 'Pelaksanaan',
-        'role': 'Hanya Student',
-        'klik': 0,
-        'status': 'Aktif',
-      },
-      {
-        'kode': 'FAQ-08',
-        'pertanyaan': 'Kegiatan apa saja yang dilakukan selama magang?',
-        'jawaban': 'Kegiatan magang meliputi: Induction Safety & K3L pembangkit, observasi dan praktik langsung pada sistem operasional atau pemeliharaan unit, serta bimbingan tugas khusus.',
-        'kategori': 'Pelaksanaan',
-        'role': 'Guest & Student',
-        'klik': 0,
-        'status': 'Aktif',
-      },
-      {
-        'kode': 'FAQ-09',
-        'pertanyaan': 'Apa saja aturan selama menjalani magang?',
-        'jawaban': 'Aturan utama selama magang di PLTU Adipala: 1) Wajib melakukan presensi kehadiran tepat waktu via portal, 2) Mengisi logbook kegiatan harian, 3) Mematuhi SOP K3 dan APD.',
-        'kategori': 'Aturan',
-        'role': 'Hanya Student',
-        'klik': 0,
-        'status': 'Aktif',
-      },
-      {
-        'kode': 'FAQ-10',
-        'pertanyaan': 'Bagaimana cara menghubungi admin magang?',
-        'jawaban': 'Anda dapat menghubungi tim Administrator Magang PLTU Adipala melalui Bagian SDM & Humas PT PLN Indonesia Power UBP Jawa Tengah 2 Adipala.',
-        'kategori': 'Kontak',
-        'role': 'Guest & Student',
-        'klik': 0,
-        'status': 'Aktif',
-      },
-    ];
+    _muat();
+  }
+
+  Map<String, dynamic> _baris(Faq f) => {
+        'id': f.id,
+        'kode': f.kode,
+        'pertanyaan': f.pertanyaan,
+        'jawaban': f.jawaban,
+        'kategori': f.kategori,
+        'role': _role.entries.firstWhere((e) => e.value == f.roleAccess, orElse: () => const MapEntry('Guest & Student', 'all')).key,
+        'klik': f.klik,
+        'status': f.aktif ? 'Aktif' : 'Nonaktif',
+        'urutan': f.urutan,
+      };
+
+  Future<void> _muat() async {
+    setState(() {
+      _memuat = true;
+      _error = null;
+    });
+    try {
+      final hasil = await Future.wait([AdminService.faq(), AdminService.logChatbot()]);
+      if (!mounted) return;
+      final faq = hasil[0] as Halaman<Faq>;
+      final log = hasil[1] as Halaman<LogChatbot>;
+      setState(() {
+        _dataFaq
+          ..clear()
+          ..addAll(faq.items.map(_baris));
+        _meta = faq.meta;
+        _logs
+          ..clear()
+          ..addAll(log.items);
+        _totalLog = log.total;
+        _memuat = false;
+      });
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = e.message;
+        _memuat = false;
+      });
+    }
   }
 
   @override
@@ -138,30 +104,7 @@ class _ChatbotFaqPageState extends State<ChatbotFaqPage> {
     super.dispose();
   }
 
-  void _confirmLogout() {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Konfirmasi Keluar'),
-        content: const Text('Apakah Anda yakin ingin keluar dari akun admin?'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Batal')),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              Navigator.pushAndRemoveUntil(
-                context,
-                MaterialPageRoute(builder: (_) => const LoginPage()),
-                (route) => false,
-              );
-            },
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.dangerRed),
-            child: const Text('Keluar', style: TextStyle(color: Colors.white)),
-          ),
-        ],
-      ),
-    );
-  }
+  void _confirmLogout() => AdminUi.keluar(context);
 
   List<Map<String, dynamic>> get _filteredFaq {
     final q = _searchCtrl.text.trim().toLowerCase();
@@ -176,19 +119,36 @@ class _ChatbotFaqPageState extends State<ChatbotFaqPage> {
     }).toList();
   }
 
+  Future<bool> _simpanFaq(Map<String, dynamic> data, {Map<String, dynamic>? lama}) async {
+    final ok = await AdminUi.jalankan(context, () async {
+      final (_, msg) = await AdminService.simpanFaq(
+        id: lama?['id'] as int?,
+        kode: data['kode'],
+        pertanyaan: data['pertanyaan'],
+        jawaban: data['jawaban'],
+        kategori: data['kategori'] ?? 'Umum',
+        roleAccess: _role[data['role']] ?? 'all',
+        urutan: lama?['urutan'] as int?,
+        aktif: data['status'] == 'Aktif',
+      );
+      return msg;
+    });
+    if (ok) _muat();
+    return ok;
+  }
+
   void _bukaModalTambahFaq() {
+    // Kode berikutnya, mis. FAQ-11
+    final nomor = _dataFaq
+        .map((f) => int.tryParse(RegExp(r'(\d+)$').firstMatch('${f['kode']}')?.group(1) ?? ''))
+        .whereType<int>()
+        .fold<int>(0, (m, n) => n > m ? n : m);
     ChatbotFaqWidgets.showFaqFormModal(
       context: context,
+      item: null,
       onSave: (newItem) {
-        setState(() {
-          _dataFaq.insert(0, newItem);
-        });
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('FAQ "${newItem['kode']}" berhasil ditambahkan!'),
-            backgroundColor: AppColors.adminCyan,
-          ),
-        );
+        if (newItem['kode'] == 'FAQ-11' && nomor >= 11) newItem['kode'] = 'FAQ-${(nomor + 1).toString().padLeft(2, '0')}';
+        return _simpanFaq(newItem);
       },
     );
   }
@@ -197,60 +157,36 @@ class _ChatbotFaqPageState extends State<ChatbotFaqPage> {
     ChatbotFaqWidgets.showFaqFormModal(
       context: context,
       item: item,
-      onSave: (updated) {
-        setState(() {
-          item['kode'] = updated['kode'];
-          item['kategori'] = updated['kategori'];
-          item['pertanyaan'] = updated['pertanyaan'];
-          item['jawaban'] = updated['jawaban'];
-          item['role'] = updated['role'];
-          item['status'] = updated['status'];
-        });
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('FAQ "${item['kode']}" berhasil diperbarui!'),
-            backgroundColor: AppColors.adminCyan,
-          ),
-        );
-      },
+      onSave: (updated) => _simpanFaq(updated, lama: item),
     );
   }
 
-  void _hapusFaq(int index) {
-    final item = _dataFaq[index];
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Hapus Pertanyaan FAQ?'),
-        content: Text('Apakah Anda yakin ingin menghapus [${item['kode']}] ${item['pertanyaan']}?'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Batal')),
-          ElevatedButton(
-            onPressed: () {
-              setState(() => _dataFaq.removeAt(index));
-              Navigator.pop(ctx);
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('FAQ berhasil dihapus'),
-                  backgroundColor: AppColors.dangerRed,
-                ),
-              );
-            },
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.dangerRed),
-            child: const Text('Hapus', style: TextStyle(color: Colors.white)),
-          ),
-        ],
-      ),
+  Future<void> _hapusFaq(int index) async {
+    final item = _filteredFaq[index];
+    final ok = await AdminUi.konfirmasi(
+      context,
+      judul: 'Hapus Pertanyaan FAQ?',
+      isi: 'Apakah Anda yakin ingin menghapus [${item['kode']}] ${item['pertanyaan']}?',
+      tombol: 'Hapus',
     );
+    if (!ok || !mounted) return;
+    if (await AdminUi.jalankan(context, () => AdminService.hapusFaq(item['id'] as int))) _muat();
   }
+
+  Future<void> _bersihkanLog() async {
+    final ok = await AdminUi.konfirmasi(context, judul: 'Bersihkan Riwayat?', isi: 'Seluruh log interaksi chatbot akan dihapus permanen.', tombol: 'Bersihkan');
+    if (!ok || !mounted) return;
+    if (await AdminUi.jalankan(context, AdminService.bersihkanLog)) _muat();
+  }
+
+  int _stat(String kunci) => (_meta[kunci] as num?)?.toInt() ?? 0;
 
   @override
   Widget build(BuildContext context) {
     final filtered = _filteredFaq;
 
-    // Top 5 items sorted by clicks desc
-    final top5 = List<Map<String, dynamic>>.from(_dataFaq)..sort((a, b) => (b['klik'] as int).compareTo(a['klik'] as int));
-    final top5List = top5.take(5).toList();
+    // Top 5 FAQ dari statistik server (urut jumlah klik)
+    final top5List = ((_meta['top_faq'] as List?) ?? []).map((e) => _baris(Faq.fromJson(e as Map<String, dynamic>))).toList();
 
     return Scaffold(
       key: _scaffoldKey,
@@ -271,17 +207,23 @@ class _ChatbotFaqPageState extends State<ChatbotFaqPage> {
 
           // 2. KONTEN SCROLLABLE
           Expanded(
-            child: SingleChildScrollView(
+            child: RefreshIndicator(
+              color: AppColors.adminCyan,
+              onRefresh: _muat,
+              child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  if (_memuat && _dataFaq.isEmpty) AdminUi.memuat(),
+                  if (_error != null && _dataFaq.isEmpty) AdminUi.gagal(_error!, _muat),
                   // 4 STAT CARDS (Image 5)
                   ChatbotFaqWidgets.buildStatCards(
-                    totalFaq: _dataFaq.length,
-                    totalInteraksi: 1,
-                    interaksiGuest: 1,
-                    interaksiStudent: 0,
+                    totalFaq: _stat('total_faq'),
+                    totalInteraksi: _stat('total_interaksi'),
+                    interaksiGuest: _stat('interaksi_guest'),
+                    interaksiStudent: _stat('interaksi_student'),
                   ),
                   const SizedBox(height: 16),
 
@@ -298,7 +240,7 @@ class _ChatbotFaqPageState extends State<ChatbotFaqPage> {
                       children: [
                         _buildTabButton(0, 'Daftar FAQ Chatbot', Icons.list_alt_rounded),
                         const SizedBox(width: 8),
-                        _buildTabButton(1, 'Log Riwayat Interaksi (1)', Icons.history_rounded),
+                        _buildTabButton(1, 'Log Riwayat Interaksi ($_totalLog)', Icons.history_rounded),
                       ],
                     ),
                   ),
@@ -328,6 +270,7 @@ class _ChatbotFaqPageState extends State<ChatbotFaqPage> {
                   const SizedBox(height: 24),
                 ],
               ),
+            ),
             ),
           ),
         ],
@@ -387,58 +330,85 @@ class _ChatbotFaqPageState extends State<ChatbotFaqPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Log Riwayat Interaksi Pengguna',
-            style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.bold, color: Color(0xFF1E293B)),
-          ),
-          const SizedBox(height: 2),
-          const Text(
-            'Pantau pertanyaan yang diklik oleh pengunjung dan peserta magang.',
-            style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+          Row(
+            children: [
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Log Riwayat Interaksi Pengguna',
+                      style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.bold, color: Color(0xFF1E293B)),
+                    ),
+                    SizedBox(height: 2),
+                    Text(
+                      'Pantau pertanyaan yang diklik oleh pengunjung dan peserta magang.',
+                      style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                    ),
+                  ],
+                ),
+              ),
+              if (_logs.isNotEmpty)
+                TextButton.icon(
+                  onPressed: _bersihkanLog,
+                  icon: const Icon(Icons.delete_sweep_outlined, size: 16),
+                  label: const Text('Bersihkan', style: TextStyle(fontSize: 11.5)),
+                  style: TextButton.styleFrom(foregroundColor: AppColors.dangerRed),
+                ),
+            ],
           ),
           const SizedBox(height: 14),
-
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: const Color(0xFFF8FAFC),
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: const Color(0xFFE2E8F0)),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFFEF3C7),
-                    shape: BoxShape.circle,
+          if (_logs.isEmpty) AdminUi.kosong('Belum ada riwayat interaksi chatbot.'),
+          ..._logs.map((l) {
+            final student = l.userType == 'student';
+            final w = l.waktu?.toLocal();
+            return Container(
+              margin: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF8FAFC),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: const Color(0xFFE2E8F0)),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: student ? AppColors.adminCyanLight : const Color(0xFFFEF3C7),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(student ? Icons.school_outlined : Icons.person_outline, color: student ? AppColors.adminCyan : const Color(0xFFD97706), size: 18),
                   ),
-                  child: const Icon(Icons.person_outline, color: Color(0xFFD97706), size: 18),
-                ),
-                const SizedBox(width: 12),
-                const Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Pengunjung Tamu (Guest)',
-                        style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: Color(0xFF1E293B)),
-                      ),
-                      SizedBox(height: 2),
-                      Text(
-                        'Mengklik: [FAQ-02] Apa saja persyaratan untuk mengajukan magang?',
-                        style: TextStyle(fontSize: 11.5, color: Color(0xFF475569)),
-                      ),
-                    ],
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          student ? (l.namaUser ?? 'Peserta Magang (Student)') : 'Pengunjung Tamu (Guest)',
+                          style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: Color(0xFF1E293B)),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Mengklik: ${l.kodeFaq != null ? '[${l.kodeFaq}] ' : ''}${l.pertanyaan}',
+                          style: const TextStyle(fontSize: 11.5, color: Color(0xFF475569)),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                const Text(
-                  '03/11/2026 14:22',
-                  style: TextStyle(fontSize: 10.5, color: Color(0xFF94A3B8)),
-                ),
-              ],
-            ),
-          ),
+                  if (w != null)
+                    Text(
+                      '${w.day.toString().padLeft(2, '0')}/${w.month.toString().padLeft(2, '0')}/${w.year}\n${w.hour.toString().padLeft(2, '0')}:${w.minute.toString().padLeft(2, '0')}',
+                      textAlign: TextAlign.right,
+                      style: const TextStyle(fontSize: 10.5, color: Color(0xFF94A3B8)),
+                    ),
+                ],
+              ),
+            );
+          }),
+          if (_totalLog > _logs.length)
+            Text('Menampilkan ${_logs.length} dari $_totalLog interaksi terbaru.', style: const TextStyle(fontSize: 11, color: Color(0xFF94A3B8))),
         ],
       ),
     );

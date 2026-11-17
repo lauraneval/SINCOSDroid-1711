@@ -1,21 +1,18 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../../constants/app_colors.dart';
-import '../../login/login_page.dart';
+import '../../../models/peserta.dart';
+import '../../../services/api_client.dart';
+import '../../../services/auth_service.dart';
+import '../../../services/pembimbing_service.dart';
 import '../dashboard/pembimbing_dashboard_widgets.dart';
+import '../pembimbing_common.dart';
 import 'pembimbing_logbook_widgets.dart';
 
 /// Halaman Monitoring & Validasi Logbook Harian untuk Pembimbing Lapangan (Gambar 2).
+/// Data dari API /pembimbing/logbook; keputusan validasi dikirim ke server seperti di web.
 class PembimbingLogbookPage extends StatefulWidget {
-  final String nama;
-  final String email;
-  final String role;
-
-  const PembimbingLogbookPage({
-    super.key,
-    this.nama = 'Kang Cihuy',
-    this.email = 'pembimbing@pltu.com',
-    this.role = 'Pembimbing Lapangan',
-  });
+  const PembimbingLogbookPage({super.key});
 
   @override
   State<PembimbingLogbookPage> createState() => _PembimbingLogbookPageState();
@@ -29,149 +26,102 @@ class _PembimbingLogbookPageState extends State<PembimbingLogbookPage> {
   String _selectedStatus = '-- Semua Status --';
   DateTime? _selectedDate;
   final TextEditingController _searchCtrl = TextEditingController();
+  Timer? _debounce;
 
-  final List<String> _listMahasiswa = [
-    '-- Semua Mahasiswa --',
-    'Rian Pratama (2311102001)',
-  ];
+  List<MhsRingkas> _bimbingan = [];
+  List<String> get _listMahasiswa => ['-- Semua Mahasiswa --', ..._bimbingan.map((m) => '${m.nama} (${m.nim})')];
 
-  final List<String> _listStatus = [
-    '-- Semua Status --',
-    'Disetujui',
-    'Menunggu Validasi',
-    'Perlu Revisi',
-  ];
+  // Label filter → status logbook di server
+  static const Map<String, String?> _statusFilter = {
+    '-- Semua Status --': null,
+    'Disetujui': 'approved',
+    'Menunggu Validasi': 'submitted',
+    'Perlu Revisi': 'revision_required',
+    'Ditolak': 'rejected',
+  };
+  List<String> get _listStatus => _statusFilter.keys.toList();
 
-  // Data Logbook Dummy Sesuai Gambar 2 & Gambar 3
-  late List<Map<String, dynamic>> _dataLogbook;
+  List<Map<String, dynamic>>? _dataLogbook;
+  Map<String, dynamic> _meta = {};
+  String? _error;
 
   @override
   void initState() {
     super.initState();
-    _dataLogbook = [
-      {
-        'nama': 'Rian Pratama',
-        'nim': '2311102001',
-        'tanggal': '02 Nov 2026',
-        'waktu': '08:00 - 16:00 WIB',
-        'tglIso': '2026-11-01',
-        'jamDetail': '08:00:00 - 16:00:00 WIB',
-        'judul': 'Implementasi Modul Pemantauan Jaringan & Telemetry PLTU',
-        'aktivitas':
-            'Mempelajari arsitektur database operasional monitoring PLTU dan konfigurasi telemetry sensor suhu boiler.',
-        'output': 'Data telemetri berhasil terhubung dengan sistem visualisasi dashboard lokal.',
-        'kendala': 'Tidak ada kendala berarti selama kegiatan.',
-        'solusi': 'Melakukan koordinasi aktif bersama tim divisi.',
-        'rencana': 'Melanjutkan tindak lanjut kegiatan harian sesuai arahan pembimbing.',
-        'status': 'Disetujui',
-        'catatan': 'Pekerjaan sangat baik dan deskriptif. Pertahankan!',
-      },
-    ];
-
     _searchCtrl.addListener(() {
-      setState(() {});
+      _debounce?.cancel();
+      _debounce = Timer(const Duration(milliseconds: 500), _muat);
     });
+    _muat();
   }
 
   @override
   void dispose() {
+    _debounce?.cancel();
     _searchCtrl.dispose();
     super.dispose();
   }
 
-  void _confirmLogout() {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        title: const Row(
-          children: [
-            Icon(Icons.logout, color: Colors.redAccent),
-            SizedBox(width: 8),
-            Text('Konfirmasi Keluar', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-          ],
-        ),
-        content: const Text(
-          'Apakah Anda yakin ingin keluar dari akun Pembimbing Lapangan?',
-          style: TextStyle(fontSize: 13, height: 1.4),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Batal', style: TextStyle(color: Color(0xFF64748B))),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              Navigator.pushAndRemoveUntil(
-                context,
-                MaterialPageRoute(builder: (_) => const LoginPage()),
-                (route) => false,
-              );
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.redAccent,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-            ),
-            child: const Text('Keluar'),
-          ),
-        ],
-      ),
-    );
+  int? get _mahasiswaId {
+    final idx = _listMahasiswa.indexOf(_selectedMahasiswa);
+    return idx > 0 ? _bimbingan[idx - 1].id : null;
   }
 
-  List<Map<String, dynamic>> get _filteredLogbook {
-    final query = _searchCtrl.text.toLowerCase().trim();
-    return _dataLogbook.where((item) {
-      if (_selectedMahasiswa != '-- Semua Mahasiswa --') {
-        if (!item['nama'].toString().contains('Rian Pratama')) return false;
-      }
-      if (_selectedStatus != '-- Semua Status --') {
-        if (!item['status'].toString().contains(_selectedStatus)) return false;
-      }
-      if (query.isNotEmpty) {
-        final j = item['judul'].toString().toLowerCase();
-        final a = item['aktivitas'].toString().toLowerCase();
-        if (!j.contains(query) && !a.contains(query)) return false;
-      }
-      return true;
-    }).toList();
+  Future<void> _muat() async {
+    try {
+      final ref = await PembimbingService.referensi();
+      _bimbingan = ref.mahasiswa;
+      final halaman = await PembimbingService.logbook(
+        status: _statusFilter[_selectedStatus],
+        mahasiswaId: _mahasiswaId,
+        cari: _searchCtrl.text.trim(),
+        tanggal: _selectedDate,
+      );
+      if (!mounted) return;
+      setState(() {
+        _dataLogbook = halaman.items.map(PembimbingUi.logbook).toList();
+        _meta = halaman.meta;
+        _error = null;
+      });
+    } on ApiException catch (e) {
+      if (mounted) setState(() => _error = e.message);
+    }
   }
 
-  int get _countMenunggu => _dataLogbook.where((e) => e['status'].toString().contains('Menunggu')).length;
-  int get _countDisetujui => _dataLogbook.where((e) => e['status'].toString().contains('Disetujui')).length;
-  int get _countRevisi => _dataLogbook.where((e) => e['status'].toString().contains('Revisi')).length;
+  void _confirmLogout() => PembimbingUi.keluar(context);
+
+  List<Map<String, dynamic>> get _filteredLogbook => _dataLogbook ?? [];
+
+  int get _countMenunggu => (_meta['pending'] as num?)?.toInt() ?? 0;
+  int get _countDisetujui => (_meta['approved'] as num?)?.toInt() ?? 0;
+  int get _countRevisi => (_meta['revision'] as num?)?.toInt() ?? 0;
 
   void _handleSearchTap() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Pencarian dijalankan (${_filteredLogbook.length} data ditemukan)'),
-        backgroundColor: const Color(0xFF00A2B9),
-        duration: const Duration(seconds: 2),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
+    _muat().then((_) {
+      if (mounted) PembimbingUi.pesan(context, 'Pencarian dijalankan (${_filteredLogbook.length} data ditemukan)');
+    });
   }
 
   void _bukaModalTinjau(Map<String, dynamic> item) {
     PembimbingLogbookWidgets.showTinjauValidasiModal(
       context: context,
       item: item,
-      onSave: (newStatus, newCatatan) {
-        setState(() {
-          item['status'] = newStatus;
-          item['catatan'] = newCatatan;
-        });
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Keputusan validasi untuk ${item['nama']} berhasil disimpan!'),
-            backgroundColor: const Color(0xFF0F9D58),
-            duration: const Duration(seconds: 2),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
+      onSave: (newStatus, newCatatan) async {
+        final status = newStatus.contains('Revisi')
+            ? 'revision_required'
+            : newStatus.contains('Ditolak')
+                ? 'rejected'
+                : 'approved';
+        try {
+          final (_, pesan) = await PembimbingService.reviewLogbook(item['id'] as int, status: status, catatan: newCatatan);
+          if (mounted) {
+            PembimbingUi.pesan(context, '$pesan (${item['nama']})');
+            _muat();
+          }
+          return null;
+        } on ApiException catch (e) {
+          return e.message;
+        }
       },
     );
   }
@@ -195,13 +145,17 @@ class _PembimbingLogbookPageState extends State<PembimbingLogbookPage> {
             context: context,
             scaffoldKey: _scaffoldKey,
             onBack: () => Navigator.pop(context),
-            nama: widget.nama,
-            role: widget.role,
+            nama: PembimbingUi.namaAkun,
+            role: AuthService.currentUser?.role ?? 'Pembimbing Lapangan',
           ),
 
           // 2. Konten Scrollable
           Expanded(
-            child: ListView(
+            child: RefreshIndicator(
+              color: PembimbingUi.utama,
+              onRefresh: _muat,
+              child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               children: [
                 // 3 Kartu Statistik (Menunggu Validasi 00, Telah Disetujui 01, Perlu Revisi 00)
@@ -221,9 +175,18 @@ class _PembimbingLogbookPageState extends State<PembimbingLogbookPage> {
                   listStatus: _listStatus,
                   selectedDate: _selectedDate,
                   searchCtrl: _searchCtrl,
-                  onMahasiswaChanged: (val) => setState(() => _selectedMahasiswa = val ?? '-- Semua Mahasiswa --'),
-                  onStatusChanged: (val) => setState(() => _selectedStatus = val ?? '-- Semua Status --'),
-                  onDateChanged: (val) => setState(() => _selectedDate = val),
+                  onMahasiswaChanged: (val) {
+                    setState(() => _selectedMahasiswa = val ?? '-- Semua Mahasiswa --');
+                    _muat();
+                  },
+                  onStatusChanged: (val) {
+                    setState(() => _selectedStatus = val ?? '-- Semua Status --');
+                    _muat();
+                  },
+                  onDateChanged: (val) {
+                    setState(() => _selectedDate = val);
+                    _muat();
+                  },
                   onSearchTap: _handleSearchTap,
                 ),
                 const SizedBox(height: 16),
@@ -262,7 +225,9 @@ class _PembimbingLogbookPageState extends State<PembimbingLogbookPage> {
                 const SizedBox(height: 10),
 
                 // List Logbook
-                if (listTampil.isEmpty)
+                if (_dataLogbook == null)
+                  (_error != null ? PembimbingUi.gagal(_error!, _muat) : PembimbingUi.memuat())
+                else if (listTampil.isEmpty)
                   Container(
                     padding: const EdgeInsets.all(28),
                     decoration: BoxDecoration(
@@ -288,6 +253,7 @@ class _PembimbingLogbookPageState extends State<PembimbingLogbookPage> {
 
                 const SizedBox(height: 20),
               ],
+            ),
             ),
           ),
         ],

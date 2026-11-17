@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
+import '../admin/admin_dashboard_widgets.dart';
+import '../common/app_header_bar.dart';
 import '../../constants/app_colors.dart';
 import '../admin/admin_dashboard_page.dart';
 import '../admin/admin_kelola_akun_page.dart';
 import '../admin/admin_kelola_akun_widgets.dart';
-import '../admin/admin_profile_page.dart';
-import '../pembimbing/kelola_pembimbing/pembimbing_page.dart';
 import 'detail_peserta_page.dart';
 import 'edit_peserta_page.dart';
+import '../../models/admin.dart';
+import '../../services/admin_service.dart';
+import '../../services/api_client.dart';
+import '../admin/admin_common.dart';
 import 'peserta_magang_widgets.dart';
 import 'tambah_peserta_page.dart';
 
@@ -32,54 +36,62 @@ class _PesertaMagangPageState extends State<PesertaMagangPage> {
   int _currentNavIndex = 2;
 
   // Data Dummy Peserta Magang (Sesuai Web)
-  final List<Map<String, dynamic>> _daftarPeserta = [
-    {
-      'nama': 'Siti Nurhaliza',
-      'nim': '2311102002',
-      'kampus': 'Telkom University',
-      'prodi': 'S1 Sistem Informasi',
-      'divisi': 'SDM & Umum',
-      'pembimbing': 'Budi Santoso, S.T.',
-      'nipPembimbing': 'budisantoso',
-      'emailPembimbing': 'budi.santoso@pltu.com',
-      'periode': '01/10/2026 s/d 31/01/2027',
-      'durasi': '123 Hari',
-      'status': 'Sedang Magang',
-      'akunPortal': 'Aktif',
-      'jenisKelamin': 'Perempuan',
-      'email': 'siti.nurhaliza@pltu.com',
-      'noHp': '081234567802',
-      'kontakDarurat': 'Ibu Sri Wahyuni (Orang Tua)',
-      'noHpDarurat': '081298765002',
-      'passwordAwal': 'mhs123',
-      'tglMulai': '2026-10-01',
-      'tglSelesai': '2027-01-31',
-    },
-    {
-      'nama': 'Rian Pratama',
-      'nim': '2311102001',
-      'kampus': 'Telkom University',
-      'prodi': 'S1 Informatika',
-      'divisi': 'Sistem Informasi',
-      'pembimbing': 'Kang Cihuy',
-      'nipPembimbing': 'cihuy',
-      'emailPembimbing': 'pembimbing@pltu.com',
-      'periode': '01/10/2026 s/d 31/01/2027',
-      'durasi': '123 Hari',
-      'status': 'Sedang Magang',
-      'akunPortal': 'Aktif',
-      'jenisKelamin': 'Laki-laki',
-      'email': 'rian.pratama@pltu.com',
-      'noHp': '081234567801',
-      'kontakDarurat': 'Bapak Hendra (Orang Tua)',
-      'noHpDarurat': '081298765001',
-      'passwordAwal': 'mhs123',
-      'tglMulai': '2026-10-01',
-      'tglSelesai': '2027-01-31',
-    },
-  ];
+  // Data peserta dari API /superadmin/peserta (Map agar widget teman tetap dipakai)
+  final List<Map<String, dynamic>> _daftarPeserta = [];
+  Map<String, dynamic> _meta = {};
+  bool _memuat = true;
+  String? _error;
 
-  // Fungsi Navigasi ke Detail Peserta
+  @override
+  void initState() {
+    super.initState();
+    _searchCtrl.addListener(() => setState(() {}));
+    _muat();
+  }
+
+  Future<void> _muat() async {
+    setState(() {
+      _memuat = true;
+      _error = null;
+    });
+    try {
+      final semua = <PesertaSA>[];
+      Map<String, dynamic> meta = {};
+      var page = 1;
+      while (true) {
+        final h = await SuperAdminService.peserta(page: page);
+        semua.addAll(h.items);
+        meta = h.meta;
+        if (!h.adaLagi || page >= 20) break;
+        page++;
+      }
+      if (!mounted) return;
+      setState(() {
+        _daftarPeserta
+          ..clear()
+          ..addAll(semua.map(AdminUi.mapPeserta));
+        _meta = meta;
+        _memuat = false;
+      });
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = e.message;
+        _memuat = false;
+      });
+    }
+  }
+
+  int _stat(String k) => (_meta[k] as num?)?.toInt() ?? 0;
+
+  /// Chip filter: divisi (dari data), 'Aktif' = sedang magang, 'Belum Ada Akun'
+  List<String> get _filters => [
+        'Semua Divisi',
+        ...{for (final p in _daftarPeserta) if (p['divisi'] != '-') p['divisi'] as String},
+        'Aktif',
+        'Belum Ada Akun',
+      ];
+
   Future<void> _bukaDetailPeserta(Map<String, dynamic> peserta) async {
     final updated = await Navigator.push<Map<String, dynamic>>(
       context,
@@ -88,14 +100,7 @@ class _PesertaMagangPageState extends State<PesertaMagangPage> {
       ),
     );
 
-    if (updated != null) {
-      setState(() {
-        final index = _daftarPeserta.indexWhere((p) => p['nim'] == updated['nim']);
-        if (index != -1) {
-          _daftarPeserta[index] = updated;
-        }
-      });
-    }
+    if (updated != null || mounted) _muat();
   }
 
   // Fungsi Navigasi ke Edit Peserta
@@ -107,15 +112,7 @@ class _PesertaMagangPageState extends State<PesertaMagangPage> {
       ),
     );
 
-    if (updated != null) {
-      setState(() {
-        final index = _daftarPeserta.indexWhere((p) => p['nim'] == updated['nim']);
-        if (index != -1) {
-          _daftarPeserta[index] = updated;
-        }
-      });
-      _showToast('Data ${updated['nama']} berhasil diperbarui!');
-    }
+    if (updated != null) _muat();
   }
 
   // Dialog Konfirmasi Hapus Peserta
@@ -124,19 +121,21 @@ class _PesertaMagangPageState extends State<PesertaMagangPage> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Hapus Data Peserta?'),
-        content: Text('Apakah Anda yakin ingin menghapus data ${peserta['nama']}? Tindakan ini tidak dapat dibatalkan.'),
+        content: Text(
+            'Seluruh arsip ${peserta['nama']} akan TERHAPUS PERMANEN: pengajuan, akun, presensi, logbook, ketidakhadiran, aduan, nilai, dan berkas. '
+            'Riwayat ini tidak akan muncul lagi di rekap/statistik.\n\n'
+            'Peserta yang sudah selesai magang otomatis berstatus Alumni dan arsipnya tetap tersimpan — tidak perlu dihapus. '
+            'Jika hanya salah input, gunakan Edit. Hapus hanya untuk data yang benar-benar keliru/ganda.',
+            style: const TextStyle(height: 1.4)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
             child: const Text('Batal'),
           ),
           ElevatedButton(
-            onPressed: () {
+            onPressed: () async {
               Navigator.pop(ctx);
-              setState(() {
-                _daftarPeserta.removeWhere((p) => p['nim'] == peserta['nim']);
-              });
-              _showToast('Data ${peserta['nama']} berhasil dihapus.');
+              if (await AdminUi.jalankan(context, () => SuperAdminService.hapusPeserta(peserta['id'] as int))) _muat();
             },
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.dangerRed),
             child: const Text('Hapus', style: TextStyle(color: Colors.white)),
@@ -147,15 +146,23 @@ class _PesertaMagangPageState extends State<PesertaMagangPage> {
   }
 
   // Dialog Reset Password Mahasiswa (Sesuai Mockup)
-  void _bukaResetPassword(Map<String, dynamic> peserta) {
+  Future<void> _bukaResetPassword(Map<String, dynamic> peserta) async {
+    // Belum punya akun portal → buat akun (password default mhs123, sama dengan web)
+    if (peserta['punyaAkun'] != true) {
+      final ok = await AdminUi.konfirmasi(context, judul: 'Buat Akun Portal?', isi: '${peserta['nama']} belum memiliki akun portal. Buat akun dengan username NIM dan password awal mhs123?', tombol: 'Buat Akun', warna: AppColors.adminCyan);
+      if (!ok || !mounted) return;
+      if (await AdminUi.jalankan(context, () => SuperAdminService.buatAkunPeserta(peserta['id'] as int))) _muat();
+      return;
+    }
     PesertaMagangWidgets.showResetPasswordDialog(
       context: context,
       peserta: peserta,
-      onPasswordSaved: (newPass) {
-        setState(() {
-          peserta['passwordAwal'] = newPass;
-        });
-        _showToast('Password untuk ${peserta['nama']} berhasil direset ke: $newPass');
+      onPasswordSaved: (newPass) async {
+        if (newPass.length < 6) {
+          AdminUi.pesan(context, 'Password minimal 6 karakter.', error: true);
+          return;
+        }
+        await AdminUi.jalankan(context, () => SuperAdminService.resetPasswordPeserta(peserta['id'] as int, password: newPass));
       },
     );
   }
@@ -164,12 +171,6 @@ class _PesertaMagangPageState extends State<PesertaMagangPage> {
   void dispose() {
     _searchCtrl.dispose();
     super.dispose();
-  }
-
-  void _showToast(String msg) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(msg), duration: const Duration(seconds: 1), behavior: SnackBarBehavior.floating),
-    );
   }
 
   // Filter Data
@@ -181,9 +182,12 @@ class _PesertaMagangPageState extends State<PesertaMagangPage> {
           p['nim'].toString().toLowerCase().contains(query) ||
           p['divisi'].toString().toLowerCase().contains(query);
 
-      final matchesFilter = _selectedFilter == 'Semua Divisi' ||
-          p['divisi'].toString().toLowerCase().contains(_selectedFilter.toLowerCase()) ||
-          p['status'].toString().toLowerCase().contains(_selectedFilter.toLowerCase());
+      final matchesFilter = switch (_selectedFilter) {
+        'Semua Divisi' => true,
+        'Aktif' => p['status'] == 'Sedang Magang',
+        'Belum Ada Akun' => p['punyaAkun'] != true,
+        _ => p['divisi'] == _selectedFilter,
+      };
 
       return matchesQuery && matchesFilter;
     }).toList();
@@ -195,14 +199,13 @@ class _PesertaMagangPageState extends State<PesertaMagangPage> {
 
     return Scaffold(
       backgroundColor: AppColors.scaffoldBackground,
-
-      // AppBar Mobile
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.textDark),
-          onPressed: () {
+      endDrawer: widget.isAdmin
+          ? AdminDashboardWidgets.buildDrawer(context)
+          : AdminKelolaAkunWidgets.buildDrawer(context, currentRoute: 'peserta'),
+      body: Column(
+        children: [
+          AppHeader(
+            onBack: () {
             if (widget.isAdmin) {
               if (Navigator.canPop(context)) {
                 Navigator.pop(context);
@@ -225,53 +228,28 @@ class _PesertaMagangPageState extends State<PesertaMagangPage> {
               );
             }
           },
-        ),
-        title: Row(
-          children: [
-            Image.asset(
-              'assets/logo-pln.png',
-              height: 24,
-              fit: BoxFit.contain,
-            ),
-            const SizedBox(width: 8),
-            Container(
-              height: 18,
-              width: 1,
-              color: const Color(0xFFCBD5E1),
-            ),
-            const SizedBox(width: 8),
-            const Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Peserta Magang',
-                    style: TextStyle(color: AppColors.textDark, fontSize: 15.5, fontWeight: FontWeight.bold),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  Text(
-                    'Kelola data mahasiswa (CRUD), penempatan & akun',
-                    style: TextStyle(color: AppColors.textGrey, fontSize: 10),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-
-      // Konten Utama
-      body: SingleChildScrollView(
-        physics: const BouncingScrollPhysics(),
+            judul: 'Peserta Magang',
+            deskripsi: 'Kelola data mahasiswa (CRUD), penempatan & akun',
+          ),
+          Expanded(
+            child: RefreshIndicator(
+        color: AppColors.adminCyan,
+        onRefresh: _muat,
+        child: SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // 1. Kartu Statistik Atas (4 Kartu)
-            PesertaMagangWidgets.buildStatCards(),
+            PesertaMagangWidgets.buildStatCards(
+              total: _stat('total_peserta'),
+              sedang: _stat('sedang_magang'),
+              akan: _stat('akan_magang'),
+              tanpaAkun: _stat('belum_punya_akun'),
+            ),
+            if (_memuat && _daftarPeserta.isEmpty) AdminUi.memuat(),
+            if (_error != null && _daftarPeserta.isEmpty) AdminUi.gagal(_error!, _muat),
             const SizedBox(height: 16),
 
             // 2. Bar Pencarian & Filter Chip
@@ -279,6 +257,7 @@ class _PesertaMagangPageState extends State<PesertaMagangPage> {
               controller: _searchCtrl,
               selectedFilter: _selectedFilter,
               onFilterChanged: (filter) => setState(() => _selectedFilter = filter),
+              filterList: _filters,
             ),
             const SizedBox(height: 18),
 
@@ -312,7 +291,7 @@ class _PesertaMagangPageState extends State<PesertaMagangPage> {
                   peserta: peserta,
                   onDetail: () => _bukaDetailPeserta(peserta),
                   onEdit: () => _bukaEditPeserta(peserta),
-                  onDelete: () => _konfirmasiHapus(peserta),
+                  onDelete: AdminUi.bolehDihapus(peserta['status'] as String?) ? () => _konfirmasiHapus(peserta) : null,
                   onResetPass: () => _bukaResetPassword(peserta),
                 );
               }),
@@ -321,15 +300,20 @@ class _PesertaMagangPageState extends State<PesertaMagangPage> {
           ],
         ),
       ),
+      ),
+          ),
+        ],
+      ),
 
       // 4. Tombol Tambah Peserta Baru (Floating Action Button)
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: AppColors.adminCyan,
-        onPressed: () {
-          Navigator.push(
+        onPressed: () async {
+          final ok = await Navigator.push<bool>(
             context,
             MaterialPageRoute(builder: (_) => const TambahPesertaPage()),
           );
+          if (ok == true) _muat();
         },
         icon: const Icon(Icons.person_add_alt_1, color: Colors.white, size: 20),
         label: const Text(
@@ -338,30 +322,6 @@ class _PesertaMagangPageState extends State<PesertaMagangPage> {
         ),
       ),
 
-      // 5. Bottom Navigation Bar Mobile
-      bottomNavigationBar: widget.isAdmin
-          ? null
-          : AdminKelolaAkunWidgets.buildBottomNavigationBar(
-              currentIndex: 2,
-              onTap: (index) {
-                if (index == 2) return;
-                Widget target;
-                if (index == 0) {
-                  target = const AdminKelolaAkunPage();
-                } else if (index == 1) {
-                  target = const PembimbingPage();
-                } else {
-                  target = const AdminProfilePage();
-                }
-                Navigator.pushReplacement(
-                  context,
-                  PageRouteBuilder(
-                    pageBuilder: (_, _, _) => target,
-                    transitionDuration: Duration.zero,
-                  ),
-                );
-              },
-            ),
     );
   }
 }

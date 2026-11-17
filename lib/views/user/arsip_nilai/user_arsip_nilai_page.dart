@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
+import '../../../utils/formatters.dart';
 import '../../../constants/app_colors.dart';
-import '../../login/login_page.dart';
+import '../../../models/peserta.dart';
+import '../../../services/api_client.dart';
+import '../../../services/auth_service.dart';
+import '../../../services/peserta_service.dart';
 import '../dashboard/user_dashboard_widgets.dart';
+import '../user_common.dart';
 import 'user_arsip_nilai_widgets.dart';
 
 /// ============================================================================
@@ -9,15 +14,11 @@ import 'user_arsip_nilai_widgets.dart';
 /// FOLDER: lib/views/user/arsip_nilai/
 /// DESKRIPSI:
 /// Halaman Arsip Nilai & Rekapitulasi Evaluasi Peserta Magang (Gambar 6).
+/// Hanya evaluasi berstatus dipublikasikan yang tampil (sama dengan web).
 /// ============================================================================
 
 class UserArsipNilaiPage extends StatefulWidget {
-  final String nama;
-
-  const UserArsipNilaiPage({
-    super.key,
-    this.nama = 'Rian Pratama',
-  });
+  const UserArsipNilaiPage({super.key});
 
   @override
   State<UserArsipNilaiPage> createState() => _UserArsipNilaiPageState();
@@ -26,22 +27,40 @@ class UserArsipNilaiPage extends StatefulWidget {
 class _UserArsipNilaiPageState extends State<UserArsipNilaiPage> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
-  // Data Evaluasi Awal (Bisa kosong sesuai Gambar 6, atau ditampilkan bila ada publikasi)
-  final List<Map<String, dynamic>> _daftarEvaluasi = [];
+  List<Evaluasi>? _daftarEvaluasi;
+  Map<String, dynamic>? _sertifikat;
+  String? _error;
 
-  void _confirmLogout() {
-    Navigator.pushAndRemoveUntil(
-      context,
-      MaterialPageRoute(builder: (_) => const LoginPage()),
-      (route) => false,
-    );
+  @override
+  void initState() {
+    super.initState();
+    _muat();
+  }
+
+  Future<void> _muat() async {
+    try {
+      final (items, _, _, _) = await NilaiService.daftar();
+      Map<String, dynamic>? sertifikat;
+      try {
+        sertifikat = await NilaiService.sertifikat();
+      } on ApiException {
+        sertifikat = null; // daftar nilai tetap tampil walau info sertifikat gagal dimuat
+      }
+      if (!mounted) return;
+      setState(() {
+        _sertifikat = sertifikat;
+        _daftarEvaluasi = items;
+        _error = null;
+      });
+    } on ApiException catch (e) {
+      if (mounted) setState(() => _error = e.message);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final int sesiCount = _daftarEvaluasi.length;
-    final String avgScore = sesiCount > 0 ? '88.5' : '-';
-    final String maxScore = sesiCount > 0 ? '88.5' : '-';
+    final daftar = _daftarEvaluasi ?? [];
+    final adaNilai = daftar.isNotEmpty;
 
     return Scaffold(
       key: _scaffoldKey,
@@ -49,7 +68,7 @@ class _UserArsipNilaiPageState extends State<UserArsipNilaiPage> {
       endDrawer: UserDashboardWidgets.buildDrawer(
         context: context,
         activeRoute: 'arsip_nilai',
-        onLogout: _confirmLogout,
+        onLogout: () => UserUi.keluar(context),
       ),
       body: Column(
         children: [
@@ -58,30 +77,58 @@ class _UserArsipNilaiPageState extends State<UserArsipNilaiPage> {
             context: context,
             scaffoldKey: _scaffoldKey,
             onBack: () => Navigator.pop(context),
-            nama: widget.nama,
+            nama: AuthService.currentUser?.nama ?? '',
           ),
 
           // 2. Konten Scrollable
           Expanded(
-            child: ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                // 3 Kartu Ringkasan Nilai (Sesuai Gambar 6)
-                UserArsipNilaiWidgets.buildSummaryCards(
-                  rataRata: avgScore,
-                  nilaiTertinggi: maxScore,
-                  sesiPublikasi: sesiCount,
-                ),
-                const SizedBox(height: 16),
-
-                // Kondisi: Jika kosong tampilkan Empty State Bintang (Gambar 6)
-                if (_daftarEvaluasi.isEmpty)
-                  UserArsipNilaiWidgets.buildEmptyState()
-                else
-                  ..._daftarEvaluasi.map(
-                    (item) => UserArsipNilaiWidgets.buildEvaluasiCard(data: item),
+            child: RefreshIndicator(
+              color: AppColors.userLimeAccent,
+              backgroundColor: AppColors.userCardBg,
+              onRefresh: _muat,
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.all(16),
+                children: [
+                  // 3 Kartu Ringkasan Nilai (Sesuai Gambar 6)
+                  // Ringkasan sama dengan web: skor akhir, predikat, status mahasiswa
+                  UserArsipNilaiWidgets.buildSummaryCards(
+                    skorAkhir: adaNilai ? Fmt.skor(daftar.first.totalNilai) : '-',
+                    predikat: adaNilai ? 'Grade ${daftar.first.grade}' : '-',
+                    statusMagang: UserUi.alumni ? 'Alumni' : 'Sedang Magang',
                   ),
-              ],
+                  const SizedBox(height: 16),
+
+                  // Kondisi: Jika kosong tampilkan Empty State Bintang (Gambar 6)
+                  if (_daftarEvaluasi == null)
+                    _error != null ? UserUi.gagal(_error!, _muat) : UserUi.memuat()
+                  else if (daftar.isEmpty)
+                    UserArsipNilaiWidgets.buildEmptyState()
+                  else ...[
+                    // Sertifikat magang (diterbitkan admin dari Penilaian Akhir)
+                    if (_sertifikat == null && UserUi.alumni) ...[
+                      UserArsipNilaiWidgets.buildSertifikatMenungguCard(),
+                      const SizedBox(height: 12),
+                    ],
+                    if (_sertifikat != null) ...[
+                      UserArsipNilaiWidgets.buildSertifikatCard(
+                        data: _sertifikat!,
+                        onUnduh: () => UserUi.bukaUrl(context, _sertifikat!['url'] as String),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
+                    // Unduh transkrip nilai PDF (sama dengan web)
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: UserUi.tombolExport(context, pdf: ExportService.nilaiPdf),
+                    ),
+                    const SizedBox(height: 12),
+                    ...daftar.map(
+                      (item) => UserArsipNilaiWidgets.buildEvaluasiCard(data: item),
+                    ),
+                  ],
+                ],
+              ),
             ),
           ),
         ],

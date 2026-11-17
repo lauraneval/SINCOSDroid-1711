@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import '../../constants/app_colors.dart';
+import '../../models/admin.dart';
+import '../../services/admin_service.dart';
+import 'admin_common.dart';
 import 'admin_dashboard_widgets.dart';
 import 'edit_mahasiswa_page.dart';
-import '../login/login_page.dart';
 
 class DetailVerifikasiMahasiswaPage extends StatefulWidget {
   final Map<String, dynamic> mahasiswa;
@@ -20,49 +22,43 @@ class _DetailVerifikasiMahasiswaPageState extends State<DetailVerifikasiMahasisw
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   late Map<String, dynamic> _mhs;
 
-  void _confirmLogout() {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Konfirmasi Keluar'),
-        content: const Text('Apakah Anda yakin ingin keluar?'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Batal')),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              Navigator.pushAndRemoveUntil(
-                context,
-                MaterialPageRoute(builder: (_) => const LoginPage()),
-                (route) => false,
-              );
-            },
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.dangerRed),
-            child: const Text('Keluar', style: TextStyle(color: Colors.white)),
-          ),
-        ],
-      ),
-    );
-  }
+  void _confirmLogout() => AdminUi.keluar(context);
 
-  final List<String> _listPembimbingWithEmail = [
-    'Budi Santoso, S.T. (budi.santoso@pltu.com)',
-    'Kang Cihuy (pembimbing@pltu.com)',
-    'Ahmad Fauzi, M.T. (ahmad.fauzi@pltu.com)',
-    'Siti Rahmawati, S.Kom. (siti.rahma@pltu.com)',
-  ];
-
-  final List<String> _listDivisi = [
-    'SDM & Umum',
-    'Sistem Informasi',
-    'Pemeliharaan & Enjiniring',
-    'Operasi PLTU',
-  ];
+  // Pilihan dari referensi API (id, nama) — hanya pembimbing aktif yang bisa diplot
+  ReferensiAdmin? _ref;
+  List<ItemRef> get _listPembimbingWithEmail => _ref?.pembimbing.where((p) => p.aktif).toList() ?? [];
+  List<ItemRef> get _listDivisi => _ref?.divisi ?? [];
 
   @override
   void initState() {
     super.initState();
     _mhs = Map<String, dynamic>.from(widget.mahasiswa);
+    _segarkan();
+  }
+
+  /// Ambil data terbaru pengajuan + referensi dropdown.
+  Future<void> _segarkan() async {
+    try {
+      final ref = await AdminService.referensi();
+      final p = await AdminService.detail(_mhs['id'] as int);
+      if (!mounted) return;
+      setState(() {
+        _ref = ref;
+        _mhs = AdminUi.mapPengajuan(p);
+      });
+    } catch (_) {
+      // Tetap tampilkan data dari daftar bila gagal memuat ulang
+    }
+  }
+
+  Future<void> _tolakPendaftaran() async {
+    final alasan = await AdminUi.mintaTeks(context, judul: 'Tolak Pendaftaran', tombol: 'Tolak', warna: AppColors.dangerRed, wajib: true);
+    if (alasan == null || !mounted) return;
+    await AdminUi.jalankan(context, () async {
+      final (p, msg) = await AdminService.tolak(_mhs['id'] as int, alasan);
+      if (mounted) setState(() => _mhs = AdminUi.mapPengajuan(p));
+      return msg;
+    });
   }
 
   String _formatDateDisplay(String? dateStr) {
@@ -78,14 +74,23 @@ class _DetailVerifikasiMahasiswaPageState extends State<DetailVerifikasiMahasisw
 
   // Dialog Ploting Pembimbing Sesuai Image 2: "Terima Pendaftaran & Ploting"
   void _bukaModalPloting() {
-    String selectedPembimbing = _listPembimbingWithEmail.firstWhere(
-      (e) => e.contains(_mhs['pembimbing'] ?? 'Budi Santoso'),
-      orElse: () => _listPembimbingWithEmail.first,
-    );
-    String selectedDivisi = _mhs['divisi'] ?? 'SDM & Umum';
-    final tglMulaiCtrl = TextEditingController(text: _mhs['tglMulai'] ?? '2026-10-01');
-    final tglSelesaiCtrl = TextEditingController(text: _mhs['tglSelesai'] ?? '2027-01-31');
-    final catatanCtrl = TextEditingController();
+    if (_ref == null) {
+      AdminUi.pesan(context, 'Data pembimbing sedang dimuat, coba lagi sebentar.', error: true);
+      _segarkan();
+      return;
+    }
+    if (_listPembimbingWithEmail.isEmpty || _listDivisi.isEmpty) {
+      AdminUi.pesan(context, 'Belum ada Pembimbing Lapangan aktif / divisi. Tambahkan lewat Super Admin.', error: true);
+      return;
+    }
+    String selectedPembimbing = '${_listPembimbingWithEmail.firstWhere(
+          (e) => e.id == _mhs['pembimbingId'] || e.nama == _mhs['pembimbing'],
+          orElse: () => _listPembimbingWithEmail.first,
+        ).id}';
+    String selectedDivisi = '${_listDivisi.firstWhere((e) => e.id == _mhs['divisiId'], orElse: () => _listDivisi.first).id}';
+    final tglMulaiCtrl = TextEditingController(text: _mhs['tglMulai'] ?? '');
+    final tglSelesaiCtrl = TextEditingController(text: _mhs['tglSelesai'] ?? '');
+    final catatanCtrl = TextEditingController(text: _mhs['catatanAdmin'] ?? '');
 
     showDialog(
       context: context,
@@ -204,8 +209,8 @@ class _DetailVerifikasiMahasiswaPageState extends State<DetailVerifikasiMahasisw
                         ),
                         items: _listPembimbingWithEmail.map((item) {
                           return DropdownMenuItem(
-                            value: item,
-                            child: Text(item, style: const TextStyle(fontSize: 13), overflow: TextOverflow.ellipsis),
+                            value: '${item.id}',
+                            child: Text(item.nama, style: const TextStyle(fontSize: 13), overflow: TextOverflow.ellipsis),
                           );
                         }).toList(),
                         onChanged: (val) {
@@ -241,7 +246,7 @@ class _DetailVerifikasiMahasiswaPageState extends State<DetailVerifikasiMahasisw
                           ),
                         ),
                         items: _listDivisi.map((item) {
-                          return DropdownMenuItem(value: item, child: Text(item, style: const TextStyle(fontSize: 13)));
+                          return DropdownMenuItem(value: '${item.id}', child: Text(item.nama, style: const TextStyle(fontSize: 13)));
                         }).toList(),
                         onChanged: (val) {
                           if (val != null) setDialogState(() => selectedDivisi = val);
@@ -356,22 +361,30 @@ class _DetailVerifikasiMahasiswaPageState extends State<DetailVerifikasiMahasisw
                           ),
                           const SizedBox(width: 10),
                           ElevatedButton.icon(
-                            onPressed: () {
-                              final cleanPembimbing = selectedPembimbing.split(' (').first;
-                              setState(() {
-                                _mhs['pembimbing'] = cleanPembimbing;
-                                _mhs['divisi'] = selectedDivisi;
-                                _mhs['tglMulai'] = tglMulaiCtrl.text.trim();
-                                _mhs['tglSelesai'] = tglSelesaiCtrl.text.trim();
-                              });
+                            onPressed: () async {
+                              final mulai = DateTime.tryParse(tglMulaiCtrl.text.trim());
+                              final selesai = DateTime.tryParse(tglSelesaiCtrl.text.trim());
+                              if (mulai == null || selesai == null) {
+                                AdminUi.pesan(context, 'Format tanggal harus YYYY-MM-DD (contoh 2026-10-01).', error: true);
+                                return;
+                              }
+                              if (selesai.isBefore(mulai)) {
+                                AdminUi.pesan(context, 'Tanggal selesai tidak boleh sebelum tanggal mulai.', error: true);
+                                return;
+                              }
                               Navigator.pop(ctx);
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('Pendaftaran diterima & pembimbing berhasil di-ploting!'),
-                                  backgroundColor: AppColors.adminCyan,
-                                  behavior: SnackBarBehavior.floating,
-                                ),
-                              );
+                              await AdminUi.jalankan(this.context, () async {
+                                final (p, msg) = await AdminService.terima(
+                                  _mhs['id'] as int,
+                                  pembimbingId: int.parse(selectedPembimbing),
+                                  divisiId: int.parse(selectedDivisi),
+                                  mulai: mulai,
+                                  selesai: selesai,
+                                  catatan: catatanCtrl.text,
+                                );
+                                if (mounted) setState(() => _mhs = AdminUi.mapPengajuan(p));
+                                return msg;
+                              });
                             },
                             icon: const Icon(Icons.check, size: 18),
                             label: const Text('Konfirmasi Terima'),
@@ -403,19 +416,10 @@ class _DetailVerifikasiMahasiswaPageState extends State<DetailVerifikasiMahasisw
         builder: (_) => EditMahasiswaPage(mahasiswa: _mhs),
       ),
     );
-    if (updated != null) {
+    if (updated != null && mounted) {
       setState(() {
         _mhs = updated;
       });
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Data mahasiswa berhasil diperbarui!'),
-            backgroundColor: AppColors.adminCyan,
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-      }
     }
   }
 
@@ -517,26 +521,34 @@ class _DetailVerifikasiMahasiswaPageState extends State<DetailVerifikasiMahasisw
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                             decoration: BoxDecoration(
-                              color: AppColors.activeGreenBg,
+                              color: AdminUi.badgeStatus(_mhs['status'] ?? '').$1,
                               borderRadius: BorderRadius.circular(20),
-                              border: Border.all(color: AppColors.activeGreen.withValues(alpha: 0.3)),
+                              border: Border.all(color: AdminUi.badgeStatus(_mhs['status'] ?? '').$2.withValues(alpha: 0.3)),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(Icons.check_circle_outline, color: AppColors.activeGreen, size: 13),
+                                Icon(Icons.check_circle_outline, color: AdminUi.badgeStatus(_mhs['status'] ?? '').$2, size: 13),
                                 const SizedBox(width: 4),
                                 Text(
-                                  _mhs['status'] ?? 'Sedang Magang',
-                                  style: const TextStyle(
+                                  _mhs['status'] ?? '-',
+                                  style: TextStyle(
                                     fontSize: 11,
                                     fontWeight: FontWeight.bold,
-                                    color: AppColors.activeGreen,
+                                    color: AdminUi.badgeStatus(_mhs['status'] ?? '').$2,
                                   ),
                                 ),
                               ],
                             ),
                           ),
+                          if ((_mhs['alasanPenolakan'] ?? '').toString().isNotEmpty) ...[
+                            const SizedBox(height: 8),
+                            Text('Alasan penolakan: ${_mhs['alasanPenolakan']}', style: const TextStyle(fontSize: 11.5, color: AppColors.dangerRed)),
+                          ],
+                          if ((_mhs['catatanAdmin'] ?? '').toString().isNotEmpty) ...[
+                            const SizedBox(height: 8),
+                            Text('Catatan admin: ${_mhs['catatanAdmin']}', style: const TextStyle(fontSize: 11.5, color: AppColors.textGrey)),
+                          ],
                         ],
                       ),
                     ),
@@ -784,19 +796,31 @@ class _DetailVerifikasiMahasiswaPageState extends State<DetailVerifikasiMahasisw
                       icon: Icons.edit_document,
                       title: 'Surat Pengantar Kampus',
                       status: _mhs['suratPengantar'] ?? 'Belum dilampirkan',
+                      url: _mhs['suratPengantarUrl'],
                     ),
                     const SizedBox(height: 10),
                     _buildDocItemMobile(
                       icon: Icons.description_outlined,
                       title: 'Proposal Magang',
                       status: _mhs['proposal'] ?? 'Belum dilampirkan',
+                      url: _mhs['proposalUrl'],
                     ),
                     const SizedBox(height: 10),
                     _buildDocItemMobile(
                       icon: Icons.badge_outlined,
                       title: 'Curriculum Vitae (CV)',
                       status: _mhs['cv'] ?? 'Belum dilampirkan',
+                      url: _mhs['cvUrl'],
                     ),
+                    if (_mhs['suratBalasanUrl'] != null) ...[
+                      const SizedBox(height: 10),
+                      _buildDocItemMobile(
+                        icon: Icons.mark_email_read_outlined,
+                        title: 'Surat Balasan PLTU',
+                        status: 'Sudah dikirim ke email mahasiswa • ketuk untuk membuka',
+                        url: _mhs['suratBalasanUrl'],
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -840,6 +864,21 @@ class _DetailVerifikasiMahasiswaPageState extends State<DetailVerifikasiMahasisw
                   ),
                 ),
                 const SizedBox(width: 8),
+
+                // Tombol Tolak (hanya selama belum ditolak)
+                if (_mhs['status'] != 'Ditolak') ...[
+                  IconButton(
+                    onPressed: _tolakPendaftaran,
+                    icon: const Icon(Icons.block, size: 20, color: AppColors.dangerRed),
+                    tooltip: 'Tolak Pendaftaran',
+                    style: IconButton.styleFrom(
+                      side: const BorderSide(color: AppColors.dangerRed),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      padding: const EdgeInsets.all(10),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                ],
 
                 // Tombol Plot Pembimbing
                 Expanded(
@@ -954,14 +993,18 @@ class _DetailVerifikasiMahasiswaPageState extends State<DetailVerifikasiMahasisw
     required IconData icon,
     required String title,
     required String status,
+    String? url,
   }) {
-    return Container(
+    return InkWell(
+      onTap: url == null ? null : () => AdminUi.bukaUrl(context, url),
+      borderRadius: BorderRadius.circular(10),
+      child: Container(
       width: double.infinity,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: AppColors.surfaceGrey.withValues(alpha: 0.6),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.cardBorder),
+        border: Border.all(color: url == null ? AppColors.cardBorder : AppColors.adminCyan.withValues(alpha: 0.4)),
       ),
       child: Row(
         children: [
@@ -989,16 +1032,18 @@ class _DetailVerifikasiMahasiswaPageState extends State<DetailVerifikasiMahasisw
                 const SizedBox(height: 2),
                 Text(
                   status,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11.5,
                     fontStyle: FontStyle.italic,
-                    color: AppColors.textGrey,
+                    color: url == null ? AppColors.textGrey : AppColors.adminCyan,
                   ),
                 ),
               ],
             ),
           ),
+          if (url != null) const Icon(Icons.open_in_new, size: 18, color: AppColors.adminCyan),
         ],
+      ),
       ),
     );
   }

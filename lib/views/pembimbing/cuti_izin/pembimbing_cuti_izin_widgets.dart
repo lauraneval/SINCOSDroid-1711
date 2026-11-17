@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../common/app_header_bar.dart';
 
 /// Kumpulan widget modular untuk menu Cuti & Izin Bimbingan (Gambar 4).
 class PembimbingCutiIzinWidgets {
@@ -25,80 +26,12 @@ class PembimbingCutiIzinWidgets {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                IconButton(
-                  icon: const Icon(Icons.arrow_back, color: Color(0xFF1E293B), size: 20),
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
-                  tooltip: 'Kembali',
-                  onPressed: onBack,
-                ),
-                const SizedBox(width: 8),
-                Image.asset(
-                  'assets/logo-pln.png',
-                  height: 24,
-                  fit: BoxFit.contain,
-                ),
-                const Spacer(),
-
-                // Profil Badge
-                Flexible(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF1F5F9),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: const Color(0xFFE2E8F0)),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        CircleAvatar(
-                          radius: 12,
-                          backgroundColor: const Color(0xFF00A2B9),
-                          child: Text(
-                            nama.isNotEmpty ? nama[0].toUpperCase() : 'K',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        Flexible(
-                          child: Text(
-                            nama,
-                            style: const TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF1E293B),
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 4),
-
-                IconButton(
-                  icon: const Icon(Icons.menu, color: Color(0xFF1E293B), size: 22),
-                  tooltip: 'Menu Pembimbing',
-                  padding: const EdgeInsets.all(6),
-                  constraints: const BoxConstraints(),
-                  onPressed: () => scaffoldKey.currentState?.openEndDrawer(),
-                ),
-              ],
-            ),
+            AppHeaderBar(onBack: onBack),
             const SizedBox(height: 12),
 
             // Judul & Subtitle Sesuai Gambar 4
             const Text(
-              'Pengajuan Cuti & Izin Bimbingan',
+              'Ketidakhadiran Bimbingan',
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
