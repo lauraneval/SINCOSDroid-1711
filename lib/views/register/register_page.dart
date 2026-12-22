@@ -28,7 +28,6 @@ class _RegisterPageState extends State<RegisterPage> {
   final _jurusanController = TextEditingController();
   final _asalKampusFocus = FocusNode();
   final _jurusanFocus = FocusNode();
-  int? _divisiTujuan;
   DateTime? _tanggalMulai;
   DateTime? _tanggalSelesai;
 
@@ -221,7 +220,6 @@ class _RegisterPageState extends State<RegisterPage> {
         _jenisKelamin == null ||
         _asalKampusController.text.trim().isEmpty ||
         _jurusanController.text.trim().isEmpty ||
-        _divisiTujuan == null ||
         _tanggalMulai == null ||
         _tanggalSelesai == null) {
       _pesan('Mohon lengkapi seluruh data bertanda bintang (*)');
@@ -256,7 +254,6 @@ class _RegisterPageState extends State<RegisterPage> {
         namaUniversitas: _asalKampusController.text,
         jurusanId: PendaftaranService.cariId(ref.jurusan, _jurusanController.text),
         namaJurusan: _jurusanController.text,
-        divisiId: _divisiTujuan!,
         tanggalMulai: _tanggalMulai!,
         tanggalSelesai: _tanggalSelesai!,
         cv: _cv!,
@@ -563,7 +560,8 @@ class _RegisterPageState extends State<RegisterPage> {
                             icon: Icons.account_balance_outlined,
                             title: '2. Asal Institusi & Rencana Penempatan',
                             subtitle:
-                                'Tentukan asal perguruan tinggi / sekolah, program studi, dan divisi yang dituju.',
+                                'Tentukan asal perguruan tinggi / sekolah, program studi, dan rencana jadwal magang. '
+                                'Penempatan bidang/divisi akan ditentukan oleh pihak PLTU Adipala.',
                           ),
                           const SizedBox(height: 20),
 
@@ -598,34 +596,6 @@ class _RegisterPageState extends State<RegisterPage> {
                           ),
                           const SizedBox(height: 16),
 
-                          // Divisi Penempatan yang Dituju
-                          RegisterWidgets.buildLabel(
-                            'Divisi Penempatan yang Dituju',
-                            isRequired: true,
-                          ),
-                          DropdownButtonFormField<int>(
-                            initialValue: _divisiTujuan,
-                            isExpanded: true,
-                            decoration: RegisterWidgets.inputDecoration(
-                              hint: _referensi == null
-                                  ? 'Memuat daftar divisi...'
-                                  : 'Pilih divisi tujuan di PLTU Adipala',
-                            ).copyWith(errorText: _err('divisi_id')),
-                            items: (_referensi?.divisi ?? const <OpsiPendaftaran>[]).map((item) {
-                              return DropdownMenuItem<int>(
-                                value: item.id,
-                                child: Text(
-                                  item.nama,
-                                  style: const TextStyle(fontSize: 13),
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              );
-                            }).toList(),
-                            onChanged: (val) => setState(() {
-                              _divisiTujuan = val;
-                              _errors.remove('divisi_id');
-                            }),
-                          ),
                           if (_errorReferensi != null)
                             Padding(
                               padding: const EdgeInsets.only(top: 6),
@@ -641,9 +611,6 @@ class _RegisterPageState extends State<RegisterPage> {
                                 ],
                               ),
                             ),
-                          RegisterWidgets.buildHelperText(
-                            'Pilih divisi yang paling relevan dengan bidang keahlian atau topik penelitian Anda.',
-                          ),
                           const SizedBox(height: 16),
 
                           // Tanggal Mulai & Tanggal Selesai

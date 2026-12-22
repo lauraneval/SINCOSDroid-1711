@@ -87,7 +87,9 @@ class _DetailVerifikasiMahasiswaPageState extends State<DetailVerifikasiMahasisw
           (e) => e.id == _mhs['pembimbingId'] || e.nama == _mhs['pembimbing'],
           orElse: () => _listPembimbingWithEmail.first,
         ).id}';
-    String selectedDivisi = '${_listDivisi.firstWhere((e) => e.id == _mhs['divisiId'], orElse: () => _listDivisi.first).id}';
+    // Divisi tidak lagi dipilih pendaftar (revisi web 17 Des) → bila kosong, admin wajib memilih sendiri.
+    String? selectedDivisi = _listDivisi.any((e) => e.id == _mhs['divisiId']) ? '${_mhs['divisiId']}' : null;
+    String? errorDivisi;
     final tglMulaiCtrl = TextEditingController(text: _mhs['tglMulai'] ?? '');
     final tglSelesaiCtrl = TextEditingController(text: _mhs['tglSelesai'] ?? '');
     final catatanCtrl = TextEditingController(text: _mhs['catatanAdmin'] ?? '');
@@ -233,7 +235,9 @@ class _DetailVerifikasiMahasiswaPageState extends State<DetailVerifikasiMahasisw
                       DropdownButtonFormField<String>(
                         initialValue: selectedDivisi,
                         isExpanded: true,
+                        hint: const Text('-- Pilih Divisi Penempatan --', style: TextStyle(fontSize: 13)),
                         decoration: InputDecoration(
+                          errorText: errorDivisi,
                           contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
                           enabledBorder: OutlineInputBorder(
@@ -249,7 +253,12 @@ class _DetailVerifikasiMahasiswaPageState extends State<DetailVerifikasiMahasisw
                           return DropdownMenuItem(value: '${item.id}', child: Text(item.nama, style: const TextStyle(fontSize: 13)));
                         }).toList(),
                         onChanged: (val) {
-                          if (val != null) setDialogState(() => selectedDivisi = val);
+                          if (val != null) {
+                            setDialogState(() {
+                              selectedDivisi = val;
+                              errorDivisi = null;
+                            });
+                          }
                         },
                       ),
                       const SizedBox(height: 14),
@@ -362,6 +371,10 @@ class _DetailVerifikasiMahasiswaPageState extends State<DetailVerifikasiMahasisw
                           const SizedBox(width: 10),
                           ElevatedButton.icon(
                             onPressed: () async {
+                              if (selectedDivisi == null) {
+                                setDialogState(() => errorDivisi = 'Pilih divisi penempatan magang terlebih dahulu.');
+                                return;
+                              }
                               final mulai = DateTime.tryParse(tglMulaiCtrl.text.trim());
                               final selesai = DateTime.tryParse(tglSelesaiCtrl.text.trim());
                               if (mulai == null || selesai == null) {
@@ -377,7 +390,7 @@ class _DetailVerifikasiMahasiswaPageState extends State<DetailVerifikasiMahasisw
                                 final (p, msg) = await AdminService.terima(
                                   _mhs['id'] as int,
                                   pembimbingId: int.parse(selectedPembimbing),
-                                  divisiId: int.parse(selectedDivisi),
+                                  divisiId: int.parse(selectedDivisi!),
                                   mulai: mulai,
                                   selesai: selesai,
                                   catatan: catatanCtrl.text,

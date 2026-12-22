@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../user/user_common.dart';
 
 class RegisterWidgets {
   /// Header Atas: Tombol Back, Logo PLN Indonesia Power, dan Tombol "Masuk"
@@ -21,6 +22,27 @@ class RegisterWidgets {
             fit: BoxFit.contain,
           ),
           const Spacer(),
+          // Tombol "Tanya Kami" (chatbot FAQ publik, sama dengan widget chatbot di halaman pengajuan web)
+          InkWell(
+            onTap: () => UserUi.tampilkanChatbot(context),
+            borderRadius: BorderRadius.circular(16),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: const Color(0xFF00A2B9),
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.smart_toy_outlined, color: Colors.white, size: 14),
+                  SizedBox(width: 5),
+                  Text('Tanya Kami', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
           // Tombol responsif dengan FittedBox agar bebas overflow di semua ukuran layar HP
           Flexible(
             child: FittedBox(
