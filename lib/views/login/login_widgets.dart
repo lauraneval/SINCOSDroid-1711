@@ -2,17 +2,13 @@ import 'package:flutter/material.dart';
 import '../user/user_common.dart';
 
 class LoginWidgets {
-  /// Banner identitas unit & sistem dari sisi hero web
   static Widget buildHeroBanner(BuildContext context) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16.0),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [
-            Color(0xFF0B253A),
-            Color(0xFF0F4765),
-          ],
+          colors: [Color(0xFF0B253A), Color(0xFF0F4765)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -34,7 +30,7 @@ class LoginWidgets {
                 width: 3.5,
                 height: 16,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFACC15), // Garis kuning aksen PLN
+                  color: const Color(0xFFFACC15),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -76,7 +72,6 @@ class LoginWidgets {
     );
   }
 
-  /// Label Field Form (persis style web: Email atau NIM, Password)
   static Widget buildLabel(String text) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 6.0),
@@ -85,13 +80,12 @@ class LoginWidgets {
         style: const TextStyle(
           fontSize: 13,
           fontWeight: FontWeight.w600,
-          color: Color(0xFF1E293B), // Slate-800
+          color: Color(0xFF1E293B),
         ),
       ),
     );
   }
 
-  /// Desain Kotak Input berlatar belakang biru muda lembut (#EEF6FF)
   static InputDecoration inputDecoration({
     required String hint,
     IconData? suffixIcon,
@@ -99,13 +93,11 @@ class LoginWidgets {
   }) {
     return InputDecoration(
       filled: true,
-      fillColor: const Color(0xFFEEF6FF), // Warna biru muda sesuai gambar
+      fillColor: const Color(0xFFEEF6FF),
       hintText: hint,
-      hintStyle: const TextStyle(
-        color: Color(0xFF94A3B8),
-        fontSize: 13,
-      ),
-      suffixIcon: suffixWidget ??
+      hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
+      suffixIcon:
+          suffixWidget ??
           (suffixIcon != null
               ? Icon(suffixIcon, color: const Color(0xFF64748B), size: 20)
               : null),
@@ -125,16 +117,10 @@ class LoginWidgets {
     );
   }
 
-  /// Divider dengan teks di tengah: "Belum terdaftar sebagai peserta?"
   static Widget buildDividerWithText(String text) {
     return Row(
       children: [
-        const Expanded(
-          child: Divider(
-            color: Color(0xFFE2E8F0),
-            thickness: 1,
-          ),
-        ),
+        const Expanded(child: Divider(color: Color(0xFFE2E8F0), thickness: 1)),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8.0),
           child: Text(
@@ -146,16 +132,13 @@ class LoginWidgets {
             ),
           ),
         ),
-        const Expanded(
-          child: Divider(
-            color: Color(0xFFE2E8F0),
-            thickness: 1,
-          ),
-        ),
+        const Expanded(child: Divider(color: Color(0xFFE2E8F0), thickness: 1)),
       ],
     );
   }
 
-  /// Tombol "Tanya Kami": FAQ dari database lewat API publik /api/chatbot (sama dengan chatbot web untuk tamu).
-  static void showTanyaKamiBottomSheet(BuildContext context) => UserUi.tampilkanChatbot(context);
+  /// "Tanya Kami" button: FAQ from the database through the public /api/chatbot
+  /// endpoint, the same content guests see on the web.
+  static void showTanyaKamiBottomSheet(BuildContext context) =>
+      UserUi.tampilkanChatbot(context);
 }

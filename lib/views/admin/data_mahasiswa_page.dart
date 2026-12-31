@@ -19,7 +19,7 @@ class DataMahasiswaPage extends StatefulWidget {
 class _DataMahasiswaPageState extends State<DataMahasiswaPage> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
-  // Filter Controllers & States (nilai '' = semua)
+  // Filter state ('' means all).
   final _searchCtrl = TextEditingController();
   String _selectedJurusan = '';
   String _selectedUniversitas = '';
@@ -32,12 +32,24 @@ class _DataMahasiswaPageState extends State<DataMahasiswaPage> {
   String _selectedUrutan = 'terbaru';
 
   ReferensiAdmin? _ref;
-  List<(String, String)> _opsi(List<ItemRef>? data, String semua) => [('', semua), ...?data?.map((e) => ('${e.id}', e.nama))];
-  List<(String, String)> get _listJurusan => _opsi(_ref?.jurusan, 'Semua Jurusan');
-  List<(String, String)> get _listUniversitas => _opsi(_ref?.universitas, 'Semua Universitas');
+  List<(String, String)> _opsi(List<ItemRef>? data, String semua) => [
+    ('', semua),
+    ...?data?.map((e) => ('${e.id}', e.nama)),
+  ];
+  List<(String, String)> get _listJurusan =>
+      _opsi(_ref?.jurusan, 'Semua Jurusan');
+  List<(String, String)> get _listUniversitas =>
+      _opsi(_ref?.universitas, 'Semua Universitas');
   List<(String, String)> get _listDivisi => _opsi(_ref?.divisi, 'Semua Divisi');
-  final List<(String, String)> _listJenisKelamin = const [('', 'Semua Jenis Kelamin'), ('Laki-laki', 'Laki-laki'), ('Perempuan', 'Perempuan')];
-  List<(String, String)> get _listTahun => [('', 'Semua Tahun'), for (var t = DateTime.now().year + 1; t >= 2023; t--) ('$t', '$t')];
+  final List<(String, String)> _listJenisKelamin = const [
+    ('', 'Semua Jenis Kelamin'),
+    ('Laki-laki', 'Laki-laki'),
+    ('Perempuan', 'Perempuan'),
+  ];
+  List<(String, String)> get _listTahun => [
+    ('', 'Semua Tahun'),
+    for (var t = DateTime.now().year + 1; t >= 2023; t--) ('$t', '$t'),
+  ];
   final List<(String, String)> _listStatus = const [
     ('', 'Semua Status'),
     ('Menunggu Verifikasi', 'Menunggu Verifikasi'),
@@ -55,7 +67,6 @@ class _DataMahasiswaPageState extends State<DataMahasiswaPage> {
     ('selesai_desc', 'Tanggal Selesai (Terlama)'),
   ];
 
-  // Data List Mahasiswa dari API (Map agar tampilan tabel tidak berubah)
   final List<Map<String, dynamic>> _mahasiswaList = [];
   int _page = 1;
   int _total = 0;
@@ -71,17 +82,19 @@ class _DataMahasiswaPageState extends State<DataMahasiswaPage> {
   }
 
   Map<String, dynamic> get _filter => {
-        'search': _searchCtrl.text.trim(),
-        'jurusan_id': _selectedJurusan,
-        'universitas_id': _selectedUniversitas,
-        'divisi_id': _selectedDivisi,
-        'jenis_kelamin': _selectedJenisKelamin,
-        'tahun': _selectedTahun,
-        'status': _selectedStatus,
-        'sort': _selectedUrutan,
-        if (_tglMasuk != null) 'tanggal_mulai': DateFormat('yyyy-MM-dd').format(_tglMasuk!),
-        if (_tglSelesai != null) 'tanggal_selesai': DateFormat('yyyy-MM-dd').format(_tglSelesai!),
-      };
+    'search': _searchCtrl.text.trim(),
+    'jurusan_id': _selectedJurusan,
+    'universitas_id': _selectedUniversitas,
+    'divisi_id': _selectedDivisi,
+    'jenis_kelamin': _selectedJenisKelamin,
+    'tahun': _selectedTahun,
+    'status': _selectedStatus,
+    'sort': _selectedUrutan,
+    if (_tglMasuk != null)
+      'tanggal_mulai': DateFormat('yyyy-MM-dd').format(_tglMasuk!),
+    if (_tglSelesai != null)
+      'tanggal_selesai': DateFormat('yyyy-MM-dd').format(_tglSelesai!),
+  };
 
   Future<void> _muat({bool lanjut = false}) async {
     setState(() {
@@ -182,17 +195,26 @@ class _DataMahasiswaPageState extends State<DataMahasiswaPage> {
     final ok = await AdminUi.konfirmasi(
       context,
       judul: 'Hapus Data Mahasiswa?',
-      isi: 'Seluruh arsip ${mhs['nama']} akan TERHAPUS PERMANEN: pengajuan, akun, presensi, logbook, ketidakhadiran, aduan, nilai, dan berkas. '
-            'Riwayat ini tidak akan muncul lagi di rekap/statistik.\n\n'
-            'Peserta yang sudah selesai magang otomatis berstatus Alumni dan arsipnya tetap tersimpan — tidak perlu dihapus. '
-            'Jika hanya salah input, gunakan Edit. Hapus hanya untuk data yang benar-benar keliru/ganda.',
+      isi:
+          'Seluruh arsip ${mhs['nama']} akan TERHAPUS PERMANEN: pengajuan, akun, presensi, logbook, ketidakhadiran, aduan, nilai, dan berkas. '
+          'Riwayat ini tidak akan muncul lagi di rekap/statistik.\n\n'
+          'Peserta yang sudah selesai magang otomatis berstatus Alumni dan arsipnya tetap tersimpan — tidak perlu dihapus. '
+          'Jika hanya salah input, gunakan Edit. Hapus hanya untuk data yang benar-benar keliru/ganda.',
       tombol: 'Hapus',
     );
     if (!ok || !mounted) return;
-    if (await AdminUi.jalankan(context, () => AdminService.hapusMahasiswa(mhs['id'] as int))) _muat();
+    if (await AdminUi.jalankan(
+      context,
+      () => AdminService.hapusMahasiswa(mhs['id'] as int),
+    )) {
+      _muat();
+    }
   }
 
-  Future<void> _lihatDetailMahasiswa(Map<String, dynamic> mhs, int index) async {
+  Future<void> _lihatDetailMahasiswa(
+    Map<String, dynamic> mhs,
+    int index,
+  ) async {
     final updated = await Navigator.push<Map<String, dynamic>>(
       context,
       MaterialPageRoute(
@@ -216,10 +238,12 @@ class _DataMahasiswaPageState extends State<DataMahasiswaPage> {
     return Scaffold(
       key: _scaffoldKey,
       backgroundColor: AppColors.scaffoldBackground,
-      endDrawer: AdminDashboardWidgets.buildDrawer(context, currentRoute: 'data_mahasiswa'),
+      endDrawer: AdminDashboardWidgets.buildDrawer(
+        context,
+        currentRoute: 'data_mahasiswa',
+      ),
       body: Column(
         children: [
-          // TopBar dengan Logo PLN Indonesia Power (Sesuai Dashboard)
           AdminDashboardWidgets.buildHeader(
             context: context,
             onLogoutTap: _confirmLogout,
@@ -230,7 +254,6 @@ class _DataMahasiswaPageState extends State<DataMahasiswaPage> {
             onBackTap: () => Navigator.pop(context),
           ),
 
-          // Konten Scrollable
           Expanded(
             child: RefreshIndicator(
               color: AppColors.adminCyan,
@@ -241,11 +264,9 @@ class _DataMahasiswaPageState extends State<DataMahasiswaPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // CARD 1: Filter Data Mahasiswa (Sesuai Image 2)
                     _buildFilterCard(),
                     const SizedBox(height: 20),
 
-                    // CARD 2: Tabel Data Mahasiswa (Sesuai Image 2)
                     _buildDataTableCard(filtered),
                     const SizedBox(height: 30),
                   ],
@@ -276,7 +297,6 @@ class _DataMahasiswaPageState extends State<DataMahasiswaPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Filter Header
           Row(
             children: [
               Container(
@@ -285,7 +305,11 @@ class _DataMahasiswaPageState extends State<DataMahasiswaPage> {
                   color: AppColors.adminCyanLight,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(Icons.filter_alt_outlined, color: AppColors.adminCyan, size: 20),
+                child: const Icon(
+                  Icons.filter_alt_outlined,
+                  color: AppColors.adminCyan,
+                  size: 20,
+                ),
               ),
               const SizedBox(width: 12),
               const Expanded(
@@ -302,10 +326,7 @@ class _DataMahasiswaPageState extends State<DataMahasiswaPage> {
                     ),
                     Text(
                       'Gunakan filter untuk mencari data mahasiswa berdasarkan kriteria tertentu.',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: Color(0xFF64748B),
-                      ),
+                      style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
                     ),
                   ],
                 ),
@@ -314,7 +335,6 @@ class _DataMahasiswaPageState extends State<DataMahasiswaPage> {
           ),
           const SizedBox(height: 16),
 
-          // Baris 1: Pencarian
           _buildTextField(
             label: 'Pencarian',
             hint: 'Nama / NIM...',
@@ -322,7 +342,6 @@ class _DataMahasiswaPageState extends State<DataMahasiswaPage> {
           ),
           const SizedBox(height: 12),
 
-          // Baris 2: Jurusan & Universitas
           _buildDropdownField(
             label: 'Jurusan',
             value: _selectedJurusan,
@@ -338,7 +357,6 @@ class _DataMahasiswaPageState extends State<DataMahasiswaPage> {
           ),
           const SizedBox(height: 12),
 
-          // Baris 3: Divisi & Jenis Kelamin
           _buildDropdownField(
             label: 'Divisi',
             value: _selectedDivisi,
@@ -354,7 +372,6 @@ class _DataMahasiswaPageState extends State<DataMahasiswaPage> {
           ),
           const SizedBox(height: 12),
 
-          // Baris 4: Tanggal Masuk & Tanggal Selesai
           _buildDatePickerField(
             label: 'Tanggal Masuk',
             date: _tglMasuk,
@@ -368,7 +385,6 @@ class _DataMahasiswaPageState extends State<DataMahasiswaPage> {
           ),
           const SizedBox(height: 12),
 
-          // Baris 5: Tahun, Status Magang & Urutkan
           _buildDropdownField(
             label: 'Tahun',
             value: _selectedTahun,
@@ -391,7 +407,6 @@ class _DataMahasiswaPageState extends State<DataMahasiswaPage> {
           ),
           const SizedBox(height: 20),
 
-          // Tombol Reset & Terapkan Filter
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
@@ -402,8 +417,13 @@ class _DataMahasiswaPageState extends State<DataMahasiswaPage> {
                 style: OutlinedButton.styleFrom(
                   foregroundColor: const Color(0xFF475569),
                   side: const BorderSide(color: Color(0xFFCBD5E1)),
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                 ),
               ),
               const SizedBox(width: 10),
@@ -414,8 +434,13 @@ class _DataMahasiswaPageState extends State<DataMahasiswaPage> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.adminCyan,
                   foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 12,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                 ),
               ),
             ],
@@ -443,7 +468,6 @@ class _DataMahasiswaPageState extends State<DataMahasiswaPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header Card Tabel dengan Tombol Tambah & Ekspor
           Wrap(
             alignment: WrapAlignment.spaceBetween,
             crossAxisAlignment: WrapCrossAlignment.center,
@@ -473,173 +497,225 @@ class _DataMahasiswaPageState extends State<DataMahasiswaPage> {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-              // Tombol Tambah Siswa (Teal)
-              ElevatedButton.icon(
-                onPressed: () async {
-                  final newMhs = await Navigator.push<Map<String, dynamic>>(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const TambahMahasiswaPage(),
+                  ElevatedButton.icon(
+                    onPressed: () async {
+                      final newMhs = await Navigator.push<Map<String, dynamic>>(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const TambahMahasiswaPage(),
+                        ),
+                      );
+                      if (!mounted) return;
+                      if (newMhs != null) {
+                        _ref =
+                            null; // newly added universities, majors and divisions also appear in the filters
+                        _muat();
+                      }
+                    },
+                    icon: const Icon(Icons.person_add_alt_1, size: 15),
+                    label: const Text(
+                      'Tambah Siswa',
+                      style: TextStyle(fontSize: 12),
                     ),
-                  );
-                  if (!mounted) return;
-                  if (newMhs != null) {
-                    _ref = null; // universitas/jurusan/divisi baru ikut muncul di filter
-                    _muat();
-                  }
-                },
-                icon: const Icon(Icons.person_add_alt_1, size: 15),
-                label: const Text('Tambah Siswa', style: TextStyle(fontSize: 12)),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.adminCyan,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                ),
-              ),
-              const SizedBox(width: 8),
-              // Tombol Ekspor Data (Kuning Amber)
-              ElevatedButton.icon(
-                onPressed: () => AdminUi.pesan(context, 'Ekspor Excel tersedia di versi web (menu Data Mahasiswa → Export).'),
-                icon: const Icon(Icons.file_download_outlined, size: 15),
-                label: const Text('Ekspor Data', style: TextStyle(fontSize: 12)),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFEAB308),
-                  foregroundColor: const Color(0xFF78350F),
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.adminCyan,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  ElevatedButton.icon(
+                    onPressed: () => AdminUi.pesan(
+                      context,
+                      'Ekspor Excel tersedia di versi web (menu Data Mahasiswa → Export).',
+                    ),
+                    icon: const Icon(Icons.file_download_outlined, size: 15),
+                    label: const Text(
+                      'Ekspor Data',
+                      style: TextStyle(fontSize: 12),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFFEAB308),
+                      foregroundColor: const Color(0xFF78350F),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
-        ],
-      ),
-      const SizedBox(height: 16),
+          const SizedBox(height: 16),
 
           if (_memuat && _mahasiswaList.isEmpty) AdminUi.memuat(),
-          if (_error != null && _mahasiswaList.isEmpty) AdminUi.gagal(_error!, _muat),
-          if (!_memuat && _error == null && _mahasiswaList.isEmpty) AdminUi.kosong('Tidak ada data mahasiswa yang cocok dengan filter.'),
-
-          // Tabel Scrollable Horizontal
-          if (_mahasiswaList.isNotEmpty) SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: DataTable(
-              headingRowColor: WidgetStateProperty.all(const Color(0xFFF8FAFC)),
-              horizontalMargin: 12,
-              columnSpacing: 18,
-              headingTextStyle: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF475569),
-              ),
-              dataTextStyle: const TextStyle(
-                fontSize: 12,
-                color: Color(0xFF1E293B),
-              ),
-              columns: const [
-                DataColumn(label: Text('No')),
-                DataColumn(label: Text('NIM')),
-                DataColumn(label: Text('Nama Lengkap')),
-                DataColumn(label: Text('Jenis Kelamin')),
-                DataColumn(label: Text('Universitas')),
-                DataColumn(label: Text('Jurusan')),
-                DataColumn(label: Text('Divisi')),
-                DataColumn(label: Text('Pembimbing Lapangan')),
-                DataColumn(label: Text('Periode Magang')),
-                DataColumn(label: Text('Status')),
-                DataColumn(label: Text('Aksi')),
-              ],
-              rows: items.asMap().entries.map((entry) {
-                final index = entry.key;
-                final mhs = entry.value;
-                return DataRow(
-                  cells: [
-                    DataCell(Text('${index + 1}')),
-                    DataCell(Text(mhs['nim'] ?? '')),
-                    DataCell(Text(
-                      mhs['nama'] ?? '',
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                    )),
-                    DataCell(Text(mhs['jenisKelamin'] ?? '')),
-                    DataCell(Text(mhs['universitas'] ?? '')),
-                    DataCell(Text(mhs['jurusan'] ?? '')),
-                    DataCell(Text(mhs['divisi'] ?? '')),
-                    DataCell(Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(Icons.person, color: AppColors.adminCyan, size: 16),
-                        const SizedBox(width: 4),
-                        Text(
-                          mhs['pembimbing'] ?? '',
-                          style: const TextStyle(
-                            color: AppColors.adminCyan,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ],
-                    )),
-                    DataCell(Text(mhs['periode'] ?? '')),
-                    DataCell(Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: AdminUi.badgeStatus(mhs['status'] ?? '').$1,
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Text(
-                        mhs['status'] ?? '-',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          color: AdminUi.badgeStatus(mhs['status'] ?? '').$2,
-                        ),
-                      ),
-                    )),
-                    DataCell(Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        // Tombol Lihat Detail (Eye Icon dalam kotak biru muda)
-                        InkWell(
-                          onTap: () => _lihatDetailMahasiswa(mhs, index),
-                          borderRadius: BorderRadius.circular(6),
-                          child: Container(
-                            padding: const EdgeInsets.all(6),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFE0F2FE),
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: const Icon(Icons.visibility_outlined, color: Color(0xFF0284C7), size: 16),
-                          ),
-                        ),
-                        // Tombol Hapus — hanya untuk pengajuan yang belum berjalan (arsip magang dilindungi)
-                        if (AdminUi.bolehDihapus(mhs['status'] as String?)) ...[
-                          const SizedBox(width: 6),
-                          InkWell(
-                            onTap: () => _hapusMahasiswa(index),
-                            borderRadius: BorderRadius.circular(6),
-                            child: Container(
-                              padding: const EdgeInsets.all(6),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFFEE2E2),
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: const Icon(Icons.delete_outline, color: Color(0xFFDC2626), size: 16),
-                            ),
-                          ),
-                        ],
-                      ],
-                    )),
-                  ],
-                );
-              }).toList(),
+          if (_error != null && _mahasiswaList.isEmpty)
+            AdminUi.gagal(_error!, _muat),
+          if (!_memuat && _error == null && _mahasiswaList.isEmpty)
+            AdminUi.kosong(
+              'Tidak ada data mahasiswa yang cocok dengan filter.',
             ),
-          ),
+
+          if (_mahasiswaList.isNotEmpty)
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: DataTable(
+                headingRowColor: WidgetStateProperty.all(
+                  const Color(0xFFF8FAFC),
+                ),
+                horizontalMargin: 12,
+                columnSpacing: 18,
+                headingTextStyle: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF475569),
+                ),
+                dataTextStyle: const TextStyle(
+                  fontSize: 12,
+                  color: Color(0xFF1E293B),
+                ),
+                columns: const [
+                  DataColumn(label: Text('No')),
+                  DataColumn(label: Text('NIM')),
+                  DataColumn(label: Text('Nama Lengkap')),
+                  DataColumn(label: Text('Jenis Kelamin')),
+                  DataColumn(label: Text('Universitas')),
+                  DataColumn(label: Text('Jurusan')),
+                  DataColumn(label: Text('Divisi')),
+                  DataColumn(label: Text('Pembimbing Lapangan')),
+                  DataColumn(label: Text('Periode Magang')),
+                  DataColumn(label: Text('Status')),
+                  DataColumn(label: Text('Aksi')),
+                ],
+                rows: items.asMap().entries.map((entry) {
+                  final index = entry.key;
+                  final mhs = entry.value;
+                  return DataRow(
+                    cells: [
+                      DataCell(Text('${index + 1}')),
+                      DataCell(Text(mhs['nim'] ?? '')),
+                      DataCell(
+                        Text(
+                          mhs['nama'] ?? '',
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                      DataCell(Text(mhs['jenisKelamin'] ?? '')),
+                      DataCell(Text(mhs['universitas'] ?? '')),
+                      DataCell(Text(mhs['jurusan'] ?? '')),
+                      DataCell(Text(mhs['divisi'] ?? '')),
+                      DataCell(
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.person,
+                              color: AppColors.adminCyan,
+                              size: 16,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              mhs['pembimbing'] ?? '',
+                              style: const TextStyle(
+                                color: AppColors.adminCyan,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      DataCell(Text(mhs['periode'] ?? '')),
+                      DataCell(
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AdminUi.badgeStatus(mhs['status'] ?? '').$1,
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            mhs['status'] ?? '-',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              color: AdminUi.badgeStatus(
+                                mhs['status'] ?? '',
+                              ).$2,
+                            ),
+                          ),
+                        ),
+                      ),
+                      DataCell(
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            InkWell(
+                              onTap: () => _lihatDetailMahasiswa(mhs, index),
+                              borderRadius: BorderRadius.circular(6),
+                              child: Container(
+                                padding: const EdgeInsets.all(6),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFE0F2FE),
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: const Icon(
+                                  Icons.visibility_outlined,
+                                  color: Color(0xFF0284C7),
+                                  size: 16,
+                                ),
+                              ),
+                            ),
+                            // Delete is only offered before the internship starts (internship archives are protected).
+                            if (AdminUi.bolehDihapus(
+                              mhs['status'] as String?,
+                            )) ...[
+                              const SizedBox(width: 6),
+                              InkWell(
+                                onTap: () => _hapusMahasiswa(index),
+                                borderRadius: BorderRadius.circular(6),
+                                child: Container(
+                                  padding: const EdgeInsets.all(6),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFFEE2E2),
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: const Icon(
+                                    Icons.delete_outline,
+                                    color: Color(0xFFDC2626),
+                                    size: 16,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ],
+                  );
+                }).toList(),
+              ),
+            ),
           if (_adaLagi)
             Center(
               child: TextButton.icon(
                 onPressed: _memuat ? null : () => _muat(lanjut: true),
                 icon: const Icon(Icons.expand_more, size: 18),
                 label: Text(_memuat ? 'Memuat...' : 'Muat lebih banyak'),
-                style: TextButton.styleFrom(foregroundColor: AppColors.adminCyan),
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.adminCyan,
+                ),
               ),
             ),
         ],
@@ -657,7 +733,11 @@ class _DataMahasiswaPageState extends State<DataMahasiswaPage> {
       children: [
         Text(
           label,
-          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF334155)),
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.bold,
+            color: Color(0xFF334155),
+          ),
         ),
         const SizedBox(height: 6),
         TextField(
@@ -666,7 +746,10 @@ class _DataMahasiswaPageState extends State<DataMahasiswaPage> {
           decoration: InputDecoration(
             hintText: hint,
             hintStyle: const TextStyle(fontSize: 12, color: Color(0xFF94A3B8)),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 12,
+            ),
             filled: true,
             fillColor: Colors.white,
             border: OutlineInputBorder(
@@ -679,7 +762,10 @@ class _DataMahasiswaPageState extends State<DataMahasiswaPage> {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8),
-              borderSide: const BorderSide(color: AppColors.adminCyan, width: 1.5),
+              borderSide: const BorderSide(
+                color: AppColors.adminCyan,
+                width: 1.5,
+              ),
             ),
           ),
         ),
@@ -698,15 +784,24 @@ class _DataMahasiswaPageState extends State<DataMahasiswaPage> {
       children: [
         Text(
           label,
-          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF334155)),
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.bold,
+            color: Color(0xFF334155),
+          ),
         ),
         const SizedBox(height: 6),
         DropdownButtonFormField<String>(
           key: ValueKey('$label$value${items.length}'),
-          initialValue: items.any((e) => e.$1 == value) ? value : items.first.$1,
+          initialValue: items.any((e) => e.$1 == value)
+              ? value
+              : items.first.$1,
           isExpanded: true,
           decoration: InputDecoration(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 12,
+            ),
             filled: true,
             fillColor: Colors.white,
             border: OutlineInputBorder(
@@ -719,10 +814,24 @@ class _DataMahasiswaPageState extends State<DataMahasiswaPage> {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8),
-              borderSide: const BorderSide(color: AppColors.adminCyan, width: 1.5),
+              borderSide: const BorderSide(
+                color: AppColors.adminCyan,
+                width: 1.5,
+              ),
             ),
           ),
-          items: items.map((e) => DropdownMenuItem(value: e.$1, child: Text(e.$2, style: const TextStyle(fontSize: 13), overflow: TextOverflow.ellipsis))).toList(),
+          items: items
+              .map(
+                (e) => DropdownMenuItem(
+                  value: e.$1,
+                  child: Text(
+                    e.$2,
+                    style: const TextStyle(fontSize: 13),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              )
+              .toList(),
           onChanged: onChanged,
         ),
       ],
@@ -739,7 +848,11 @@ class _DataMahasiswaPageState extends State<DataMahasiswaPage> {
       children: [
         Text(
           label,
-          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF334155)),
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.bold,
+            color: Color(0xFF334155),
+          ),
         ),
         const SizedBox(height: 6),
         InkWell(
@@ -759,10 +872,16 @@ class _DataMahasiswaPageState extends State<DataMahasiswaPage> {
                   _formatDate(date),
                   style: TextStyle(
                     fontSize: 13,
-                    color: date == null ? const Color(0xFF94A3B8) : const Color(0xFF1E293B),
+                    color: date == null
+                        ? const Color(0xFF94A3B8)
+                        : const Color(0xFF1E293B),
                   ),
                 ),
-                const Icon(Icons.calendar_today_outlined, size: 18, color: Color(0xFF64748B)),
+                const Icon(
+                  Icons.calendar_today_outlined,
+                  size: 18,
+                  color: Color(0xFF64748B),
+                ),
               ],
             ),
           ),

@@ -9,17 +9,13 @@ import '../admin/admin_common.dart';
 class EditPesertaPage extends StatefulWidget {
   final Map<String, dynamic> peserta;
 
-  const EditPesertaPage({
-    super.key,
-    required this.peserta,
-  });
+  const EditPesertaPage({super.key, required this.peserta});
 
   @override
   State<EditPesertaPage> createState() => _EditPesertaPageState();
 }
 
 class _EditPesertaPageState extends State<EditPesertaPage> {
-  // Controller Biodata Pribadi
   late final TextEditingController _namaCtrl;
   late final TextEditingController _nimCtrl;
   late final TextEditingController _emailCtrl;
@@ -27,18 +23,15 @@ class _EditPesertaPageState extends State<EditPesertaPage> {
   late final TextEditingController _kontakDaruratCtrl;
   late final TextEditingController _noHpDaruratCtrl;
 
-  // Controller Institusi & Penempatan
   late final TextEditingController _tglMulaiCtrl;
   late final TextEditingController _tglSelesaiCtrl;
   final TextEditingController _kampusBaruCtrl = TextEditingController();
   final TextEditingController _prodiBaruCtrl = TextEditingController();
 
-  // State Nama File Dokumen yang Baru Diunggah
   String? _cvFileName;
   String? _proposalFileName;
   String? _suratPengantarFileName;
 
-  // Pilihan Dropdown
   late String _selectedGender;
   late String _selectedKampus;
   late String _selectedProdi;
@@ -46,9 +39,8 @@ class _EditPesertaPageState extends State<EditPesertaPage> {
   late String _selectedPembimbing;
   late String _selectedStatus;
 
-  // Daftar Opsi Dropdown (Termasuk opsi tambah baru sesuai Gambar 1)
   final _genderList = ['Perempuan', 'Laki-laki'];
-  // Opsi dari referensi API (nilai saat ini disisipkan di initState agar dropdown selalu valid)
+  // Reference options; the current value is inserted in initState so the dropdown stays valid.
   final List<String> _kampusList = ['+ Tambah Kampus Baru...'];
   final List<String> _prodiList = ['+ Tambah Jurusan Baru...'];
   final List<String> _divisiList = [];
@@ -56,7 +48,7 @@ class _EditPesertaPageState extends State<EditPesertaPage> {
   Map<String, dynamic> _ref = {};
   bool _menyimpan = false;
 
-  // Berkas pengganti dari pemilih file
+  // Replacement files from the file picker.
   LampiranTerpilih? _berkasCv;
   LampiranTerpilih? _berkasProposal;
   LampiranTerpilih? _berkasSurat;
@@ -75,6 +67,7 @@ class _EditPesertaPageState extends State<EditPesertaPage> {
     }
     return null;
   }
+
   final _statusList = ['Sedang Magang', 'Akan Magang', 'Selesai Magang'];
 
   @override
@@ -92,36 +85,52 @@ class _EditPesertaPageState extends State<EditPesertaPage> {
     _tglMulaiCtrl = TextEditingController(text: p['tglMulai'] ?? '');
     _tglSelesaiCtrl = TextEditingController(text: p['tglSelesai'] ?? '');
 
-    _selectedGender = p['jenisKelamin'] ?? 'Perempuan';
-    if (!_genderList.contains(_selectedGender)) _genderList.insert(0, _selectedGender);
+    _selectedGender = p['jenisKelamin'] ?? '';
+    if (!_genderList.contains(_selectedGender)) {
+      _genderList.insert(0, _selectedGender);
+    }
 
-    _selectedKampus = p['kampus'] ?? 'Telkom University';
-    if (!_kampusList.contains(_selectedKampus)) _kampusList.insert(0, _selectedKampus);
+    _selectedKampus = p['kampus'] ?? '';
+    if (!_kampusList.contains(_selectedKampus)) {
+      _kampusList.insert(0, _selectedKampus);
+    }
 
-    _selectedProdi = p['prodi'] ?? 'S1 Sistem Informasi';
-    if (!_prodiList.contains(_selectedProdi)) _prodiList.insert(0, _selectedProdi);
+    _selectedProdi = p['prodi'] ?? '';
+    if (!_prodiList.contains(_selectedProdi)) {
+      _prodiList.insert(0, _selectedProdi);
+    }
 
-    _selectedDivisi = p['divisi'] ?? 'SDM & Umum';
-    if (!_divisiList.contains(_selectedDivisi)) _divisiList.add(_selectedDivisi);
+    _selectedDivisi = p['divisi'] ?? '';
+    if (!_divisiList.contains(_selectedDivisi)) {
+      _divisiList.add(_selectedDivisi);
+    }
 
-    _selectedPembimbing = p['pembimbing'] ?? 'Budi Santoso, S.T.';
-    if (!_pembimbingList.contains(_selectedPembimbing)) _pembimbingList.add(_selectedPembimbing);
+    _selectedPembimbing = p['pembimbing'] ?? '';
+    if (!_pembimbingList.contains(_selectedPembimbing)) {
+      _pembimbingList.add(_selectedPembimbing);
+    }
 
     _selectedStatus = p['status'] ?? 'Sedang Magang';
-    if (!_statusList.contains(_selectedStatus)) _selectedStatus = 'Sedang Magang';
+    if (!_statusList.contains(_selectedStatus)) {
+      _selectedStatus = 'Sedang Magang';
+    }
 
-    SuperAdminService.referensi().then((d) {
-      if (!mounted) return;
-      setState(() {
-        _ref = d;
-        _sisip(_kampusList, d['universitas']);
-        _sisip(_prodiList, d['jurusan']);
-        _sisip(_divisiList, d['divisi'], diAkhir: true);
-        _sisip(_pembimbingList, d['pembimbing'], diAkhir: true);
-      });
-    }).catchError((e) {
-      if (mounted) AdminUi.pesan(context, 'Gagal memuat pilihan: $e', error: true);
-    });
+    SuperAdminService.referensi()
+        .then((d) {
+          if (!mounted) return;
+          setState(() {
+            _ref = d;
+            _sisip(_kampusList, d['universitas']);
+            _sisip(_prodiList, d['jurusan']);
+            _sisip(_divisiList, d['divisi'], diAkhir: true);
+            _sisip(_pembimbingList, d['pembimbing'], diAkhir: true);
+          });
+        })
+        .catchError((e) {
+          if (mounted) {
+            AdminUi.pesan(context, 'Gagal memuat pilihan: $e', error: true);
+          }
+        });
   }
 
   @override
@@ -148,14 +157,21 @@ class _EditPesertaPageState extends State<EditPesertaPage> {
     final mulai = DateTime.tryParse(_tglMulaiCtrl.text.trim());
     final selesai = DateTime.tryParse(_tglSelesaiCtrl.text.trim());
     String? salah;
-    if (_namaCtrl.text.trim().isEmpty || _nimCtrl.text.trim().isEmpty || _emailCtrl.text.trim().isEmpty || _noHpCtrl.text.trim().isEmpty) {
+    if (_namaCtrl.text.trim().isEmpty ||
+        _nimCtrl.text.trim().isEmpty ||
+        _emailCtrl.text.trim().isEmpty ||
+        _noHpCtrl.text.trim().isEmpty) {
       salah = 'Nama, NIM, email, dan No. HP wajib diisi.';
-    } else if ((kampusBaru && _kampusBaruCtrl.text.trim().isEmpty) || (prodiBaru && _prodiBaruCtrl.text.trim().isEmpty)) {
+    } else if ((kampusBaru && _kampusBaruCtrl.text.trim().isEmpty) ||
+        (prodiBaru && _prodiBaruCtrl.text.trim().isEmpty)) {
       salah = 'Isi nama kampus / jurusan baru.';
     } else if (univ == null || jurusan == null || divisi == null) {
-      salah = _ref.isEmpty ? 'Pilihan masih dimuat, coba lagi sebentar.' : 'Pilih kampus, jurusan, dan divisi.';
+      salah = _ref.isEmpty
+          ? 'Pilihan masih dimuat, coba lagi sebentar.'
+          : 'Pilih kampus, jurusan, dan divisi.';
     } else if (mulai == null || selesai == null || selesai.isBefore(mulai)) {
-      salah = 'Tanggal harus format YYYY-MM-DD dan selesai tidak sebelum mulai.';
+      salah =
+          'Tanggal harus format YYYY-MM-DD dan selesai tidak sebelum mulai.';
     }
     if (salah != null) {
       AdminUi.pesan(context, salah, error: true);
@@ -169,8 +185,12 @@ class _EditPesertaPageState extends State<EditPesertaPage> {
       ..jenisKelamin = _selectedGender
       ..email = _emailCtrl.text
       ..telepon = _noHpCtrl.text
-      ..kontakDaruratNama = _kontakDaruratCtrl.text.trim().isEmpty ? null : _kontakDaruratCtrl.text.trim()
-      ..kontakDaruratTelepon = _noHpDaruratCtrl.text.trim().isEmpty ? null : _noHpDaruratCtrl.text.trim()
+      ..kontakDaruratNama = _kontakDaruratCtrl.text.trim().isEmpty
+          ? null
+          : _kontakDaruratCtrl.text.trim()
+      ..kontakDaruratTelepon = _noHpDaruratCtrl.text.trim().isEmpty
+          ? null
+          : _noHpDaruratCtrl.text.trim()
       ..universitasId = univ!
       ..universitasBaru = kampusBaru ? _kampusBaruCtrl.text.trim() : null
       ..jurusanId = jurusan!
@@ -186,7 +206,10 @@ class _EditPesertaPageState extends State<EditPesertaPage> {
 
     setState(() => _menyimpan = true);
     try {
-      final (p, msg) = await SuperAdminService.editPeserta(widget.peserta['id'] as int, f);
+      final (p, msg) = await SuperAdminService.editPeserta(
+        widget.peserta['id'] as int,
+        f,
+      );
       if (!mounted) return;
       AdminUi.pesan(context, msg);
       Navigator.pop(context, AdminUi.mapPeserta(p));
@@ -198,7 +221,9 @@ class _EditPesertaPageState extends State<EditPesertaPage> {
   }
 
   Future<void> _pilihDokumen(String tipeDokumen) async {
-    final ekstensi = tipeDokumen == 'Surat' ? ['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png'] : ['pdf', 'doc', 'docx'];
+    final ekstensi = tipeDokumen == 'Surat'
+        ? ['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png']
+        : ['pdf', 'doc', 'docx'];
     final b = await AdminUi.pilihBerkas(context, ekstensi: ekstensi, maksMb: 5);
     if (b == null) return;
     setState(() {
@@ -220,7 +245,6 @@ class _EditPesertaPageState extends State<EditPesertaPage> {
     return Scaffold(
       backgroundColor: AppColors.scaffoldBackground,
 
-      // AppBar Mobile
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
@@ -230,17 +254,9 @@ class _EditPesertaPageState extends State<EditPesertaPage> {
         ),
         title: Row(
           children: [
-            Image.asset(
-              'assets/logo-pln.png',
-              height: 24,
-              fit: BoxFit.contain,
-            ),
+            Image.asset('assets/logo-pln.png', height: 24, fit: BoxFit.contain),
             const SizedBox(width: 8),
-            Container(
-              height: 18,
-              width: 1,
-              color: const Color(0xFFCBD5E1),
-            ),
+            Container(height: 18, width: 1, color: const Color(0xFFCBD5E1)),
             const SizedBox(width: 8),
             const Expanded(
               child: Column(
@@ -248,7 +264,11 @@ class _EditPesertaPageState extends State<EditPesertaPage> {
                 children: [
                   Text(
                     'Edit Data Peserta Magang',
-                    style: TextStyle(color: AppColors.textDark, fontSize: 15.5, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      color: AppColors.textDark,
+                      fontSize: 15.5,
+                      fontWeight: FontWeight.bold,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -265,40 +285,73 @@ class _EditPesertaPageState extends State<EditPesertaPage> {
         ),
       ),
 
-      // Formulir Scrollable
       body: SingleChildScrollView(
         physics: const BouncingScrollPhysics(),
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Header Info
             EditPesertaWidgets.buildHeaderInfo(),
             const SizedBox(height: 18),
 
-            // 1. Seksi Biodata Pribadi
-            EditPesertaWidgets.buildSectionTitle(Icons.person_outline, '1. Biodata Pribadi Mahasiswa'),
+            EditPesertaWidgets.buildSectionTitle(
+              Icons.person_outline,
+              '1. Biodata Pribadi Mahasiswa',
+            ),
             const SizedBox(height: 12),
-            EditPesertaWidgets.buildInputField(label: 'Nama Lengkap *', hint: 'Siti Nurhaliza', controller: _namaCtrl),
+            EditPesertaWidgets.buildInputField(
+              label: 'Nama Lengkap *',
+              hint: 'Siti Nurhaliza',
+              controller: _namaCtrl,
+            ),
             const SizedBox(height: 12),
-            EditPesertaWidgets.buildInputField(label: 'NIM / NISN *', hint: '2311102002', controller: _nimCtrl),
+            EditPesertaWidgets.buildInputField(
+              label: 'NIM / NISN *',
+              hint: '2311102002',
+              controller: _nimCtrl,
+            ),
             const SizedBox(height: 12),
-            EditPesertaWidgets.buildDropdownField(label: 'Jenis Kelamin *', value: _selectedGender, items: _genderList, onChanged: (v) => setState(() => _selectedGender = v!)),
+            EditPesertaWidgets.buildDropdownField(
+              label: 'Jenis Kelamin *',
+              value: _selectedGender,
+              items: _genderList,
+              onChanged: (v) => setState(() => _selectedGender = v!),
+            ),
             const SizedBox(height: 12),
-            EditPesertaWidgets.buildInputField(label: 'Alamat Email *', hint: 'siti.nurhaliza@pltu.com', controller: _emailCtrl, keyboardType: TextInputType.emailAddress),
+            EditPesertaWidgets.buildInputField(
+              label: 'Alamat Email *',
+              hint: 'siti.nurhaliza@pltu.com',
+              controller: _emailCtrl,
+              keyboardType: TextInputType.emailAddress,
+            ),
             const SizedBox(height: 12),
-            EditPesertaWidgets.buildInputField(label: 'No. HP / WhatsApp *', hint: '081234567802', controller: _noHpCtrl, keyboardType: TextInputType.phone),
+            EditPesertaWidgets.buildInputField(
+              label: 'No. HP / WhatsApp *',
+              hint: '081234567802',
+              controller: _noHpCtrl,
+              keyboardType: TextInputType.phone,
+            ),
             const SizedBox(height: 12),
-            EditPesertaWidgets.buildInputField(label: 'Kontak Darurat (Orang Tua / Wali)', hint: 'Ibu Sri Wahyuni (Orang Tua)', controller: _kontakDaruratCtrl),
+            EditPesertaWidgets.buildInputField(
+              label: 'Kontak Darurat (Orang Tua / Wali)',
+              hint: 'Ibu Sri Wahyuni (Orang Tua)',
+              controller: _kontakDaruratCtrl,
+            ),
             const SizedBox(height: 12),
-            EditPesertaWidgets.buildInputField(label: 'No. HP Kontak Darurat', hint: '081298765002', controller: _noHpDaruratCtrl, keyboardType: TextInputType.phone),
+            EditPesertaWidgets.buildInputField(
+              label: 'No. HP Kontak Darurat',
+              hint: '081298765002',
+              controller: _noHpDaruratCtrl,
+              keyboardType: TextInputType.phone,
+            ),
             const SizedBox(height: 22),
 
-            // 2. Seksi Institusi Asal & Penempatan PLTU (Sesuai Gambar 1)
-            EditPesertaWidgets.buildSectionTitle(Icons.account_balance_outlined, '2. Institusi Asal & Penempatan PLTU'),
+            EditPesertaWidgets.buildSectionTitle(
+              Icons.account_balance_outlined,
+              '2. Institusi Asal & Penempatan PLTU',
+            ),
             const SizedBox(height: 12),
 
-            // Asal Kampus / Sekolah dengan Opsi Tambah Baru
             EditPesertaWidgets.buildDropdownField(
               label: 'Asal Kampus / Sekolah *',
               value: _selectedKampus,
@@ -312,7 +365,6 @@ class _EditPesertaPageState extends State<EditPesertaPage> {
               ),
             const SizedBox(height: 12),
 
-            // Jurusan / Program Studi dengan Opsi Tambah Baru
             EditPesertaWidgets.buildDropdownField(
               label: 'Jurusan / Program Studi *',
               value: _selectedProdi,
@@ -326,22 +378,46 @@ class _EditPesertaPageState extends State<EditPesertaPage> {
               ),
             const SizedBox(height: 12),
 
-            EditPesertaWidgets.buildDropdownField(label: 'Divisi Penempatan *', value: _selectedDivisi, items: _divisiList, onChanged: (v) => setState(() => _selectedDivisi = v!)),
+            EditPesertaWidgets.buildDropdownField(
+              label: 'Divisi Penempatan *',
+              value: _selectedDivisi,
+              items: _divisiList,
+              onChanged: (v) => setState(() => _selectedDivisi = v!),
+            ),
             const SizedBox(height: 12),
-            EditPesertaWidgets.buildDropdownField(label: 'Pembimbing Lapangan', value: _selectedPembimbing, items: _pembimbingList, onChanged: (v) => setState(() => _selectedPembimbing = v!)),
+            EditPesertaWidgets.buildDropdownField(
+              label: 'Pembimbing Lapangan',
+              value: _selectedPembimbing,
+              items: _pembimbingList,
+              onChanged: (v) => setState(() => _selectedPembimbing = v!),
+            ),
             const SizedBox(height: 12),
-            EditPesertaWidgets.buildInputField(label: 'Tanggal Mulai Magang *', hint: '2026-10-01', controller: _tglMulaiCtrl),
+            EditPesertaWidgets.buildInputField(
+              label: 'Tanggal Mulai Magang *',
+              hint: '2026-10-01',
+              controller: _tglMulaiCtrl,
+            ),
             const SizedBox(height: 12),
-            EditPesertaWidgets.buildInputField(label: 'Tanggal Selesai Magang *', hint: '2027-01-31', controller: _tglSelesaiCtrl),
+            EditPesertaWidgets.buildInputField(
+              label: 'Tanggal Selesai Magang *',
+              hint: '2027-01-31',
+              controller: _tglSelesaiCtrl,
+            ),
             const SizedBox(height: 12),
-            EditPesertaWidgets.buildDropdownField(label: 'Status Pelaksanaan Magang *', value: _selectedStatus, items: _statusList, onChanged: (v) => setState(() => _selectedStatus = v!)),
+            EditPesertaWidgets.buildDropdownField(
+              label: 'Status Pelaksanaan Magang *',
+              value: _selectedStatus,
+              items: _statusList,
+              onChanged: (v) => setState(() => _selectedStatus = v!),
+            ),
             const SizedBox(height: 22),
 
-            // 3. Seksi Perbarui Dokumen (Sesuai Gambar 2)
-            EditPesertaWidgets.buildSectionTitle(Icons.description_outlined, '3. Perbarui Dokumen (Kosongkan jika tidak diubah)'),
+            EditPesertaWidgets.buildSectionTitle(
+              Icons.description_outlined,
+              '3. Perbarui Dokumen (Kosongkan jika tidak diubah)',
+            ),
             const SizedBox(height: 12),
 
-            // Baris Kotak Upload CV & Proposal
             Row(
               children: [
                 Expanded(
@@ -367,7 +443,6 @@ class _EditPesertaPageState extends State<EditPesertaPage> {
             ),
             const SizedBox(height: 12),
 
-            // Kotak Upload Surat Pengantar Kampus (Full Width)
             EditPesertaWidgets.buildUploadBox(
               label: 'Ganti File Surat Pengantar Kampus',
               title: 'Klik untuk Ubah Surat Pengantar',
@@ -377,7 +452,6 @@ class _EditPesertaPageState extends State<EditPesertaPage> {
             ),
             const SizedBox(height: 26),
 
-            // Tombol Aksi Bawah: Batal & Simpan Perubahan
             Row(
               children: [
                 Expanded(
@@ -387,10 +461,18 @@ class _EditPesertaPageState extends State<EditPesertaPage> {
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       side: const BorderSide(color: AppColors.cardBorder),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
                       backgroundColor: Colors.white,
                     ),
-                    child: const Text('Batal', style: TextStyle(color: AppColors.textDark, fontWeight: FontWeight.bold)),
+                    child: const Text(
+                      'Batal',
+                      style: TextStyle(
+                        color: AppColors.textDark,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -399,11 +481,19 @@ class _EditPesertaPageState extends State<EditPesertaPage> {
                   child: ElevatedButton.icon(
                     onPressed: _menyimpan ? null : _simpanPerubahan,
                     icon: const Icon(Icons.save, size: 18, color: Colors.white),
-                    label: const Text('Simpan Perubahan', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                    label: const Text(
+                      'Simpan Perubahan',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.adminCyan,
                       padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
                     ),
                   ),
                 ),

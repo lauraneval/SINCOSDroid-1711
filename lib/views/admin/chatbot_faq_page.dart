@@ -17,7 +17,7 @@ class ChatbotFaqPage extends StatefulWidget {
 class _ChatbotFaqPageState extends State<ChatbotFaqPage> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
-  int _selectedTabIndex = 0; // 0: Daftar FAQ, 1: Log Riwayat
+  int _selectedTabIndex = 0; // 0: FAQ list, 1: interaction log
   final _searchCtrl = TextEditingController();
   String _selectedRole = 'Semua Hak Akses Role';
   String _selectedStatus = 'Semua Status';
@@ -29,14 +29,9 @@ class _ChatbotFaqPageState extends State<ChatbotFaqPage> {
     'Hanya Student',
   ];
 
-  final List<String> _listStatus = [
-    'Semua Status',
-    'Aktif',
-    'Nonaktif',
-  ];
+  final List<String> _listStatus = ['Semua Status', 'Aktif', 'Nonaktif'];
 
-  // 10 Data FAQ Sesuai Image 6 & Image 7
-  // Label hak akses (form mobile) ↔ role_access web
+  // Access labels in the mobile form mapped to the web's role_access values.
   static const Map<String, String> _role = {
     'Guest & Student': 'all',
     'Hanya Guest': 'guest',
@@ -57,16 +52,21 @@ class _ChatbotFaqPageState extends State<ChatbotFaqPage> {
   }
 
   Map<String, dynamic> _baris(Faq f) => {
-        'id': f.id,
-        'kode': f.kode,
-        'pertanyaan': f.pertanyaan,
-        'jawaban': f.jawaban,
-        'kategori': f.kategori,
-        'role': _role.entries.firstWhere((e) => e.value == f.roleAccess, orElse: () => const MapEntry('Guest & Student', 'all')).key,
-        'klik': f.klik,
-        'status': f.aktif ? 'Aktif' : 'Nonaktif',
-        'urutan': f.urutan,
-      };
+    'id': f.id,
+    'kode': f.kode,
+    'pertanyaan': f.pertanyaan,
+    'jawaban': f.jawaban,
+    'kategori': f.kategori,
+    'role': _role.entries
+        .firstWhere(
+          (e) => e.value == f.roleAccess,
+          orElse: () => const MapEntry('Guest & Student', 'all'),
+        )
+        .key,
+    'klik': f.klik,
+    'status': f.aktif ? 'Aktif' : 'Nonaktif',
+    'urutan': f.urutan,
+  };
 
   Future<void> _muat() async {
     setState(() {
@@ -74,7 +74,10 @@ class _ChatbotFaqPageState extends State<ChatbotFaqPage> {
       _error = null;
     });
     try {
-      final hasil = await Future.wait([AdminService.faq(), AdminService.logChatbot()]);
+      final hasil = await Future.wait([
+        AdminService.faq(),
+        AdminService.logChatbot(),
+      ]);
       if (!mounted) return;
       final faq = hasil[0] as Halaman<Faq>;
       final log = hasil[1] as Halaman<LogChatbot>;
@@ -109,17 +112,25 @@ class _ChatbotFaqPageState extends State<ChatbotFaqPage> {
   List<Map<String, dynamic>> get _filteredFaq {
     final q = _searchCtrl.text.trim().toLowerCase();
     return _dataFaq.where((item) {
-      final matchesSearch = q.isEmpty ||
+      final matchesSearch =
+          q.isEmpty ||
           item['kode'].toString().toLowerCase().contains(q) ||
           item['pertanyaan'].toString().toLowerCase().contains(q) ||
           item['jawaban'].toString().toLowerCase().contains(q);
-      final matchesRole = _selectedRole == 'Semua Hak Akses Role' || item['role'] == _selectedRole;
-      final matchesStatus = _selectedStatus == 'Semua Status' || item['status'] == _selectedStatus;
+      final matchesRole =
+          _selectedRole == 'Semua Hak Akses Role' ||
+          item['role'] == _selectedRole;
+      final matchesStatus =
+          _selectedStatus == 'Semua Status' ||
+          item['status'] == _selectedStatus;
       return matchesSearch && matchesRole && matchesStatus;
     }).toList();
   }
 
-  Future<bool> _simpanFaq(Map<String, dynamic> data, {Map<String, dynamic>? lama}) async {
+  Future<bool> _simpanFaq(
+    Map<String, dynamic> data, {
+    Map<String, dynamic>? lama,
+  }) async {
     final ok = await AdminUi.jalankan(context, () async {
       final (_, msg) = await AdminService.simpanFaq(
         id: lama?['id'] as int?,
@@ -138,16 +149,22 @@ class _ChatbotFaqPageState extends State<ChatbotFaqPage> {
   }
 
   void _bukaModalTambahFaq() {
-    // Kode berikutnya, mis. FAQ-11
+    // Next code, e.g. FAQ-11.
     final nomor = _dataFaq
-        .map((f) => int.tryParse(RegExp(r'(\d+)$').firstMatch('${f['kode']}')?.group(1) ?? ''))
+        .map(
+          (f) => int.tryParse(
+            RegExp(r'(\d+)$').firstMatch('${f['kode']}')?.group(1) ?? '',
+          ),
+        )
         .whereType<int>()
         .fold<int>(0, (m, n) => n > m ? n : m);
     ChatbotFaqWidgets.showFaqFormModal(
       context: context,
       item: null,
       onSave: (newItem) {
-        if (newItem['kode'] == 'FAQ-11' && nomor >= 11) newItem['kode'] = 'FAQ-${(nomor + 1).toString().padLeft(2, '0')}';
+        if (newItem['kode'] == 'FAQ-11' && nomor >= 11) {
+          newItem['kode'] = 'FAQ-${(nomor + 1).toString().padLeft(2, '0')}';
+        }
         return _simpanFaq(newItem);
       },
     );
@@ -166,15 +183,26 @@ class _ChatbotFaqPageState extends State<ChatbotFaqPage> {
     final ok = await AdminUi.konfirmasi(
       context,
       judul: 'Hapus Pertanyaan FAQ?',
-      isi: 'Apakah Anda yakin ingin menghapus [${item['kode']}] ${item['pertanyaan']}?',
+      isi:
+          'Apakah Anda yakin ingin menghapus [${item['kode']}] ${item['pertanyaan']}?',
       tombol: 'Hapus',
     );
     if (!ok || !mounted) return;
-    if (await AdminUi.jalankan(context, () => AdminService.hapusFaq(item['id'] as int))) _muat();
+    if (await AdminUi.jalankan(
+      context,
+      () => AdminService.hapusFaq(item['id'] as int),
+    )) {
+      _muat();
+    }
   }
 
   Future<void> _bersihkanLog() async {
-    final ok = await AdminUi.konfirmasi(context, judul: 'Bersihkan Riwayat?', isi: 'Seluruh log interaksi chatbot akan dihapus permanen.', tombol: 'Bersihkan');
+    final ok = await AdminUi.konfirmasi(
+      context,
+      judul: 'Bersihkan Riwayat?',
+      isi: 'Seluruh log interaksi chatbot akan dihapus permanen.',
+      tombol: 'Bersihkan',
+    );
     if (!ok || !mounted) return;
     if (await AdminUi.jalankan(context, AdminService.bersihkanLog)) _muat();
   }
@@ -185,92 +213,109 @@ class _ChatbotFaqPageState extends State<ChatbotFaqPage> {
   Widget build(BuildContext context) {
     final filtered = _filteredFaq;
 
-    // Top 5 FAQ dari statistik server (urut jumlah klik)
-    final top5List = ((_meta['top_faq'] as List?) ?? []).map((e) => _baris(Faq.fromJson(e as Map<String, dynamic>))).toList();
+    // Top 5 FAQs from server statistics, ordered by click count.
+    final top5List = ((_meta['top_faq'] as List?) ?? [])
+        .map((e) => _baris(Faq.fromJson(e as Map<String, dynamic>)))
+        .toList();
 
     return Scaffold(
       key: _scaffoldKey,
       backgroundColor: AppColors.scaffoldBackground,
-      endDrawer: AdminDashboardWidgets.buildDrawer(context, currentRoute: 'chatbot'),
+      endDrawer: AdminDashboardWidgets.buildDrawer(
+        context,
+        currentRoute: 'chatbot',
+      ),
       body: Column(
         children: [
-          // 1. TOPBAR DENGAN LOGO PLN INDONESIA POWER (Image 5)
           AdminDashboardWidgets.buildHeader(
             context: context,
             onLogoutTap: _confirmLogout,
             scaffoldKey: _scaffoldKey,
             title: 'Kelola Chatbot FAQ & Riwayat Interaksi',
-            subtitle: 'Kelola daftar pertanyaan otomatis (CRUD) dan pantau log riwayat interaksi pengguna',
+            subtitle:
+                'Kelola daftar pertanyaan otomatis (CRUD) dan pantau log riwayat interaksi pengguna',
             showBackButton: true,
             onBackTap: () => Navigator.pop(context),
           ),
 
-          // 2. KONTEN SCROLLABLE
           Expanded(
             child: RefreshIndicator(
               color: AppColors.adminCyan,
               onRefresh: _muat,
               child: SingleChildScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (_memuat && _dataFaq.isEmpty) AdminUi.memuat(),
-                  if (_error != null && _dataFaq.isEmpty) AdminUi.gagal(_error!, _muat),
-                  // 4 STAT CARDS (Image 5)
-                  ChatbotFaqWidgets.buildStatCards(
-                    totalFaq: _stat('total_faq'),
-                    totalInteraksi: _stat('total_interaksi'),
-                    interaksiGuest: _stat('interaksi_guest'),
-                    interaksiStudent: _stat('interaksi_student'),
-                  ),
-                  const SizedBox(height: 16),
-
-                  // TOP 5 FAQ FREKUENSI REALTIME (Image 5)
-                  ChatbotFaqWidgets.buildTop5Card(topItems: top5List),
-                  const SizedBox(height: 16),
-
-                  // TAB SWITCHER: [Daftar FAQ Chatbot] [Log Riwayat Interaksi (1)]
-                  Container(
-                    decoration: const BoxDecoration(
-                      border: Border(bottom: BorderSide(color: Color(0xFFCBD5E1), width: 1.5)),
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (_memuat && _dataFaq.isEmpty) AdminUi.memuat(),
+                    if (_error != null && _dataFaq.isEmpty)
+                      AdminUi.gagal(_error!, _muat),
+                    ChatbotFaqWidgets.buildStatCards(
+                      totalFaq: _stat('total_faq'),
+                      totalInteraksi: _stat('total_interaksi'),
+                      interaksiGuest: _stat('interaksi_guest'),
+                      interaksiStudent: _stat('interaksi_student'),
                     ),
-                    child: Row(
-                      children: [
-                        _buildTabButton(0, 'Daftar FAQ Chatbot', Icons.list_alt_rounded),
-                        const SizedBox(width: 8),
-                        _buildTabButton(1, 'Log Riwayat Interaksi ($_totalLog)', Icons.history_rounded),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 16),
+                    const SizedBox(height: 16),
 
-                  if (_selectedTabIndex == 0) ...[
-                    // CARD DAFTAR PERTANYAAN FAQ
-                    ChatbotFaqWidgets.buildDaftarFaqCard(
-                      context: context,
-                      items: filtered,
-                      searchCtrl: _searchCtrl,
-                      selectedRole: _selectedRole,
-                      listRole: _listRole,
-                      selectedStatus: _selectedStatus,
-                      listStatus: _listStatus,
-                      onRoleChanged: (v) => setState(() => _selectedRole = v ?? 'Semua Hak Akses Role'),
-                      onStatusChanged: (v) => setState(() => _selectedStatus = v ?? 'Semua Status'),
-                      onFilter: () => setState(() {}),
-                      onTambahTap: _bukaModalTambahFaq,
-                      onEditTap: _bukaModalEditFaq,
-                      onHapusTap: _hapusFaq,
+                    ChatbotFaqWidgets.buildTop5Card(topItems: top5List),
+                    const SizedBox(height: 16),
+
+                    Container(
+                      decoration: const BoxDecoration(
+                        border: Border(
+                          bottom: BorderSide(
+                            color: Color(0xFFCBD5E1),
+                            width: 1.5,
+                          ),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          _buildTabButton(
+                            0,
+                            'Daftar FAQ Chatbot',
+                            Icons.list_alt_rounded,
+                          ),
+                          const SizedBox(width: 8),
+                          _buildTabButton(
+                            1,
+                            'Log Riwayat Interaksi ($_totalLog)',
+                            Icons.history_rounded,
+                          ),
+                        ],
+                      ),
                     ),
-                  ] else ...[
-                    // LOG RIWAYAT INTERAKSI VIEW
-                    _buildLogInteraksiCard(),
+                    const SizedBox(height: 16),
+
+                    if (_selectedTabIndex == 0) ...[
+                      ChatbotFaqWidgets.buildDaftarFaqCard(
+                        context: context,
+                        items: filtered,
+                        searchCtrl: _searchCtrl,
+                        selectedRole: _selectedRole,
+                        listRole: _listRole,
+                        selectedStatus: _selectedStatus,
+                        listStatus: _listStatus,
+                        onRoleChanged: (v) => setState(
+                          () => _selectedRole = v ?? 'Semua Hak Akses Role',
+                        ),
+                        onStatusChanged: (v) => setState(
+                          () => _selectedStatus = v ?? 'Semua Status',
+                        ),
+                        onFilter: () => setState(() {}),
+                        onTambahTap: _bukaModalTambahFaq,
+                        onEditTap: _bukaModalEditFaq,
+                        onHapusTap: _hapusFaq,
+                      ),
+                    ] else ...[
+                      _buildLogInteraksiCard(),
+                    ],
+                    const SizedBox(height: 24),
                   ],
-                  const SizedBox(height: 24),
-                ],
+                ),
               ),
-            ),
             ),
           ),
         ],
@@ -298,7 +343,13 @@ class _ChatbotFaqPageState extends State<ChatbotFaqPage> {
             mainAxisAlignment: MainAxisAlignment.center,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 15, color: isSelected ? AppColors.adminCyan : const Color(0xFF64748B)),
+              Icon(
+                icon,
+                size: 15,
+                color: isSelected
+                    ? AppColors.adminCyan
+                    : const Color(0xFF64748B),
+              ),
               const SizedBox(width: 4),
               Flexible(
                 child: Text(
@@ -306,7 +357,9 @@ class _ChatbotFaqPageState extends State<ChatbotFaqPage> {
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
-                    color: isSelected ? AppColors.adminCyan : const Color(0xFF64748B),
+                    color: isSelected
+                        ? AppColors.adminCyan
+                        : const Color(0xFF64748B),
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -338,7 +391,11 @@ class _ChatbotFaqPageState extends State<ChatbotFaqPage> {
                   children: [
                     Text(
                       'Log Riwayat Interaksi Pengguna',
-                      style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.bold, color: Color(0xFF1E293B)),
+                      style: TextStyle(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF1E293B),
+                      ),
                     ),
                     SizedBox(height: 2),
                     Text(
@@ -352,13 +409,19 @@ class _ChatbotFaqPageState extends State<ChatbotFaqPage> {
                 TextButton.icon(
                   onPressed: _bersihkanLog,
                   icon: const Icon(Icons.delete_sweep_outlined, size: 16),
-                  label: const Text('Bersihkan', style: TextStyle(fontSize: 11.5)),
-                  style: TextButton.styleFrom(foregroundColor: AppColors.dangerRed),
+                  label: const Text(
+                    'Bersihkan',
+                    style: TextStyle(fontSize: 11.5),
+                  ),
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.dangerRed,
+                  ),
                 ),
             ],
           ),
           const SizedBox(height: 14),
-          if (_logs.isEmpty) AdminUi.kosong('Belum ada riwayat interaksi chatbot.'),
+          if (_logs.isEmpty)
+            AdminUi.kosong('Belum ada riwayat interaksi chatbot.'),
           ..._logs.map((l) {
             final student = l.userType == 'student';
             final w = l.waktu?.toLocal();
@@ -375,10 +438,18 @@ class _ChatbotFaqPageState extends State<ChatbotFaqPage> {
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: student ? AppColors.adminCyanLight : const Color(0xFFFEF3C7),
+                      color: student
+                          ? AppColors.adminCyanLight
+                          : const Color(0xFFFEF3C7),
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(student ? Icons.school_outlined : Icons.person_outline, color: student ? AppColors.adminCyan : const Color(0xFFD97706), size: 18),
+                    child: Icon(
+                      student ? Icons.school_outlined : Icons.person_outline,
+                      color: student
+                          ? AppColors.adminCyan
+                          : const Color(0xFFD97706),
+                      size: 18,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -386,13 +457,22 @@ class _ChatbotFaqPageState extends State<ChatbotFaqPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          student ? (l.namaUser ?? 'Peserta Magang (Student)') : 'Pengunjung Tamu (Guest)',
-                          style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: Color(0xFF1E293B)),
+                          student
+                              ? (l.namaUser ?? 'Peserta Magang (Student)')
+                              : 'Pengunjung Tamu (Guest)',
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF1E293B),
+                          ),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           'Mengklik: ${l.kodeFaq != null ? '[${l.kodeFaq}] ' : ''}${l.pertanyaan}',
-                          style: const TextStyle(fontSize: 11.5, color: Color(0xFF475569)),
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            color: Color(0xFF475569),
+                          ),
                         ),
                       ],
                     ),
@@ -401,14 +481,20 @@ class _ChatbotFaqPageState extends State<ChatbotFaqPage> {
                     Text(
                       '${w.day.toString().padLeft(2, '0')}/${w.month.toString().padLeft(2, '0')}/${w.year}\n${w.hour.toString().padLeft(2, '0')}:${w.minute.toString().padLeft(2, '0')}',
                       textAlign: TextAlign.right,
-                      style: const TextStyle(fontSize: 10.5, color: Color(0xFF94A3B8)),
+                      style: const TextStyle(
+                        fontSize: 10.5,
+                        color: Color(0xFF94A3B8),
+                      ),
                     ),
                 ],
               ),
             );
           }),
           if (_totalLog > _logs.length)
-            Text('Menampilkan ${_logs.length} dari $_totalLog interaksi terbaru.', style: const TextStyle(fontSize: 11, color: Color(0xFF94A3B8))),
+            Text(
+              'Menampilkan ${_logs.length} dari $_totalLog interaksi terbaru.',
+              style: const TextStyle(fontSize: 11, color: Color(0xFF94A3B8)),
+            ),
         ],
       ),
     );

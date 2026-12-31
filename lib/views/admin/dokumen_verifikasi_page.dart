@@ -17,7 +17,6 @@ class DokumenVerifikasiPage extends StatefulWidget {
 class _DokumenVerifikasiPageState extends State<DokumenVerifikasiPage> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
-  // Filter controllers & states (Sesuai Image 1)
   final _searchCtrl = TextEditingController();
   DateTime? _tglMulai;
   DateTime? _tglSelesai;
@@ -30,14 +29,18 @@ class _DokumenVerifikasiPageState extends State<DokumenVerifikasiPage> {
 
   final List<String> _listStatus = ['Semua Status', 'Pending', 'Terverifikasi'];
   ReferensiAdmin? _ref;
-  List<String> _nama(String semua, List<ItemRef>? data) => [semua, ...?data?.map((e) => e.nama)];
-  List<String> get _listUniversitas => _nama('Semua Universitas', _ref?.universitas);
+  List<String> _nama(String semua, List<ItemRef>? data) => [
+    semua,
+    ...?data?.map((e) => e.nama),
+  ];
+  List<String> get _listUniversitas =>
+      _nama('Semua Universitas', _ref?.universitas);
   List<String> get _listJurusan => _nama('Semua Jurusan', _ref?.jurusan);
   List<String> get _listDivisi => _nama('Semua Divisi', _ref?.divisi);
   final List<String> _listJenisKelamin = ['Semua', 'Laki-laki', 'Perempuan'];
   final List<String> _listUrutan = ['Terbaru Ditambahkan', 'Nama (A-Z)', 'NIM'];
 
-  // Data Dokumen Mahasiswa dari API (status: Terverifikasi = surat balasan sudah dikirim)
+  // "Terverifikasi" means the reply letter has been sent.
   final List<Map<String, dynamic>> _dataDokumen = [];
   bool _memuat = true;
   String? _error;
@@ -49,11 +52,11 @@ class _DokumenVerifikasiPageState extends State<DokumenVerifikasiPage> {
   }
 
   Map<String, dynamic> _baris(Pengajuan p) => {
-        ...AdminUi.mapPengajuan(p),
-        'prodi': p.mahasiswa?.jurusan ?? '-',
-        'status': p.suratTerkirim ? 'Terverifikasi' : 'Pending',
-        'suratBalasan': p.suratBalasanUrl,
-      };
+    ...AdminUi.mapPengajuan(p),
+    'prodi': p.mahasiswa?.jurusan ?? '-',
+    'status': p.suratTerkirim ? 'Terverifikasi' : 'Pending',
+    'suratBalasan': p.suratBalasanUrl,
+  };
 
   Future<void> _muat() async {
     setState(() {
@@ -153,7 +156,6 @@ class _DokumenVerifikasiPageState extends State<DokumenVerifikasiPage> {
     );
   }
 
-  // Modal Dialog Upload Surat Balasan Sesuai Image 3
   void _bukaModalUploadBalasan(int index) {
     final mhs = _dataDokumen[index];
     LampiranTerpilih? berkas;
@@ -166,8 +168,13 @@ class _DokumenVerifikasiPageState extends State<DokumenVerifikasiPage> {
         return StatefulBuilder(
           builder: (context, setModalState) {
             return Dialog(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-              insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+              insetPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 24,
+              ),
               backgroundColor: Colors.white,
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 480),
@@ -177,7 +184,6 @@ class _DokumenVerifikasiPageState extends State<DokumenVerifikasiPage> {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Header Modal: Judul & Close Button
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -190,14 +196,17 @@ class _DokumenVerifikasiPageState extends State<DokumenVerifikasiPage> {
                             ),
                           ),
                           IconButton(
-                            icon: const Icon(Icons.close, size: 20, color: AppColors.textGrey),
+                            icon: const Icon(
+                              Icons.close,
+                              size: 20,
+                              color: AppColors.textGrey,
+                            ),
                             onPressed: () => Navigator.pop(ctx),
                           ),
                         ],
                       ),
                       const SizedBox(height: 12),
 
-                      // Student Info Box Sesuai Image 3
                       Container(
                         width: double.infinity,
                         padding: const EdgeInsets.all(12),
@@ -230,7 +239,6 @@ class _DokumenVerifikasiPageState extends State<DokumenVerifikasiPage> {
                       ),
                       const SizedBox(height: 16),
 
-                      // Label Input File
                       const Text(
                         'Surat Balasan (PDF)',
                         style: TextStyle(
@@ -241,10 +249,13 @@ class _DokumenVerifikasiPageState extends State<DokumenVerifikasiPage> {
                       ),
                       const SizedBox(height: 8),
 
-                      // Dotted Upload Box Sesuai Image 3
                       InkWell(
                         onTap: () async {
-                          final b = await AdminUi.pilihBerkas(this.context, ekstensi: ['pdf'], maksMb: 4);
+                          final b = await AdminUi.pilihBerkas(
+                            this.context,
+                            ekstensi: ['pdf'],
+                            maksMb: 4,
+                          );
                           if (b != null) {
                             setModalState(() {
                               berkas = b;
@@ -255,12 +266,17 @@ class _DokumenVerifikasiPageState extends State<DokumenVerifikasiPage> {
                         borderRadius: BorderRadius.circular(12),
                         child: Container(
                           width: double.infinity,
-                          padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 24,
+                            horizontal: 16,
+                          ),
                           decoration: BoxDecoration(
                             color: AppColors.surfaceGrey.withValues(alpha: 0.5),
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
-                              color: selectedFile != null ? AppColors.adminCyan : AppColors.cardBorder,
+                              color: selectedFile != null
+                                  ? AppColors.adminCyan
+                                  : AppColors.cardBorder,
                               width: 1.5,
                             ),
                           ),
@@ -285,13 +301,18 @@ class _DokumenVerifikasiPageState extends State<DokumenVerifikasiPage> {
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.bold,
-                                  color: selectedFile != null ? AppColors.adminCyan : AppColors.textDark,
+                                  color: selectedFile != null
+                                      ? AppColors.adminCyan
+                                      : AppColors.textDark,
                                 ),
                               ),
                               const SizedBox(height: 4),
                               const Text(
                                 'Maksimal ukuran 4 MB',
-                                style: TextStyle(fontSize: 11, color: AppColors.textGrey),
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: AppColors.textGrey,
+                                ),
                               ),
                             ],
                           ),
@@ -299,7 +320,6 @@ class _DokumenVerifikasiPageState extends State<DokumenVerifikasiPage> {
                       ),
                       const SizedBox(height: 22),
 
-                      // Action Buttons Sesuai Image 3: Batal & Simpan & Kirim
                       Row(
                         mainAxisAlignment: MainAxisAlignment.end,
                         children: [
@@ -307,9 +327,16 @@ class _DokumenVerifikasiPageState extends State<DokumenVerifikasiPage> {
                             onPressed: () => Navigator.pop(ctx),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: AppColors.textDark,
-                              side: const BorderSide(color: AppColors.cardBorder),
-                              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                              side: const BorderSide(
+                                color: AppColors.cardBorder,
+                              ),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 18,
+                                vertical: 12,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
                             ),
                             child: const Text('Batal'),
                           ),
@@ -320,25 +347,55 @@ class _DokumenVerifikasiPageState extends State<DokumenVerifikasiPage> {
                                 : () async {
                                     setModalState(() => mengirim = true);
                                     try {
-                                      final (p, msg) = await AdminService.uploadSuratBalasan(mhs['id'] as int, berkas!);
+                                      final (
+                                        p,
+                                        msg,
+                                      ) = await AdminService.uploadSuratBalasan(
+                                        mhs['id'] as int,
+                                        berkas!,
+                                      );
                                       if (!mounted) return;
-                                      setState(() => _dataDokumen[index] = _baris(p));
+                                      setState(
+                                        () => _dataDokumen[index] = _baris(p),
+                                      );
                                       if (ctx.mounted) Navigator.pop(ctx);
                                       AdminUi.pesan(this.context, msg);
                                     } on ApiException catch (e) {
-                                      if (ctx.mounted) setModalState(() => mengirim = false);
-                                      if (mounted) AdminUi.pesan(this.context, e.message, error: true);
+                                      if (ctx.mounted) {
+                                        setModalState(() => mengirim = false);
+                                      }
+                                      if (mounted) {
+                                        AdminUi.pesan(
+                                          this.context,
+                                          e.message,
+                                          error: true,
+                                        );
+                                      }
                                     }
                                   },
                             icon: mengirim
-                                ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                                ? const SizedBox(
+                                    width: 16,
+                                    height: 16,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: Colors.white,
+                                    ),
+                                  )
                                 : const Icon(Icons.send_rounded, size: 16),
-                            label: Text(mengirim ? 'Mengirim...' : 'Simpan & Kirim'),
+                            label: Text(
+                              mengirim ? 'Mengirim...' : 'Simpan & Kirim',
+                            ),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppColors.adminCyan,
                               foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 18,
+                                vertical: 12,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
                             ),
                           ),
                         ],
@@ -354,33 +411,56 @@ class _DokumenVerifikasiPageState extends State<DokumenVerifikasiPage> {
     );
   }
 
-  int get _terverifikasiCount => _dataDokumen.where((d) => d['status'] == 'Terverifikasi').length;
-  int get _pendingCount => _dataDokumen.where((d) => d['status'] == 'Pending').length;
+  int get _terverifikasiCount =>
+      _dataDokumen.where((d) => d['status'] == 'Terverifikasi').length;
+  int get _pendingCount =>
+      _dataDokumen.where((d) => d['status'] == 'Pending').length;
 
   List<Map<String, dynamic>> get _filteredDokumen {
     final query = _searchCtrl.text.toLowerCase().trim();
     return _dataDokumen.where((d) {
-      final matchesSearch = query.isEmpty ||
+      final matchesSearch =
+          query.isEmpty ||
           d['nama'].toString().toLowerCase().contains(query) ||
           d['nim'].toString().toLowerCase().contains(query) ||
           d['universitas'].toString().toLowerCase().contains(query);
-      final matchesStatus = _selectedStatus == 'Semua Status' || d['status'] == _selectedStatus;
-      final matchesUniv = _selectedUniversitas == 'Semua Universitas' || d['universitas'] == _selectedUniversitas;
-      final matchesJurusan = _selectedJurusan == 'Semua Jurusan' || d['prodi'] == _selectedJurusan;
-      final matchesDivisi = _selectedDivisi == 'Semua Divisi' || d['divisi'] == _selectedDivisi;
-      final matchesJk = _selectedJenisKelamin == 'Semua' || d['jenisKelamin'] == _selectedJenisKelamin;
+      final matchesStatus =
+          _selectedStatus == 'Semua Status' || d['status'] == _selectedStatus;
+      final matchesUniv =
+          _selectedUniversitas == 'Semua Universitas' ||
+          d['universitas'] == _selectedUniversitas;
+      final matchesJurusan =
+          _selectedJurusan == 'Semua Jurusan' || d['prodi'] == _selectedJurusan;
+      final matchesDivisi =
+          _selectedDivisi == 'Semua Divisi' || d['divisi'] == _selectedDivisi;
+      final matchesJk =
+          _selectedJenisKelamin == 'Semua' ||
+          d['jenisKelamin'] == _selectedJenisKelamin;
       final mulai = DateTime.tryParse(d['tglMulai'] ?? '');
       final selesai = DateTime.tryParse(d['tglSelesai'] ?? '');
-      final matchesMulai = _tglMulai == null || (mulai != null && !mulai.isBefore(_tglMulai!));
-      final matchesSelesai = _tglSelesai == null || (selesai != null && !selesai.isAfter(_tglSelesai!));
+      final matchesMulai =
+          _tglMulai == null || (mulai != null && !mulai.isBefore(_tglMulai!));
+      final matchesSelesai =
+          _tglSelesai == null ||
+          (selesai != null && !selesai.isAfter(_tglSelesai!));
 
-      return matchesSearch && matchesStatus && matchesUniv && matchesJurusan && matchesDivisi && matchesJk && matchesMulai && matchesSelesai;
-    }).toList()
-      ..sort((a, b) => switch (_selectedUrutan) {
-            'Nama (A-Z)' => '${a['nama']}'.toLowerCase().compareTo('${b['nama']}'.toLowerCase()),
-            'NIM' => '${a['nim']}'.compareTo('${b['nim']}'),
-            _ => (b['id'] as int).compareTo(a['id'] as int),
-          });
+      return matchesSearch &&
+          matchesStatus &&
+          matchesUniv &&
+          matchesJurusan &&
+          matchesDivisi &&
+          matchesJk &&
+          matchesMulai &&
+          matchesSelesai;
+    }).toList()..sort(
+      (a, b) => switch (_selectedUrutan) {
+        'Nama (A-Z)' => '${a['nama']}'.toLowerCase().compareTo(
+          '${b['nama']}'.toLowerCase(),
+        ),
+        'NIM' => '${a['nim']}'.compareTo('${b['nim']}'),
+        _ => (b['id'] as int).compareTo(a['id'] as int),
+      },
+    );
   }
 
   @override
@@ -390,53 +470,47 @@ class _DokumenVerifikasiPageState extends State<DokumenVerifikasiPage> {
     return Scaffold(
       key: _scaffoldKey,
       backgroundColor: AppColors.scaffoldBackground,
-      endDrawer: AdminDashboardWidgets.buildDrawer(context, currentRoute: 'dokumen_verification'),
+      endDrawer: AdminDashboardWidgets.buildDrawer(
+        context,
+        currentRoute: 'dokumen_verification',
+      ),
       body: Column(
         children: [
-          // 1. TopBar Presisi dengan Logo PLN Indonesia Power (Sesuai Permintaan)
           AdminDashboardWidgets.buildHeader(
             context: context,
             onLogoutTap: _confirmLogout,
             scaffoldKey: _scaffoldKey,
             title: 'Dokumen Verifikasi',
-            subtitle: 'Kelola, verifikasi, dan kirim surat balasan mahasiswa PKL',
+            subtitle:
+                'Kelola, verifikasi, dan kirim surat balasan mahasiswa PKL',
             showBackButton: true,
             onBackTap: () => Navigator.pop(context),
           ),
 
-          // 2. Konten Scrollable
           Expanded(
             child: RefreshIndicator(
               color: AppColors.adminCyan,
               onRefresh: _muat,
               child: SingleChildScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (_memuat && _dataDokumen.isEmpty) AdminUi.memuat(),
-                  if (_error != null && _dataDokumen.isEmpty) AdminUi.gagal(_error!, _muat),
-                  // ==========================================
-                  // 3 SUMMARY STAT CARDS (Sesuai Image 1)
-                  // ==========================================
-                  _buildSummaryCards(),
-                  const SizedBox(height: 16),
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (_memuat && _dataDokumen.isEmpty) AdminUi.memuat(),
+                    if (_error != null && _dataDokumen.isEmpty)
+                      AdminUi.gagal(_error!, _muat),
+                    _buildSummaryCards(),
+                    const SizedBox(height: 16),
 
-                  // ==========================================
-                  // CARD: FILTER DOKUMEN (Sesuai Image 1)
-                  // ==========================================
-                  _buildFilterCard(),
-                  const SizedBox(height: 18),
+                    _buildFilterCard(),
+                    const SizedBox(height: 18),
 
-                  // ==========================================
-                  // CARD: DATA DOKUMEN MAHASISWA (Sesuai Image 2)
-                  // ==========================================
-                  _buildDataDokumenTableCard(filtered),
-                  const SizedBox(height: 24),
-                ],
+                    _buildDataDokumenTableCard(filtered),
+                    const SizedBox(height: 24),
+                  ],
+                ),
               ),
-            ),
             ),
           ),
         ],
@@ -481,11 +555,27 @@ class _DokumenVerifikasiPageState extends State<DokumenVerifikasiPage> {
 
         if (isWide) {
           return Row(
-            children: cards.map((c) => Expanded(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 5), child: c))).toList(),
+            children: cards
+                .map(
+                  (c) => Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 5),
+                      child: c,
+                    ),
+                  ),
+                )
+                .toList(),
           );
         }
         return Column(
-          children: cards.map((c) => Padding(padding: const EdgeInsets.only(bottom: 10), child: c)).toList(),
+          children: cards
+              .map(
+                (c) => Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: c,
+                ),
+              )
+              .toList(),
         );
       },
     );
@@ -507,7 +597,11 @@ class _DokumenVerifikasiPageState extends State<DokumenVerifikasiPage> {
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.cardBorder),
         boxShadow: const [
-          BoxShadow(color: Color(0x04000000), blurRadius: 6, offset: Offset(0, 2)),
+          BoxShadow(
+            color: Color(0x04000000),
+            blurRadius: 6,
+            offset: Offset(0, 2),
+          ),
         ],
       ),
       child: Row(
@@ -519,24 +613,38 @@ class _DokumenVerifikasiPageState extends State<DokumenVerifikasiPage> {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textGrey),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textGrey,
+                  ),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   value,
-                  style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: AppColors.textDark),
+                  style: const TextStyle(
+                    fontSize: 26,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textDark,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   subtitle,
-                  style: const TextStyle(fontSize: 11, color: AppColors.textGrey),
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: AppColors.textGrey,
+                  ),
                 ),
               ],
             ),
           ),
           Container(
             padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: iconBg, borderRadius: BorderRadius.circular(12)),
+            decoration: BoxDecoration(
+              color: iconBg,
+              borderRadius: BorderRadius.circular(12),
+            ),
             child: Icon(icon, color: iconColor, size: 26),
           ),
         ],
@@ -553,7 +661,11 @@ class _DokumenVerifikasiPageState extends State<DokumenVerifikasiPage> {
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.cardBorder),
         boxShadow: const [
-          BoxShadow(color: Color(0x04000000), blurRadius: 6, offset: Offset(0, 2)),
+          BoxShadow(
+            color: Color(0x04000000),
+            blurRadius: 6,
+            offset: Offset(0, 2),
+          ),
         ],
       ),
       child: Column(
@@ -567,7 +679,11 @@ class _DokumenVerifikasiPageState extends State<DokumenVerifikasiPage> {
                   color: AppColors.adminCyanLight,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(Icons.filter_alt_outlined, color: AppColors.adminCyan, size: 20),
+                child: const Icon(
+                  Icons.filter_alt_outlined,
+                  color: AppColors.adminCyan,
+                  size: 20,
+                ),
               ),
               const SizedBox(width: 10),
               const Expanded(
@@ -576,7 +692,11 @@ class _DokumenVerifikasiPageState extends State<DokumenVerifikasiPage> {
                   children: [
                     Text(
                       'Filter Dokumen',
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textDark),
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.textDark,
+                      ),
                     ),
                     Text(
                       'Saring data mahasiswa berdasarkan kriteria verifikasi',
@@ -589,7 +709,6 @@ class _DokumenVerifikasiPageState extends State<DokumenVerifikasiPage> {
           ),
           const SizedBox(height: 16),
 
-          // Pencarian
           _buildInputLabel('Pencarian'),
           TextField(
             controller: _searchCtrl,
@@ -598,7 +717,6 @@ class _DokumenVerifikasiPageState extends State<DokumenVerifikasiPage> {
           ),
           const SizedBox(height: 12),
 
-          // Tanggal Mulai & Tanggal Selesai
           Row(
             children: [
               Expanded(
@@ -609,7 +727,10 @@ class _DokumenVerifikasiPageState extends State<DokumenVerifikasiPage> {
                     InkWell(
                       onTap: () => _pickDate(isMulai: true),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 12,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(8),
@@ -618,8 +739,18 @@ class _DokumenVerifikasiPageState extends State<DokumenVerifikasiPage> {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(_formatDate(_tglMulai), style: const TextStyle(fontSize: 12, color: AppColors.textDark)),
-                            const Icon(Icons.calendar_today_outlined, size: 16, color: AppColors.textGrey),
+                            Text(
+                              _formatDate(_tglMulai),
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: AppColors.textDark,
+                              ),
+                            ),
+                            const Icon(
+                              Icons.calendar_today_outlined,
+                              size: 16,
+                              color: AppColors.textGrey,
+                            ),
                           ],
                         ),
                       ),
@@ -636,7 +767,10 @@ class _DokumenVerifikasiPageState extends State<DokumenVerifikasiPage> {
                     InkWell(
                       onTap: () => _pickDate(isMulai: false),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 12,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(8),
@@ -645,8 +779,18 @@ class _DokumenVerifikasiPageState extends State<DokumenVerifikasiPage> {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(_formatDate(_tglSelesai), style: const TextStyle(fontSize: 12, color: AppColors.textDark)),
-                            const Icon(Icons.calendar_today_outlined, size: 16, color: AppColors.textGrey),
+                            Text(
+                              _formatDate(_tglSelesai),
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: AppColors.textDark,
+                              ),
+                            ),
+                            const Icon(
+                              Icons.calendar_today_outlined,
+                              size: 16,
+                              color: AppColors.textGrey,
+                            ),
                           ],
                         ),
                       ),
@@ -658,21 +802,49 @@ class _DokumenVerifikasiPageState extends State<DokumenVerifikasiPage> {
           ),
           const SizedBox(height: 12),
 
-          // Status Verifikasi & Universitas
-          _buildDropdown('Status Verifikasi', _selectedStatus, _listStatus, (v) => setState(() => _selectedStatus = v!)),
+          _buildDropdown(
+            'Status Verifikasi',
+            _selectedStatus,
+            _listStatus,
+            (v) => setState(() => _selectedStatus = v!),
+          ),
           const SizedBox(height: 12),
-          _buildDropdown('Universitas', _selectedUniversitas, _listUniversitas, (v) => setState(() => _selectedUniversitas = v!)),
+          _buildDropdown(
+            'Universitas',
+            _selectedUniversitas,
+            _listUniversitas,
+            (v) => setState(() => _selectedUniversitas = v!),
+          ),
           const SizedBox(height: 12),
-          _buildDropdown('Jurusan', _selectedJurusan, _listJurusan, (v) => setState(() => _selectedJurusan = v!)),
+          _buildDropdown(
+            'Jurusan',
+            _selectedJurusan,
+            _listJurusan,
+            (v) => setState(() => _selectedJurusan = v!),
+          ),
           const SizedBox(height: 12),
-          _buildDropdown('Divisi', _selectedDivisi, _listDivisi, (v) => setState(() => _selectedDivisi = v!)),
+          _buildDropdown(
+            'Divisi',
+            _selectedDivisi,
+            _listDivisi,
+            (v) => setState(() => _selectedDivisi = v!),
+          ),
           const SizedBox(height: 12),
-          _buildDropdown('Jenis Kelamin', _selectedJenisKelamin, _listJenisKelamin, (v) => setState(() => _selectedJenisKelamin = v!)),
+          _buildDropdown(
+            'Jenis Kelamin',
+            _selectedJenisKelamin,
+            _listJenisKelamin,
+            (v) => setState(() => _selectedJenisKelamin = v!),
+          ),
           const SizedBox(height: 12),
-          _buildDropdown('Urutkan Berdasarkan', _selectedUrutan, _listUrutan, (v) => setState(() => _selectedUrutan = v!)),
+          _buildDropdown(
+            'Urutkan Berdasarkan',
+            _selectedUrutan,
+            _listUrutan,
+            (v) => setState(() => _selectedUrutan = v!),
+          ),
           const SizedBox(height: 18),
 
-          // Buttons Reset & Terapkan Filter Sesuai Image 1
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
@@ -683,8 +855,13 @@ class _DokumenVerifikasiPageState extends State<DokumenVerifikasiPage> {
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.textDark,
                   side: const BorderSide(color: AppColors.cardBorder),
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 11,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                 ),
               ),
               const SizedBox(width: 10),
@@ -699,8 +876,13 @@ class _DokumenVerifikasiPageState extends State<DokumenVerifikasiPage> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.adminCyan,
                   foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 18,
+                    vertical: 11,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                 ),
               ),
             ],
@@ -719,7 +901,11 @@ class _DokumenVerifikasiPageState extends State<DokumenVerifikasiPage> {
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.cardBorder),
         boxShadow: const [
-          BoxShadow(color: Color(0x04000000), blurRadius: 6, offset: Offset(0, 2)),
+          BoxShadow(
+            color: Color(0x04000000),
+            blurRadius: 6,
+            offset: Offset(0, 2),
+          ),
         ],
       ),
       child: Column(
@@ -727,7 +913,11 @@ class _DokumenVerifikasiPageState extends State<DokumenVerifikasiPage> {
         children: [
           const Text(
             'Data Dokumen Mahasiswa',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textDark),
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: AppColors.textDark,
+            ),
           ),
           const SizedBox(height: 2),
           Text(
@@ -736,15 +926,21 @@ class _DokumenVerifikasiPageState extends State<DokumenVerifikasiPage> {
           ),
           const SizedBox(height: 14),
 
-          // Horizontal DataTable Sesuai Image 2
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: DataTable(
               headingRowColor: WidgetStateProperty.all(AppColors.surfaceGrey),
               horizontalMargin: 12,
               columnSpacing: 18,
-              headingTextStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textDark),
-              dataTextStyle: const TextStyle(fontSize: 12, color: AppColors.textDark),
+              headingTextStyle: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+                color: AppColors.textDark,
+              ),
+              dataTextStyle: const TextStyle(
+                fontSize: 12,
+                color: AppColors.textDark,
+              ),
               columns: const [
                 DataColumn(label: Text('No')),
                 DataColumn(label: Text('Mahasiswa & NIM')),
@@ -762,90 +958,160 @@ class _DokumenVerifikasiPageState extends State<DokumenVerifikasiPage> {
                 return DataRow(
                   cells: [
                     DataCell(Text('${idx + 1}')),
-                    // Mahasiswa & NIM
-                    DataCell(Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(d['nama'] ?? '', style: const TextStyle(fontWeight: FontWeight.bold)),
-                        Text('NIM: ${d['nim'] ?? ''}', style: const TextStyle(fontSize: 11, color: AppColors.adminCyan, fontWeight: FontWeight.w600)),
-                      ],
-                    )),
-                    // Universitas & Prodi
-                    DataCell(Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(d['universitas'] ?? '', style: const TextStyle(fontWeight: FontWeight.bold)),
-                        Text(d['prodi'] ?? '', style: const TextStyle(fontSize: 11, color: AppColors.textGrey)),
-                      ],
-                    )),
-                    // Divisi
-                    DataCell(Text(
-                      d['divisi'] ?? '',
-                      style: const TextStyle(color: AppColors.adminCyan, fontWeight: FontWeight.bold),
-                    )),
-                    // Email
-                    DataCell(Text(d['email'] ?? '')),
-                    // Status Dokumen (Pending / Terverifikasi) Sesuai Image 2
-                    DataCell(Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: isPending ? const Color(0xFFFEF3C7) : AppColors.activeGreenBg,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: isPending ? const Color(0xFFFDE68A) : AppColors.activeGreen.withValues(alpha: 0.3)),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
+                    DataCell(
+                      Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Icon(
-                            isPending ? Icons.access_time : Icons.check_circle_outline,
-                            size: 13,
-                            color: isPending ? const Color(0xFFD97706) : AppColors.activeGreen,
-                          ),
-                          const SizedBox(width: 4),
                           Text(
-                            d['status'] ?? 'Pending',
-                            style: TextStyle(
+                            d['nama'] ?? '',
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                          Text(
+                            'NIM: ${d['nim'] ?? ''}',
+                            style: const TextStyle(
                               fontSize: 11,
-                              fontWeight: FontWeight.bold,
-                              color: isPending ? const Color(0xFFD97706) : AppColors.activeGreen,
+                              color: AppColors.adminCyan,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ],
                       ),
-                    )),
-                    // Aksi Dokumen [Upload Balasan] Sesuai Image 2
-                    DataCell(Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (d['suratBalasan'] != null) ...[
-                          OutlinedButton.icon(
-                            onPressed: () => AdminUi.bukaUrl(context, d['suratBalasan']),
-                            icon: const Icon(Icons.visibility_outlined, size: 15),
-                            label: const Text('Lihat', style: TextStyle(fontSize: 11.5)),
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: AppColors.adminCyan,
-                              side: const BorderSide(color: AppColors.adminCyan),
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                    ),
+                    DataCell(
+                      Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            d['universitas'] ?? '',
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                          Text(
+                            d['prodi'] ?? '',
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: AppColors.textGrey,
                             ),
                           ),
-                          const SizedBox(width: 6),
                         ],
-                        ElevatedButton.icon(
-                          onPressed: () => _bukaModalUploadBalasan(_dataDokumen.indexOf(d)),
-                          icon: const Icon(Icons.file_upload_outlined, size: 15),
-                          label: Text(d['suratBalasan'] != null ? 'Ganti Surat' : 'Upload Balasan', style: const TextStyle(fontSize: 11.5)),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.adminCyan,
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                      ),
+                    ),
+                    DataCell(
+                      Text(
+                        d['divisi'] ?? '',
+                        style: const TextStyle(
+                          color: AppColors.adminCyan,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    DataCell(Text(d['email'] ?? '')),
+                    DataCell(
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isPending
+                              ? const Color(0xFFFEF3C7)
+                              : AppColors.activeGreenBg,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: isPending
+                                ? const Color(0xFFFDE68A)
+                                : AppColors.activeGreen.withValues(alpha: 0.3),
                           ),
                         ),
-                      ],
-                    )),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              isPending
+                                  ? Icons.access_time
+                                  : Icons.check_circle_outline,
+                              size: 13,
+                              color: isPending
+                                  ? const Color(0xFFD97706)
+                                  : AppColors.activeGreen,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              d['status'] ?? 'Pending',
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                                color: isPending
+                                    ? const Color(0xFFD97706)
+                                    : AppColors.activeGreen,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    DataCell(
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (d['suratBalasan'] != null) ...[
+                            OutlinedButton.icon(
+                              onPressed: () =>
+                                  AdminUi.bukaUrl(context, d['suratBalasan']),
+                              icon: const Icon(
+                                Icons.visibility_outlined,
+                                size: 15,
+                              ),
+                              label: const Text(
+                                'Lihat',
+                                style: TextStyle(fontSize: 11.5),
+                              ),
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: AppColors.adminCyan,
+                                side: const BorderSide(
+                                  color: AppColors.adminCyan,
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 8,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                          ],
+                          ElevatedButton.icon(
+                            onPressed: () => _bukaModalUploadBalasan(
+                              _dataDokumen.indexOf(d),
+                            ),
+                            icon: const Icon(
+                              Icons.file_upload_outlined,
+                              size: 15,
+                            ),
+                            label: Text(
+                              d['suratBalasan'] != null
+                                  ? 'Ganti Surat'
+                                  : 'Upload Balasan',
+                              style: const TextStyle(fontSize: 11.5),
+                            ),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.adminCyan,
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 8,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ],
                 );
               }).toList(),
@@ -859,11 +1125,23 @@ class _DokumenVerifikasiPageState extends State<DokumenVerifikasiPage> {
   Widget _buildInputLabel(String label) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
-      child: Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textDark)),
+      child: Text(
+        label,
+        style: const TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.bold,
+          color: AppColors.textDark,
+        ),
+      ),
     );
   }
 
-  Widget _buildDropdown(String label, String value, List<String> items, ValueChanged<String?> onChanged) {
+  Widget _buildDropdown(
+    String label,
+    String value,
+    List<String> items,
+    ValueChanged<String?> onChanged,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -872,7 +1150,14 @@ class _DokumenVerifikasiPageState extends State<DokumenVerifikasiPage> {
           initialValue: value,
           isExpanded: true,
           decoration: _inputDecoration(),
-          items: items.map((e) => DropdownMenuItem(value: e, child: Text(e, style: const TextStyle(fontSize: 13)))).toList(),
+          items: items
+              .map(
+                (e) => DropdownMenuItem(
+                  value: e,
+                  child: Text(e, style: const TextStyle(fontSize: 13)),
+                ),
+              )
+              .toList(),
           onChanged: onChanged,
         ),
       ],
@@ -886,9 +1171,18 @@ class _DokumenVerifikasiPageState extends State<DokumenVerifikasiPage> {
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       filled: true,
       fillColor: Colors.white,
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: AppColors.cardBorder)),
-      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: AppColors.cardBorder)),
-      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: AppColors.adminCyan, width: 1.5)),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(8),
+        borderSide: const BorderSide(color: AppColors.cardBorder),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(8),
+        borderSide: const BorderSide(color: AppColors.cardBorder),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(8),
+        borderSide: const BorderSide(color: AppColors.adminCyan, width: 1.5),
+      ),
     );
   }
 }

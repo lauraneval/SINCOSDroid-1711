@@ -8,7 +8,7 @@ import 'admin_common.dart';
 import 'admin_kelola_akun_page.dart';
 import 'admin_profile_page.dart';
 
-/// Model Data untuk Akun Administrator & Pengguna PKL
+/// Account row shown in the account management list.
 class AdminAccount {
   final int no;
   final String nama;
@@ -30,10 +30,6 @@ class AdminAccount {
 }
 
 class AdminKelolaAkunWidgets {
-  // ==========================================
-  // 1. HEADER SECTION (Mobile-Adapted)
-  // ==========================================
-  /// Header mobile dengan branding PLN Indonesia Power dan info profil Super Admin
   static Widget buildHeader({
     required BuildContext context,
     required VoidCallback onProfileTap,
@@ -49,12 +45,10 @@ class AdminKelolaAkunWidgets {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Baris Atas: Branding PLN & Profil Super Admin
             const AppHeaderBar(),
 
             const SizedBox(height: 16),
 
-            // Judul Halaman & Sub-judul
             const Text(
               'Kelola Akun',
               style: TextStyle(
@@ -67,10 +61,7 @@ class AdminKelolaAkunWidgets {
             const SizedBox(height: 3),
             const Text(
               'Sistem Pengelolaan & Kontrol Akses Administrator PLTU',
-              style: TextStyle(
-                fontSize: 12,
-                color: AppColors.textGrey,
-              ),
+              style: TextStyle(fontSize: 12, color: AppColors.textGrey),
             ),
           ],
         ),
@@ -78,11 +69,13 @@ class AdminKelolaAkunWidgets {
     );
   }
 
-  // ==========================================
-  // 2. STATISTIK RINGKASAN (Grid 2x2 Adaptif)
-  // ==========================================
-  /// Grid Statistik: 2x2 di Smartphone, 4 Kolom di Tablet (>600px)
-  static Widget buildStatGrid({required BuildContext context, int admin = 0, int pembimbing = 0, int peserta = 0, int tanpaAkun = 0}) {
+  static Widget buildStatGrid({
+    required BuildContext context,
+    int admin = 0,
+    int pembimbing = 0,
+    int peserta = 0,
+    int tanpaAkun = 0,
+  }) {
     final double screenWidth = MediaQuery.of(context).size.width;
     final bool isTablet = screenWidth >= 600;
 
@@ -147,7 +140,6 @@ class AdminKelolaAkunWidgets {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              // Header Card: Judul dan Ikon Berwarna
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -181,7 +173,6 @@ class AdminKelolaAkunWidgets {
                 ],
               ),
 
-              // Angka Statistik Besar
               Text(
                 item['value'] as String,
                 style: const TextStyle(
@@ -197,10 +188,6 @@ class AdminKelolaAkunWidgets {
     );
   }
 
-  // ==========================================
-  // 3. PENCARIAN & FILTER ROLE
-  // ==========================================
-  /// Search bar full-width dan filter role chips horizontal
   static Widget buildSearchAndFilter({
     required TextEditingController controller,
     required ValueChanged<String> onSearchChanged,
@@ -212,7 +199,6 @@ class AdminKelolaAkunWidgets {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Search Bar Full-Width
         Container(
           height: 46,
           decoration: BoxDecoration(
@@ -227,7 +213,11 @@ class AdminKelolaAkunWidgets {
             decoration: const InputDecoration(
               hintText: 'Cari admin, username, divisi...',
               hintStyle: TextStyle(fontSize: 12, color: AppColors.textGrey),
-              prefixIcon: Icon(Icons.search, color: AppColors.textGrey, size: 20),
+              prefixIcon: Icon(
+                Icons.search,
+                color: AppColors.textGrey,
+                size: 20,
+              ),
               border: InputBorder.none,
               contentPadding: EdgeInsets.symmetric(vertical: 12),
             ),
@@ -236,7 +226,6 @@ class AdminKelolaAkunWidgets {
 
         const SizedBox(height: 10),
 
-        // Filter Chips Horisontal
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           physics: const BouncingScrollPhysics(),
@@ -273,10 +262,6 @@ class AdminKelolaAkunWidgets {
     );
   }
 
-  // ==========================================
-  // 4. CARD AKUN ADMINISTRATOR (Pengganti Tabel)
-  // ==========================================
-  /// Card interaktif dengan accordion expand untuk melihat data sekunder & aksi
   static Widget buildAccountCard({
     required AdminAccount account,
     required bool isExpanded,
@@ -284,7 +269,6 @@ class AdminKelolaAkunWidgets {
     required VoidCallback onEdit,
     required VoidCallback onDelete,
   }) {
-    // Warna badge role
     Color roleBg = AppColors.surfaceGrey;
     Color roleText = AppColors.textDark;
 
@@ -318,7 +302,6 @@ class AdminKelolaAkunWidgets {
       ),
       child: Column(
         children: [
-          // Baris Utama Card (Selalu Terlihat)
           InkWell(
             onTap: onToggleExpand,
             borderRadius: BorderRadius.circular(14),
@@ -327,7 +310,6 @@ class AdminKelolaAkunWidgets {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  // Avatar Inisial
                   CircleAvatar(
                     radius: 20,
                     backgroundColor: AppColors.adminCyan,
@@ -344,7 +326,6 @@ class AdminKelolaAkunWidgets {
                   ),
                   const SizedBox(width: 12),
 
-                  // Info Utama: Nama, Divisi, dan Badge Role
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -373,10 +354,8 @@ class AdminKelolaAkunWidgets {
                         ),
                         const SizedBox(height: 5),
 
-                        // Baris Badge: Role dan Status Aktif
                         Row(
                           children: [
-                            // Badge Role
                             Container(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 6,
@@ -408,7 +387,6 @@ class AdminKelolaAkunWidgets {
                             ),
                             const SizedBox(width: 6),
 
-                            // Badge Status Aktif
                             Container(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 6,
@@ -444,7 +422,6 @@ class AdminKelolaAkunWidgets {
                     ),
                   ),
 
-                  // Tombol Ikon Edit di samping nama
                   IconButton(
                     icon: const Icon(
                       Icons.edit_outlined,
@@ -456,7 +433,6 @@ class AdminKelolaAkunWidgets {
                     visualDensity: VisualDensity.compact,
                   ),
 
-                  // Ikon Accordion Indikator
                   Icon(
                     isExpanded
                         ? Icons.keyboard_arrow_up
@@ -469,7 +445,6 @@ class AdminKelolaAkunWidgets {
             ),
           ),
 
-          // Area Ekspansi (Data Sekunder & Tombol Aksi)
           if (isExpanded) ...[
             const Divider(height: 1, color: AppColors.cardBorder),
             Padding(
@@ -477,7 +452,6 @@ class AdminKelolaAkunWidgets {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Detail Username & Email
                   _buildSecondaryInfoRow(
                     icon: Icons.account_circle_outlined,
                     label: 'Username',
@@ -491,11 +465,9 @@ class AdminKelolaAkunWidgets {
                   ),
                   const SizedBox(height: 12),
 
-                  // Baris Tombol Aksi (Edit & Hapus)
                   Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-                      // Tombol Edit
                       OutlinedButton.icon(
                         onPressed: onEdit,
                         icon: const Icon(
@@ -524,7 +496,6 @@ class AdminKelolaAkunWidgets {
                       ),
                       const SizedBox(width: 8),
 
-                      // Tombol Hapus
                       OutlinedButton.icon(
                         onPressed: onDelete,
                         icon: const Icon(
@@ -590,10 +561,6 @@ class AdminKelolaAkunWidgets {
     );
   }
 
-  // ==========================================
-  // 5. BOTTOM NAVIGATION BAR ADMIN
-  // ==========================================
-  /// 4 Tab Navigasi Admin (Beranda, Kelola Akun, Pembimbing, Peserta, Profil)
   static Widget buildBottomNavigationBar({
     required int currentIndex,
     required ValueChanged<int> onTap,
@@ -672,7 +639,9 @@ class AdminKelolaAkunWidgets {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
               decoration: BoxDecoration(
-                color: isSelected ? AppColors.adminCyanLight : Colors.transparent,
+                color: isSelected
+                    ? AppColors.adminCyanLight
+                    : Colors.transparent,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(
@@ -696,11 +665,11 @@ class AdminKelolaAkunWidgets {
     );
   }
 
-  // ==========================================
-  // 6. MENU SAMPING (DRAWER) SUPER ADMIN — sama dengan role lain: navigasi + Keluar
-  // ==========================================
-  /// [currentRoute]: kelola_akun | pembimbing | peserta | profil | notifikasi
-  static Widget buildDrawer(BuildContext context, {String currentRoute = 'kelola_akun'}) {
+  /// [currentRoute]: kelola_akun, pembimbing, peserta, profil or notifikasi.
+  static Widget buildDrawer(
+    BuildContext context, {
+    String currentRoute = 'kelola_akun',
+  }) {
     final akun = AuthService.currentUser;
 
     void buka(String route, Widget halaman) {
@@ -708,7 +677,10 @@ class AdminKelolaAkunWidgets {
       if (route == currentRoute) return;
       Navigator.pushReplacement(
         context,
-        PageRouteBuilder(pageBuilder: (_, __, ___) => halaman, transitionDuration: Duration.zero),
+        PageRouteBuilder(
+          pageBuilder: (_, _, _) => halaman,
+          transitionDuration: Duration.zero,
+        ),
       );
     }
 
@@ -724,7 +696,11 @@ class AdminKelolaAkunWidgets {
           dense: true,
           visualDensity: const VisualDensity(horizontal: 0, vertical: -2),
           contentPadding: const EdgeInsets.symmetric(horizontal: 10),
-          leading: Icon(icon, color: aktif ? AppColors.adminCyan : const Color(0xFF475569), size: 22),
+          leading: Icon(
+            icon,
+            color: aktif ? AppColors.adminCyan : const Color(0xFF475569),
+            size: 22,
+          ),
           title: Text(
             label,
             style: TextStyle(
@@ -733,7 +709,9 @@ class AdminKelolaAkunWidgets {
               fontSize: 13.5,
             ),
           ),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
           onTap: () => buka(route, halaman),
         ),
       );
@@ -755,21 +733,46 @@ class AdminKelolaAkunWidgets {
                   CircleAvatar(
                     radius: 18,
                     backgroundColor: AppColors.adminCyan,
-                    child: Text(akun?.inisial ?? 'SA', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13)),
+                    child: Text(
+                      akun?.inisial ?? 'SA',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                      ),
+                    ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(akun?.nama ?? 'Super Admin', maxLines: 1, overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppColors.textDark)),
-                        Text(akun?.role ?? 'Super Admin', style: const TextStyle(fontSize: 11.5, color: AppColors.adminCyan)),
+                        Text(
+                          akun?.nama ?? 'Super Admin',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                            color: AppColors.textDark,
+                          ),
+                        ),
+                        Text(
+                          akun?.role ?? 'Super Admin',
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            color: AppColors.adminCyan,
+                          ),
+                        ),
                       ],
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close, color: Color(0xFF475569), size: 22),
+                    icon: const Icon(
+                      Icons.close,
+                      color: Color(0xFF475569),
+                      size: 22,
+                    ),
                     onPressed: () => Navigator.pop(context),
                   ),
                 ],
@@ -777,26 +780,66 @@ class AdminKelolaAkunWidgets {
             ),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
                 children: [
                   const Padding(
                     padding: EdgeInsets.only(left: 6, bottom: 8),
-                    child: Text('MENU UTAMA',
-                        style: TextStyle(color: AppColors.adminCyan, fontWeight: FontWeight.bold, fontSize: 11.5, letterSpacing: 0.5)),
+                    child: Text(
+                      'MENU UTAMA',
+                      style: TextStyle(
+                        color: AppColors.adminCyan,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 11.5,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
                   ),
-                  item(Icons.manage_accounts_outlined, 'Kelola Akun', 'kelola_akun', const AdminKelolaAkunPage()),
-                  item(Icons.supervisor_account_outlined, 'Pembimbing Lapangan', 'pembimbing', const PembimbingPage()),
-                  item(Icons.school_outlined, 'Peserta Magang', 'peserta', const PesertaMagangPage()),
+                  item(
+                    Icons.manage_accounts_outlined,
+                    'Kelola Akun',
+                    'kelola_akun',
+                    const AdminKelolaAkunPage(),
+                  ),
+                  item(
+                    Icons.supervisor_account_outlined,
+                    'Pembimbing Lapangan',
+                    'pembimbing',
+                    const PembimbingPage(),
+                  ),
+                  item(
+                    Icons.school_outlined,
+                    'Peserta Magang',
+                    'peserta',
+                    const PesertaMagangPage(),
+                  ),
                   const SizedBox(height: 14),
                   const Divider(color: Color(0xFFE2E8F0)),
                   const SizedBox(height: 6),
-                  item(Icons.account_circle_outlined, 'Profil Saya', 'profil', const AdminProfilePage()),
+                  item(
+                    Icons.account_circle_outlined,
+                    'Profil Saya',
+                    'profil',
+                    const AdminProfilePage(),
+                  ),
                   ListTile(
                     dense: true,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 10),
-                    leading: const Icon(Icons.logout, color: AppColors.dangerRed, size: 22),
-                    title: const Text('Keluar (Logout)',
-                        style: TextStyle(color: AppColors.dangerRed, fontWeight: FontWeight.w500, fontSize: 13.5)),
+                    leading: const Icon(
+                      Icons.logout,
+                      color: AppColors.dangerRed,
+                      size: 22,
+                    ),
+                    title: const Text(
+                      'Keluar (Logout)',
+                      style: TextStyle(
+                        color: AppColors.dangerRed,
+                        fontWeight: FontWeight.w500,
+                        fontSize: 13.5,
+                      ),
+                    ),
                     onTap: () {
                       Navigator.pop(context);
                       AdminUi.keluar(context, superAdmin: true);

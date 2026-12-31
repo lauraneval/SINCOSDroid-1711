@@ -9,10 +9,7 @@ import 'admin_common.dart';
 class EditMahasiswaPage extends StatefulWidget {
   final Map<String, dynamic> mahasiswa;
 
-  const EditMahasiswaPage({
-    super.key,
-    required this.mahasiswa,
-  });
+  const EditMahasiswaPage({super.key, required this.mahasiswa});
 
   @override
   State<EditMahasiswaPage> createState() => _EditMahasiswaPageState();
@@ -34,7 +31,7 @@ class _EditMahasiswaPageState extends State<EditMahasiswaPage> {
   DateTime? _tglMulai;
   DateTime? _tglSelesai;
 
-  // Berkas pengganti (opsional) dari pemilih file
+  // Optional replacement files from the file picker.
   LampiranTerpilih? _berkasSurat;
   LampiranTerpilih? _berkasProposal;
   LampiranTerpilih? _berkasCv;
@@ -45,7 +42,7 @@ class _EditMahasiswaPageState extends State<EditMahasiswaPage> {
   ReferensiAdmin? _ref;
   bool _menyimpan = false;
 
-  /// Nama referensi (+ nilai saat ini agar dropdown selalu valid).
+  /// Reference names, plus the current value so the dropdown always has a valid selection.
   List<String> _nama(List<ItemRef>? data, String sekarang) {
     final list = data?.map((e) => e.nama).toList() ?? <String>[];
     return [...list, if (!list.contains(sekarang)) sekarang];
@@ -55,7 +52,8 @@ class _EditMahasiswaPageState extends State<EditMahasiswaPage> {
   List<String> get _listKampus => _nama(_ref?.universitas, _asalKampus);
   List<String> get _listJurusan => _nama(_ref?.jurusan, _jurusan);
   List<String> get _listDivisi => _nama(_ref?.divisi, _divisi);
-  List<String> get _listPembimbing => _nama(_ref?.pembimbing.where((p) => p.aktif).toList(), _pembimbing);
+  List<String> get _listPembimbing =>
+      _nama(_ref?.pembimbing.where((p) => p.aktif).toList(), _pembimbing);
 
   @override
   void initState() {
@@ -64,7 +62,9 @@ class _EditMahasiswaPageState extends State<EditMahasiswaPage> {
     String isi(String k) => (m[k] == null || m[k] == '-') ? '' : '${m[k]}';
     _namaCtrl = TextEditingController(text: isi('nama'));
     _nimCtrl = TextEditingController(text: isi('nim'));
-    _jenisKelamin = _listJenisKelamin.contains(m['jenisKelamin']) ? m['jenisKelamin'] : 'Laki-laki';
+    _jenisKelamin = _listJenisKelamin.contains(m['jenisKelamin'])
+        ? m['jenisKelamin']
+        : 'Laki-laki';
     _emailCtrl = TextEditingController(text: isi('email'));
     _noHpCtrl = TextEditingController(text: isi('noHp'));
     _kontakDaruratCtrl = TextEditingController(text: isi('kontakDarurat'));
@@ -78,14 +78,21 @@ class _EditMahasiswaPageState extends State<EditMahasiswaPage> {
     _tglMulai = DateTime.tryParse(isi('tglMulai'));
     _tglSelesai = DateTime.tryParse(isi('tglSelesai'));
 
-    AdminService.referensi(segarkan: true).then((r) {
-      if (mounted) setState(() => _ref = r);
-    }).catchError((e) {
-      if (mounted) AdminUi.pesan(context, 'Gagal memuat pilihan: $e', error: true);
-    });
+    AdminService.referensi(segarkan: true)
+        .then((r) {
+          if (mounted) setState(() => _ref = r);
+        })
+        .catchError((e) {
+          if (mounted) {
+            AdminUi.pesan(context, 'Gagal memuat pilihan: $e', error: true);
+          }
+        });
   }
 
-  Future<void> _gantiBerkas(List<String> ekstensi, void Function(LampiranTerpilih) simpan) async {
+  Future<void> _gantiBerkas(
+    List<String> ekstensi,
+    void Function(LampiranTerpilih) simpan,
+  ) async {
     final b = await AdminUi.pilihBerkas(context, ekstensi: ekstensi, maksMb: 4);
     if (b != null) setState(() => simpan(b));
   }
@@ -110,7 +117,9 @@ class _EditMahasiswaPageState extends State<EditMahasiswaPage> {
   }
 
   Future<void> _pickDate({required bool isMulai}) async {
-    final now = isMulai ? (_tglMulai ?? DateTime.now()) : (_tglSelesai ?? DateTime.now());
+    final now = isMulai
+        ? (_tglMulai ?? DateTime.now())
+        : (_tglSelesai ?? DateTime.now());
     final picked = await showDatePicker(
       context: context,
       initialDate: now,
@@ -140,19 +149,29 @@ class _EditMahasiswaPageState extends State<EditMahasiswaPage> {
     }
   }
 
-  String? _id(List<ItemRef>? data, String nama) => data?.where((e) => e.nama == nama).map((e) => '${e.id}').firstOrNull;
+  String? _id(List<ItemRef>? data, String nama) =>
+      data?.where((e) => e.nama == nama).map((e) => '${e.id}').firstOrNull;
 
   Future<void> _simpanPerubahan() async {
     final univ = _id(_ref?.universitas, _asalKampus);
     final jurusan = _id(_ref?.jurusan, _jurusan);
     final divisi = _id(_ref?.divisi, _divisi);
-    final pembimbing = _ref?.pembimbing.where((p) => p.nama == _pembimbing).firstOrNull;
+    final pembimbing = _ref?.pembimbing
+        .where((p) => p.nama == _pembimbing)
+        .firstOrNull;
     String? salah;
-    if (_namaCtrl.text.trim().isEmpty || _nimCtrl.text.trim().isEmpty || _emailCtrl.text.trim().isEmpty || _noHpCtrl.text.trim().isEmpty) {
+    if (_namaCtrl.text.trim().isEmpty ||
+        _nimCtrl.text.trim().isEmpty ||
+        _emailCtrl.text.trim().isEmpty ||
+        _noHpCtrl.text.trim().isEmpty) {
       salah = 'Nama, NIM, email, dan No. HP wajib diisi.';
     } else if (univ == null || jurusan == null || divisi == null) {
-      salah = _ref == null ? 'Pilihan masih dimuat, coba lagi sebentar.' : 'Pilih asal kampus, jurusan, dan divisi.';
-    } else if (_tglMulai == null || _tglSelesai == null || _tglSelesai!.isBefore(_tglMulai!)) {
+      salah = _ref == null
+          ? 'Pilihan masih dimuat, coba lagi sebentar.'
+          : 'Pilih asal kampus, jurusan, dan divisi.';
+    } else if (_tglMulai == null ||
+        _tglSelesai == null ||
+        _tglSelesai!.isBefore(_tglMulai!)) {
       salah = 'Periksa tanggal mulai & selesai magang.';
     }
     if (salah != null) {
@@ -166,8 +185,12 @@ class _EditMahasiswaPageState extends State<EditMahasiswaPage> {
       ..jenisKelamin = _jenisKelamin
       ..email = _emailCtrl.text
       ..telepon = _noHpCtrl.text
-      ..kontakDaruratNama = _kontakDaruratCtrl.text.trim().isEmpty ? null : _kontakDaruratCtrl.text.trim()
-      ..kontakDaruratTelepon = _noHpDaruratCtrl.text.trim().isEmpty ? null : _noHpDaruratCtrl.text.trim()
+      ..kontakDaruratNama = _kontakDaruratCtrl.text.trim().isEmpty
+          ? null
+          : _kontakDaruratCtrl.text.trim()
+      ..kontakDaruratTelepon = _noHpDaruratCtrl.text.trim().isEmpty
+          ? null
+          : _noHpDaruratCtrl.text.trim()
       ..universitasId = univ!
       ..jurusanId = jurusan!
       ..divisiId = divisi!
@@ -181,7 +204,10 @@ class _EditMahasiswaPageState extends State<EditMahasiswaPage> {
 
     setState(() => _menyimpan = true);
     try {
-      final (p, msg) = await AdminService.editMahasiswa(widget.mahasiswa['id'] as int, f);
+      final (p, msg) = await AdminService.editMahasiswa(
+        widget.mahasiswa['id'] as int,
+        f,
+      );
       if (!mounted) return;
       AdminUi.pesan(context, msg);
       Navigator.pop(context, AdminUi.mapPengajuan(p));
@@ -217,7 +243,6 @@ class _EditMahasiswaPageState extends State<EditMahasiswaPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Header Box Sesuai Image 3
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
@@ -233,7 +258,11 @@ class _EditMahasiswaPageState extends State<EditMahasiswaPage> {
                       color: AppColors.adminCyanLight,
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: const Icon(Icons.edit_document, color: AppColors.adminCyan, size: 24),
+                    child: const Icon(
+                      Icons.edit_document,
+                      color: AppColors.adminCyan,
+                      size: 24,
+                    ),
                   ),
                   const SizedBox(width: 14),
                   const Expanded(
@@ -251,7 +280,10 @@ class _EditMahasiswaPageState extends State<EditMahasiswaPage> {
                         SizedBox(height: 2),
                         Text(
                           'Perbarui informasi biodata, penempatan, dan status peserta.',
-                          style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Color(0xFF64748B),
+                          ),
                         ),
                       ],
                     ),
@@ -261,7 +293,6 @@ class _EditMahasiswaPageState extends State<EditMahasiswaPage> {
             ),
             const SizedBox(height: 16),
 
-            // Card Form Edit
             Container(
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
@@ -279,8 +310,10 @@ class _EditMahasiswaPageState extends State<EditMahasiswaPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // 1. BIODATA PRIBADI MAHASISWA
-                  _buildSectionTitle(Icons.person, '1. Biodata Pribadi Mahasiswa'),
+                  _buildSectionTitle(
+                    Icons.person,
+                    '1. Biodata Pribadi Mahasiswa',
+                  ),
                   const SizedBox(height: 14),
                   _buildUnderlineInput('Nama Lengkap *', _namaCtrl),
                   const SizedBox(height: 14),
@@ -293,20 +326,37 @@ class _EditMahasiswaPageState extends State<EditMahasiswaPage> {
                     onChanged: (v) => setState(() => _jenisKelamin = v!),
                   ),
                   const SizedBox(height: 14),
-                  _buildUnderlineInput('Alamat Email *', _emailCtrl, keyboardType: TextInputType.emailAddress),
+                  _buildUnderlineInput(
+                    'Alamat Email *',
+                    _emailCtrl,
+                    keyboardType: TextInputType.emailAddress,
+                  ),
                   const SizedBox(height: 14),
-                  _buildUnderlineInput('No. HP / WhatsApp *', _noHpCtrl, keyboardType: TextInputType.phone),
+                  _buildUnderlineInput(
+                    'No. HP / WhatsApp *',
+                    _noHpCtrl,
+                    keyboardType: TextInputType.phone,
+                  ),
                   const SizedBox(height: 14),
-                  _buildUnderlineInput('Kontak Darurat (Orang Tua / Wali)', _kontakDaruratCtrl),
+                  _buildUnderlineInput(
+                    'Kontak Darurat (Orang Tua / Wali)',
+                    _kontakDaruratCtrl,
+                  ),
                   const SizedBox(height: 14),
-                  _buildUnderlineInput('No. HP Kontak Darurat', _noHpDaruratCtrl, keyboardType: TextInputType.phone),
+                  _buildUnderlineInput(
+                    'No. HP Kontak Darurat',
+                    _noHpDaruratCtrl,
+                    keyboardType: TextInputType.phone,
+                  ),
 
                   const SizedBox(height: 24),
                   const Divider(color: Color(0xFFE2E8F0)),
                   const SizedBox(height: 16),
 
-                  // 2. INSTITUSI ASAL & PENEMPATAN PLTU
-                  _buildSectionTitle(Icons.account_balance, '2. Institusi Asal & Penempatan PLTU'),
+                  _buildSectionTitle(
+                    Icons.account_balance,
+                    '2. Institusi Asal & Penempatan PLTU',
+                  ),
                   const SizedBox(height: 14),
                   _buildUnderlineDropdown<String>(
                     label: 'Asal Kampus / Sekolah *',
@@ -352,8 +402,10 @@ class _EditMahasiswaPageState extends State<EditMahasiswaPage> {
                   const Divider(color: Color(0xFFE2E8F0)),
                   const SizedBox(height: 16),
 
-                  // 3. PERBARUI DOKUMEN (Sesuai Image 4)
-                  _buildSectionTitle(Icons.description, '3. Perbarui Dokumen (Kosongkan jika tidak diubah)'),
+                  _buildSectionTitle(
+                    Icons.description,
+                    '3. Perbarui Dokumen (Kosongkan jika tidak diubah)',
+                  ),
                   const SizedBox(height: 14),
                   _buildUploadBox(
                     label: 'Ganti Surat Pengantar',
@@ -361,7 +413,12 @@ class _EditMahasiswaPageState extends State<EditMahasiswaPage> {
                     title: 'Klik untuk Ubah Dokumen',
                     subtitle: 'PDF / DOC / JPG (Maks 4MB)',
                     fileName: _suratPengantar,
-                    onTap: () => _gantiBerkas(['pdf', 'doc', 'docx', 'txt'], (b) => _berkasSurat = b),
+                    onTap: () => _gantiBerkas([
+                      'pdf',
+                      'doc',
+                      'docx',
+                      'txt',
+                    ], (b) => _berkasSurat = b),
                   ),
                   const SizedBox(height: 12),
                   _buildUploadBox(
@@ -370,7 +427,12 @@ class _EditMahasiswaPageState extends State<EditMahasiswaPage> {
                     title: 'Klik untuk Ubah Proposal',
                     subtitle: 'PDF / DOCX (Maks 4MB)',
                     fileName: _proposal,
-                    onTap: () => _gantiBerkas(['pdf', 'doc', 'docx', 'txt'], (b) => _berkasProposal = b),
+                    onTap: () => _gantiBerkas([
+                      'pdf',
+                      'doc',
+                      'docx',
+                      'txt',
+                    ], (b) => _berkasProposal = b),
                   ),
                   const SizedBox(height: 12),
                   _buildUploadBox(
@@ -379,12 +441,16 @@ class _EditMahasiswaPageState extends State<EditMahasiswaPage> {
                     title: 'Klik untuk Ubah CV',
                     subtitle: 'PDF / DOCX (Maks 4MB)',
                     fileName: _cv,
-                    onTap: () => _gantiBerkas(['pdf', 'doc', 'docx', 'txt'], (b) => _berkasCv = b),
+                    onTap: () => _gantiBerkas([
+                      'pdf',
+                      'doc',
+                      'docx',
+                      'txt',
+                    ], (b) => _berkasCv = b),
                   ),
 
                   const SizedBox(height: 28),
 
-                  // Tombol Batal & Simpan Perubahan Sesuai Image 4
                   Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
@@ -393,8 +459,13 @@ class _EditMahasiswaPageState extends State<EditMahasiswaPage> {
                         style: OutlinedButton.styleFrom(
                           foregroundColor: const Color(0xFF1E293B),
                           side: const BorderSide(color: Color(0xFFCBD5E1)),
-                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 20,
+                            vertical: 12,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
                         ),
                         child: const Text('Batal'),
                       ),
@@ -402,13 +473,24 @@ class _EditMahasiswaPageState extends State<EditMahasiswaPage> {
                       ElevatedButton.icon(
                         onPressed: _menyimpan ? null : _simpanPerubahan,
                         icon: _menyimpan
-                            ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                            ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              )
                             : const Icon(Icons.save_outlined, size: 18),
-                        label: Text(_menyimpan ? 'Menyimpan...' : 'Simpan Perubahan'),
+                        label: Text(
+                          _menyimpan ? 'Menyimpan...' : 'Simpan Perubahan',
+                        ),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.adminCyan,
                           foregroundColor: Colors.white,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
                         ),
                       ),
                     ],
@@ -451,7 +533,11 @@ class _EditMahasiswaPageState extends State<EditMahasiswaPage> {
       children: [
         Text(
           label,
-          style: const TextStyle(fontSize: 12, color: Color(0xFF475569), fontWeight: FontWeight.w500),
+          style: const TextStyle(
+            fontSize: 12,
+            color: Color(0xFF475569),
+            fontWeight: FontWeight.w500,
+          ),
         ),
         const SizedBox(height: 4),
         TextField(
@@ -484,14 +570,21 @@ class _EditMahasiswaPageState extends State<EditMahasiswaPage> {
       children: [
         Text(
           label,
-          style: const TextStyle(fontSize: 12, color: Color(0xFF475569), fontWeight: FontWeight.w500),
+          style: const TextStyle(
+            fontSize: 12,
+            color: Color(0xFF475569),
+            fontWeight: FontWeight.w500,
+          ),
         ),
         const SizedBox(height: 4),
         DropdownButtonFormField<T>(
           key: ValueKey('$label$value${items.length}'),
           initialValue: items.contains(value) ? value : null,
           isExpanded: true,
-          icon: const Icon(Icons.keyboard_arrow_down, color: AppColors.adminCyan),
+          icon: const Icon(
+            Icons.keyboard_arrow_down,
+            color: AppColors.adminCyan,
+          ),
           style: const TextStyle(fontSize: 14, color: Color(0xFF1E293B)),
           decoration: const InputDecoration(
             isDense: true,
@@ -503,7 +596,9 @@ class _EditMahasiswaPageState extends State<EditMahasiswaPage> {
               borderSide: BorderSide(color: AppColors.adminCyan, width: 2),
             ),
           ),
-          items: items.map((e) => DropdownMenuItem(value: e, child: Text(e.toString()))).toList(),
+          items: items
+              .map((e) => DropdownMenuItem(value: e, child: Text(e.toString())))
+              .toList(),
           onChanged: onChanged,
         ),
       ],
@@ -520,7 +615,11 @@ class _EditMahasiswaPageState extends State<EditMahasiswaPage> {
       children: [
         Text(
           label,
-          style: const TextStyle(fontSize: 12, color: Color(0xFF475569), fontWeight: FontWeight.w500),
+          style: const TextStyle(
+            fontSize: 12,
+            color: Color(0xFF475569),
+            fontWeight: FontWeight.w500,
+          ),
         ),
         const SizedBox(height: 4),
         InkWell(
@@ -532,9 +631,16 @@ class _EditMahasiswaPageState extends State<EditMahasiswaPage> {
               children: [
                 Text(
                   _formatDate(date),
-                  style: const TextStyle(fontSize: 14, color: Color(0xFF1E293B)),
+                  style: const TextStyle(
+                    fontSize: 14,
+                    color: Color(0xFF1E293B),
+                  ),
                 ),
-                const Icon(Icons.calendar_today, color: AppColors.adminCyan, size: 18),
+                const Icon(
+                  Icons.calendar_today,
+                  color: AppColors.adminCyan,
+                  size: 18,
+                ),
               ],
             ),
           ),
@@ -557,7 +663,11 @@ class _EditMahasiswaPageState extends State<EditMahasiswaPage> {
       children: [
         Text(
           label,
-          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF334155)),
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.bold,
+            color: Color(0xFF334155),
+          ),
         ),
         const SizedBox(height: 6),
         InkWell(
@@ -569,7 +679,10 @@ class _EditMahasiswaPageState extends State<EditMahasiswaPage> {
             decoration: BoxDecoration(
               color: AppColors.surfaceGrey,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: AppColors.adminCyan.withValues(alpha: 0.3), width: 1.2),
+              border: Border.all(
+                color: AppColors.adminCyan.withValues(alpha: 0.3),
+                width: 1.2,
+              ),
             ),
             child: Column(
               children: [
@@ -593,7 +706,10 @@ class _EditMahasiswaPageState extends State<EditMahasiswaPage> {
                 const SizedBox(height: 2),
                 Text(
                   subtitle,
-                  style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: Color(0xFF64748B),
+                  ),
                 ),
               ],
             ),

@@ -9,14 +9,8 @@ import '../dashboard/user_dashboard_widgets.dart';
 import '../user_common.dart';
 import 'user_logbook_widgets.dart';
 
-/// ============================================================================
-/// FILE: user_logbook_page.dart
-/// FOLDER: lib/views/user/logbook/
-/// DESKRIPSI:
-/// Halaman Logbook Kegiatan Harian Peserta Magang (Gambar 5 sampai 11).
-/// Mendukung filter tab kategori (Semua, Draft, Menunggu Review, Perlu Revisi, Disetujui),
-/// pencarian (sama dengan web), empty state untuk kategori kosong, dan input logbook modal.
-/// ============================================================================
+/// Daily activity logbook with status tabs (all, draft, awaiting review,
+/// revision required, approved), search and an entry form.
 
 class UserLogbookPage extends StatefulWidget {
   const UserLogbookPage({super.key});
@@ -31,7 +25,7 @@ class _UserLogbookPageState extends State<UserLogbookPage> {
   final _cariCtrl = TextEditingController();
   Timer? _debounce;
 
-  // Filter Tabs (Gambar 5 - 9) → status logbook di server
+  // Tab label to logbook status on the server.
   String _activeTab = 'Semua Logbook';
   static const Map<String, String> _tabStatus = {
     'Semua Logbook': 'all',
@@ -51,7 +45,9 @@ class _UserLogbookPageState extends State<UserLogbookPage> {
   void initState() {
     super.initState();
     _scroll.addListener(() {
-      if (_scroll.position.pixels > _scroll.position.maxScrollExtent - 300) _muatBerikutnya();
+      if (_scroll.position.pixels > _scroll.position.maxScrollExtent - 300) {
+        _muatBerikutnya();
+      }
     });
     _muatBerikutnya();
   }
@@ -68,7 +64,11 @@ class _UserLogbookPageState extends State<UserLogbookPage> {
     if (_memuat || !_adaLagi) return;
     setState(() => _memuat = true);
     try {
-      final halaman = await LogbookService.daftar(page: _page, status: _tabStatus[_activeTab], cari: _cariCtrl.text.trim());
+      final halaman = await LogbookService.daftar(
+        page: _page,
+        status: _tabStatus[_activeTab],
+        cari: _cariCtrl.text.trim(),
+      );
       if (!mounted) return;
       setState(() {
         _items.addAll(halaman.items);
@@ -102,7 +102,10 @@ class _UserLogbookPageState extends State<UserLogbookPage> {
   }
 
   Future<void> _bukaModalInput({DateTime? tanggal}) async {
-    final pesan = await UserLogbookWidgets.showIsiLogbookModal(context: context, tanggalAwal: tanggal);
+    final pesan = await UserLogbookWidgets.showIsiLogbookModal(
+      context: context,
+      tanggalAwal: tanggal,
+    );
     if (pesan == null || !mounted) return;
     UserUi.pesan(context, pesan);
     _muatUlang();
@@ -121,15 +124,17 @@ class _UserLogbookPageState extends State<UserLogbookPage> {
       floatingActionButton: UserUi.alumni
           ? null
           : FloatingActionButton.extended(
-        onPressed: _bukaModalInput,
-        backgroundColor: AppColors.userLimeAccent,
-        foregroundColor: Colors.white,
-        icon: const Icon(Icons.add_rounded),
-        label: const Text('Buat Logbook Baru', style: TextStyle(fontWeight: FontWeight.bold)),
-      ),
+              onPressed: _bukaModalInput,
+              backgroundColor: AppColors.userLimeAccent,
+              foregroundColor: Colors.white,
+              icon: const Icon(Icons.add_rounded),
+              label: const Text(
+                'Buat Logbook Baru',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
       body: Column(
         children: [
-          // 1. Topbar Header
           UserLogbookWidgets.buildHeader(
             context: context,
             scaffoldKey: _scaffoldKey,
@@ -137,7 +142,6 @@ class _UserLogbookPageState extends State<UserLogbookPage> {
             nama: AuthService.currentUser?.nama ?? '',
           ),
 
-          // 2. Konten Scrollable
           Expanded(
             child: RefreshIndicator(
               color: AppColors.userLimeAccent,
@@ -149,19 +153,21 @@ class _UserLogbookPageState extends State<UserLogbookPage> {
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 80),
                 children: [
                   if (UserUi.alumni) UserUi.bannerAlumni('Pengisian logbook'),
-                  // Header Action Box & Tombol Buat Logbook (Gambar 5 - 9)
                   UserLogbookWidgets.buildActionHeader(
                     onBuatLogbook: UserUi.alumni ? null : _bukaModalInput,
                   ),
                   const SizedBox(height: 10),
-                  // Export rekap logbook (sama dengan tombol export di web)
+                  // Export the logbook recap (as on the web).
                   Align(
                     alignment: Alignment.centerRight,
-                    child: UserUi.tombolExport(context, pdf: ExportService.logbookPdf, excel: ExportService.logbookExcel),
+                    child: UserUi.tombolExport(
+                      context,
+                      pdf: ExportService.logbookPdf,
+                      excel: ExportService.logbookExcel,
+                    ),
                   ),
                   const SizedBox(height: 14),
 
-                  // Filter Tabs: Semua Logbook, Draft, Menunggu Review, Perlu Revisi, Disetujui (Gambar 5 - 9)
                   UserLogbookWidgets.buildFilterTabs(
                     activeTab: _activeTab,
                     tabs: _tabStatus.keys.toList(),
@@ -172,26 +178,48 @@ class _UserLogbookPageState extends State<UserLogbookPage> {
                   ),
                   const SizedBox(height: 10),
 
-                  // Pencarian judul / aktivitas (sama dengan web)
+                  // Search by title or activity (as on the web).
                   TextField(
                     controller: _cariCtrl,
                     onChanged: _onCari,
-                    style: const TextStyle(fontSize: 12, color: AppColors.userTextWhite),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.userTextWhite,
+                    ),
                     decoration: InputDecoration(
                       hintText: 'Cari judul atau aktivitas...',
-                      hintStyle: const TextStyle(color: AppColors.userTextMuted, fontSize: 11.5),
-                      prefixIcon: const Icon(Icons.search_rounded, size: 18, color: AppColors.userTextMuted),
+                      hintStyle: const TextStyle(
+                        color: AppColors.userTextMuted,
+                        fontSize: 11.5,
+                      ),
+                      prefixIcon: const Icon(
+                        Icons.search_rounded,
+                        size: 18,
+                        color: AppColors.userTextMuted,
+                      ),
                       isDense: true,
                       filled: true,
                       fillColor: AppColors.userCardBg,
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: AppColors.userCardBorder)),
-                      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: AppColors.userCardBorder)),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 10,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        borderSide: const BorderSide(
+                          color: AppColors.userCardBorder,
+                        ),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        borderSide: const BorderSide(
+                          color: AppColors.userCardBorder,
+                        ),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 16),
 
-                  // Kondisi: kosong → Empty State (Gambar 5-8), ada → Detail Card (Gambar 9)
                   if (_items.isEmpty && _error != null)
                     UserUi.gagal(_error!, _muatUlang)
                   else if (_items.isEmpty && !_memuat)
@@ -203,7 +231,9 @@ class _UserLogbookPageState extends State<UserLogbookPage> {
                       (item) => UserLogbookWidgets.buildLogbookDetailCard(
                         context: context,
                         data: item,
-                        onEdit: UserUi.alumni ? null : () => _bukaModalInput(tanggal: item.tanggal),
+                        onEdit: UserUi.alumni
+                            ? null
+                            : () => _bukaModalInput(tanggal: item.tanggal),
                       ),
                     ),
                   if (_memuat) UserUi.memuat(),

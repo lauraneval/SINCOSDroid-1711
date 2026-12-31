@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../../constants/app_colors.dart';
 
 class EditPesertaWidgets {
-  // 1. Header Info Edit Data Peserta
   static Widget buildHeaderInfo() {
     return Container(
       padding: const EdgeInsets.all(14),
@@ -48,7 +47,6 @@ class EditPesertaWidgets {
     );
   }
 
-  // 2. Header Bagian Formulir
   static Widget buildSectionTitle(IconData icon, String title) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -71,7 +69,6 @@ class EditPesertaWidgets {
     );
   }
 
-  // 3. Kolom Input Teks Reusable
   static Widget buildInputField({
     required String label,
     required String hint,
@@ -124,7 +121,6 @@ class EditPesertaWidgets {
     );
   }
 
-  // 4. Kolom Dropdown Reusable
   static Widget buildDropdownField({
     required String label,
     required String value,
@@ -144,7 +140,8 @@ class EditPesertaWidgets {
         ),
         const SizedBox(height: 6),
         DropdownButtonFormField<String>(
-          value: value,
+          key: ValueKey(value),
+          initialValue: value,
           icon: const Icon(
             Icons.keyboard_arrow_down,
             color: AppColors.textGrey,
@@ -187,7 +184,6 @@ class EditPesertaWidgets {
     );
   }
 
-  // 5. Kotak Input Tambahan Saat Memilih "+ Tambah Baru..." (Sesuai Gambar 1)
   static Widget buildNewItemInputBox({
     required String hint,
     required TextEditingController controller,
@@ -221,7 +217,6 @@ class EditPesertaWidgets {
     );
   }
 
-  // 6. Kotak Upload Perbarui Dokumen (Sesuai Gambar 2 - Aman Overflow)
   static Widget buildUploadBox({
     required String label,
     required String title,

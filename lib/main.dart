@@ -11,7 +11,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting('id_ID');
 
-  // Sesi habis / token dicabut: kembali ke halaman login dari mana pun
+  // Return to the login page from anywhere when the session expires or the token is revoked.
   ApiClient.instance.onUnauthorized = () {
     AuthService.clearSession();
     appNavigatorKey.currentState?.pushAndRemoveUntil(
@@ -40,13 +40,15 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(
         primarySwatch: Colors.teal,
         scaffoldBackgroundColor: Colors.white,
-        fontFamily: 'Inter', // Opsional: jika nanti mau pakai custom font
+        fontFamily: 'Inter',
       ),
       locale: const Locale('id', 'ID'),
       supportedLocales: const [Locale('id', 'ID'), Locale('en', 'US')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      // Sesi tersimpan ("Ingat saya") langsung ke dashboard sesuai role, selain itu ke login
-      home: sesiTersimpan && akun != null ? RoleRouter.halamanAwal(akun) : const LoginPage(),
+      // Restore a remembered session straight to the role's home page; otherwise show login.
+      home: sesiTersimpan && akun != null
+          ? RoleRouter.halamanAwal(akun)
+          : const LoginPage(),
     );
   }
 }

@@ -24,13 +24,8 @@ import '../../pembimbing/logbook/pembimbing_logbook_page.dart';
 import '../../pembimbing/presensi/pembimbing_presensi_page.dart';
 import '../../pembimbing/pembimbing_common.dart';
 
-/// ============================================================================
-/// FILE: user_notifikasi_page.dart
-/// FOLDER: lib/views/user/notifikasi/
-/// DESKRIPSI:
-/// Daftar notifikasi semua role (Peserta, Pembimbing, Admin, Super Admin) — dibuka dari lonceng header.
-/// Ketuk notifikasi = tandai dibaca lalu buka halaman terkait.
-/// ============================================================================
+/// Notifications for every role, opened from the header bell. Tapping a
+/// notification marks it as read and opens the related page.
 
 class UserNotifikasiPage extends StatefulWidget {
   const UserNotifikasiPage({super.key});
@@ -54,7 +49,9 @@ class _UserNotifikasiPageState extends State<UserNotifikasiPage> {
   void initState() {
     super.initState();
     _scroll.addListener(() {
-      if (_scroll.position.pixels > _scroll.position.maxScrollExtent - 200) _muatBerikutnya();
+      if (_scroll.position.pixels > _scroll.position.maxScrollExtent - 200) {
+        _muatBerikutnya();
+      }
     });
     _muatBerikutnya();
   }
@@ -69,7 +66,9 @@ class _UserNotifikasiPageState extends State<UserNotifikasiPage> {
     if (_memuat || !_adaLagi) return;
     setState(() => _memuat = true);
     try {
-      final (halaman, belumDibaca) = await NotifikasiService.daftar(page: _page);
+      final (halaman, belumDibaca) = await NotifikasiService.daftar(
+        page: _page,
+      );
       if (!mounted) return;
       setState(() {
         _items.addAll(halaman.items);
@@ -99,56 +98,61 @@ class _UserNotifikasiPageState extends State<UserNotifikasiPage> {
 
   String get _role => AuthService.currentUser?.roleKey ?? 'peserta';
 
-  /// Menu samping sesuai role yang login.
+  /// Side menu for the signed-in role.
   Widget _drawer() => switch (_role) {
-        'admin' => AdminDashboardWidgets.buildDrawer(context, currentRoute: 'notifikasi'),
-        'superadmin' => AdminKelolaAkunWidgets.buildDrawer(context, currentRoute: 'notifikasi'),
-        'pembimbing' => PembimbingDashboardWidgets.buildDrawer(
-            context: context,
-            activeRoute: 'notifikasi',
-            onLogout: () => PembimbingUi.keluar(context),
-          ),
-        _ => UserDashboardWidgets.buildDrawer(
-            context: context,
-            activeRoute: 'notifikasi',
-            onLogout: () => UserUi.keluar(context),
-          ),
-      };
+    'admin' => AdminDashboardWidgets.buildDrawer(
+      context,
+      currentRoute: 'notifikasi',
+    ),
+    'superadmin' => AdminKelolaAkunWidgets.buildDrawer(
+      context,
+      currentRoute: 'notifikasi',
+    ),
+    'pembimbing' => PembimbingDashboardWidgets.buildDrawer(
+      context: context,
+      activeRoute: 'notifikasi',
+      onLogout: () => PembimbingUi.keluar(context),
+    ),
+    _ => UserDashboardWidgets.buildDrawer(
+      context: context,
+      activeRoute: 'notifikasi',
+      onLogout: () => UserUi.keluar(context),
+    ),
+  };
 
   Widget? _halamanTujuan(String? target) => switch (_role) {
-        // Admin / Super Admin: pengajuan magang baru → Data Mahasiswa
-        'admin' || 'superadmin' => target == 'mahasiswa' ? const DataMahasiswaPage() : null,
-        // Pembimbing: kiriman peserta bimbingan yang perlu ditinjau
-        'pembimbing' => switch (target) {
-            'absensi' => const PembimbingPresensiPage(),
-            'logbook' => const PembimbingLogbookPage(),
-            'cuti' => const PembimbingCutiIzinPage(),
-            'aduan' => const PembimbingAduanPage(),
-            _ => null,
-          },
-        _ => _tujuanPeserta(target),
-      };
+    // Admin / Super Admin: a new internship application opens Data Mahasiswa.
+    'admin' ||
+    'superadmin' => target == 'mahasiswa' ? const DataMahasiswaPage() : null,
+    'pembimbing' => switch (target) {
+      'absensi' => const PembimbingPresensiPage(),
+      'logbook' => const PembimbingLogbookPage(),
+      'cuti' => const PembimbingCutiIzinPage(),
+      'aduan' => const PembimbingAduanPage(),
+      _ => null,
+    },
+    _ => _tujuanPeserta(target),
+  };
 
   Widget? _tujuanPeserta(String? target) => switch (target) {
-        'absensi' => const UserPresensiPage(),
-        'logbook' => const UserLogbookPage(),
-        'cuti' => const UserCutiIzinPage(),
-        'aduan' => const UserAduanPage(),
-        'nilai' => const UserArsipNilaiPage(),
-        'informasi' => const UserInfoPerusahaanPage(),
-        'profil' => const UserProfilPage(),
-        _ => null,
-      };
+    'absensi' => const UserPresensiPage(),
+    'logbook' => const UserLogbookPage(),
+    'cuti' => const UserCutiIzinPage(),
+    'aduan' => const UserAduanPage(),
+    'nilai' => const UserArsipNilaiPage(),
+    'informasi' => const UserInfoPerusahaanPage(),
+    'profil' => const UserProfilPage(),
+    _ => null,
+  };
 
   Future<void> _ketuk(int index) async {
     final n = _items[index];
     if (!n.dibaca) {
-      // Tandai dibaca langsung di layar; server menyusul
+      // Mark as read locally right away; the server call follows.
       setState(() {
         _items[index] = n.sudahDibaca();
         _belumDibaca = (_belumDibaca - 1).clamp(0, 999);
       });
-      // Badge lonceng di header halaman lain ikut berkurang
       NotifikasiService.belumDibaca.value = _belumDibaca;
       NotifikasiService.tandaiDibaca(n.id).catchError((_) {});
     }
@@ -179,12 +183,16 @@ class _UserNotifikasiPageState extends State<UserNotifikasiPage> {
     }
   }
 
-  /// "HARI INI", "KEMARIN", atau "JUMAT, 30 OKT 2026"
+  /// "HARI INI", "KEMARIN" or a full date such as "JUMAT, 30 OKT 2026".
   String _labelHari(DateTime waktu) {
     final w = Fmt.wib(waktu);
     final hariIni = Fmt.nowWib();
     final tgl = DateTime(w.year, w.month, w.day);
-    final selisih = DateTime(hariIni.year, hariIni.month, hariIni.day).difference(tgl).inDays;
+    final selisih = DateTime(
+      hariIni.year,
+      hariIni.month,
+      hariIni.day,
+    ).difference(tgl).inDays;
     if (selisih == 0) return 'HARI INI';
     if (selisih == 1) return 'KEMARIN';
     return Fmt.tanggalPanjang(tgl).toUpperCase();
@@ -203,7 +211,11 @@ class _UserNotifikasiPageState extends State<UserNotifikasiPage> {
         decoration: BoxDecoration(
           color: n.dibaca ? AppColors.userCardBg : AppColors.userCardSubtle,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: n.dibaca ? AppColors.userCardBorder : warna.withValues(alpha: 0.4)),
+          border: Border.all(
+            color: n.dibaca
+                ? AppColors.userCardBorder
+                : warna.withValues(alpha: 0.4),
+          ),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -211,7 +223,11 @@ class _UserNotifikasiPageState extends State<UserNotifikasiPage> {
             CircleAvatar(
               radius: 15,
               backgroundColor: warna.withValues(alpha: 0.18),
-              child: Icon(UserDashboardWidgets.ikonNotifikasi(n), color: warna, size: 16),
+              child: Icon(
+                UserDashboardWidgets.ikonNotifikasi(n),
+                color: warna,
+                size: 16,
+              ),
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -225,7 +241,9 @@ class _UserNotifikasiPageState extends State<UserNotifikasiPage> {
                           n.judul,
                           style: TextStyle(
                             fontSize: 12.5,
-                            fontWeight: n.dibaca ? FontWeight.w600 : FontWeight.bold,
+                            fontWeight: n.dibaca
+                                ? FontWeight.w600
+                                : FontWeight.bold,
                             color: AppColors.userTextWhite,
                           ),
                         ),
@@ -234,16 +252,31 @@ class _UserNotifikasiPageState extends State<UserNotifikasiPage> {
                         Container(
                           width: 8,
                           height: 8,
-                          decoration: const BoxDecoration(color: AppColors.userLimeAccent, shape: BoxShape.circle),
+                          decoration: const BoxDecoration(
+                            color: AppColors.userLimeAccent,
+                            shape: BoxShape.circle,
+                          ),
                         ),
                     ],
                   ),
                   const SizedBox(height: 3),
-                  Text(n.pesan, style: const TextStyle(fontSize: 11.5, color: AppColors.userTextMuted, height: 1.35)),
+                  Text(
+                    n.pesan,
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      color: AppColors.userTextMuted,
+                      height: 1.35,
+                    ),
+                  ),
                   const SizedBox(height: 5),
                   Text(
-                    n.waktu != null ? '${Fmt.relatif(n.waktu!)} · ${Fmt.jam(n.waktu!)} WIB' : '',
-                    style: const TextStyle(fontSize: 10, color: Color(0xFF6B7280)),
+                    n.waktu != null
+                        ? '${Fmt.relatif(n.waktu!)} · ${Fmt.jam(n.waktu!)} WIB'
+                        : '',
+                    style: const TextStyle(
+                      fontSize: 10,
+                      color: Color(0xFF6B7280),
+                    ),
                   ),
                 ],
               ),
@@ -258,7 +291,12 @@ class _UserNotifikasiPageState extends State<UserNotifikasiPage> {
     if (_items.isEmpty) {
       if (_error != null) return [UserUi.gagal(_error!, _muatUlang)];
       if (_memuat) return [UserUi.memuat()];
-      return [UserUi.kosong('Belum ada notifikasi.', icon: Icons.notifications_off_outlined)];
+      return [
+        UserUi.kosong(
+          'Belum ada notifikasi.',
+          icon: Icons.notifications_off_outlined,
+        ),
+      ];
     }
 
     final widgets = <Widget>[];
@@ -267,13 +305,20 @@ class _UserNotifikasiPageState extends State<UserNotifikasiPage> {
       final waktu = _items[i].waktu;
       final hari = waktu != null ? _labelHari(waktu) : '';
       if (hari != hariSebelumnya) {
-        widgets.add(Padding(
-          padding: EdgeInsets.only(top: i == 0 ? 0 : 10, bottom: 8),
-          child: Text(
-            hari,
-            style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: Color(0xFF6B7280), letterSpacing: 0.6),
+        widgets.add(
+          Padding(
+            padding: EdgeInsets.only(top: i == 0 ? 0 : 10, bottom: 8),
+            child: Text(
+              hari,
+              style: const TextStyle(
+                fontSize: 10.5,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF6B7280),
+                letterSpacing: 0.6,
+              ),
+            ),
           ),
-        ));
+        );
         hariSebelumnya = hari;
       }
       widgets.add(_kartu(i));
@@ -303,21 +348,33 @@ class _UserNotifikasiPageState extends State<UserNotifikasiPage> {
             child: Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.userLimeAccent.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
-                    _belumDibaca > 0 ? '$_belumDibaca baru' : 'Semua sudah dibaca',
-                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.userLimeAccent),
+                    _belumDibaca > 0
+                        ? '$_belumDibaca baru'
+                        : 'Semua sudah dibaca',
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.userLimeAccent,
+                    ),
                   ),
                 ),
                 const Spacer(),
                 TextButton.icon(
                   onPressed: _belumDibaca > 0 ? _tandaiSemua : null,
                   icon: const Icon(Icons.done_all_rounded, size: 16),
-                  label: const Text('Tandai dibaca', style: TextStyle(fontSize: 12)),
+                  label: const Text(
+                    'Tandai dibaca',
+                    style: TextStyle(fontSize: 12),
+                  ),
                   style: TextButton.styleFrom(
                     foregroundColor: AppColors.userLimeAccent,
                     disabledForegroundColor: AppColors.userTextMuted,

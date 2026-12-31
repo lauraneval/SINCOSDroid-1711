@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../../../constants/app_colors.dart';
 
 class PembimbingWidgets {
-  // 1. Widget Bar Pencarian Full-Width
   static Widget buildSearchBar({required TextEditingController controller}) {
     return TextField(
       controller: controller,
@@ -25,22 +24,48 @@ class PembimbingWidgets {
     );
   }
 
-  // 2. Widget Baris 3 Kartu Statistik Horisontal
-  static Widget buildStatCards({int totalPembimbing = 0, int totalMahasiswa = 0, int pembimbingAktif = 0}) {
+  static Widget buildStatCards({
+    int totalPembimbing = 0,
+    int totalMahasiswa = 0,
+    int pembimbingAktif = 0,
+  }) {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
         children: [
-          _buildStatCard('Total Pembimbing', '$totalPembimbing', Icons.person_outline, const Color(0xFFE0F2FE), const Color(0xFF0284C7)),
-          _buildStatCard('Total Mahasiswa', '$totalMahasiswa', Icons.school_outlined, AppColors.activeGreenBg, AppColors.activeGreen),
-          _buildStatCard('Pembimbing Aktif', '$pembimbingAktif', Icons.verified_user_outlined, AppColors.accentAmber, AppColors.accentAmberText),
+          _buildStatCard(
+            'Total Pembimbing',
+            '$totalPembimbing',
+            Icons.person_outline,
+            const Color(0xFFE0F2FE),
+            const Color(0xFF0284C7),
+          ),
+          _buildStatCard(
+            'Total Mahasiswa',
+            '$totalMahasiswa',
+            Icons.school_outlined,
+            AppColors.activeGreenBg,
+            AppColors.activeGreen,
+          ),
+          _buildStatCard(
+            'Pembimbing Aktif',
+            '$pembimbingAktif',
+            Icons.verified_user_outlined,
+            AppColors.accentAmber,
+            AppColors.accentAmberText,
+          ),
         ],
       ),
     );
   }
 
-  // Helper Pencetak Satuan Kartu Statistik
-  static Widget _buildStatCard(String title, String val, IconData icon, Color bg, Color iconColor) {
+  static Widget _buildStatCard(
+    String title,
+    String val,
+    IconData icon,
+    Color bg,
+    Color iconColor,
+  ) {
     return Container(
       width: 140,
       margin: const EdgeInsets.only(right: 10),
@@ -57,26 +82,47 @@ class PembimbingWidgets {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
-                child: Text(title, style: const TextStyle(fontSize: 10, color: AppColors.textGrey), maxLines: 1),
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 10,
+                    color: AppColors.textGrey,
+                  ),
+                  maxLines: 1,
+                ),
               ),
-              CircleAvatar(radius: 12, backgroundColor: bg, child: Icon(icon, size: 14, color: iconColor)),
+              CircleAvatar(
+                radius: 12,
+                backgroundColor: bg,
+                child: Icon(icon, size: 14, color: iconColor),
+              ),
             ],
           ),
           const SizedBox(height: 6),
-          Text(val, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.textDark)),
+          Text(
+            val,
+            style: const TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+              color: AppColors.textDark,
+            ),
+          ),
         ],
       ),
     );
   }
 
-  // 3 & 4. Widget Card Pembimbing Bersarang + Detail Mahasiswa
   static Widget buildMentorExpansionCard({
     required Map<String, dynamic> mentor,
     VoidCallback? onEdit,
   }) {
-    // Daftar mahasiswa bimbingan (data API bisa 0 atau lebih dari 1)
-    final daftar = (mentor['daftarMahasiswa'] as List?)?.cast<Map<String, dynamic>>() ??
-        [if (mentor['mahasiswa'] is Map<String, dynamic>) mentor['mahasiswa'] as Map<String, dynamic>];
+    // A supervisor may have zero or more students.
+    final daftar =
+        (mentor['daftarMahasiswa'] as List?)?.cast<Map<String, dynamic>>() ??
+        [
+          if (mentor['mahasiswa'] is Map<String, dynamic>)
+            mentor['mahasiswa'] as Map<String, dynamic>,
+        ];
 
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
@@ -95,13 +141,11 @@ class PembimbingWidgets {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // 1. Informasi Pembimbing Lapangan
           Padding(
             padding: const EdgeInsets.all(14),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Avatar Inisial
                 CircleAvatar(
                   radius: 22,
                   backgroundColor: AppColors.adminCyan,
@@ -116,7 +160,6 @@ class PembimbingWidgets {
                 ),
                 const SizedBox(width: 12),
 
-                // Nama & Detail Divisi / Beban
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -181,12 +224,14 @@ class PembimbingWidgets {
 
                 const SizedBox(width: 8),
 
-                // Status Aktif & Tombol Edit
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
                       decoration: BoxDecoration(
                         color: const Color(0xFFECFDF5),
                         borderRadius: BorderRadius.circular(6),
@@ -224,159 +269,164 @@ class PembimbingWidgets {
             ),
           ),
 
-          // 2. Sub-Card Detail Mahasiswa Bimbingan
           if (daftar.isEmpty)
             const Padding(
               padding: EdgeInsets.fromLTRB(14, 0, 14, 14),
-              child: Text('Belum ada mahasiswa bimbingan.', style: TextStyle(fontSize: 11.5, color: Color(0xFF94A3B8))),
+              child: Text(
+                'Belum ada mahasiswa bimbingan.',
+                style: TextStyle(fontSize: 11.5, color: Color(0xFF94A3B8)),
+              ),
             ),
-          for (final mhs in daftar) Container(
-            margin: const EdgeInsets.fromLTRB(14, 0, 14, 14),
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: const Color(0xFFF8FAFC),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFFE2E8F0)),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Baris Nama Mahasiswa & Badge Status Magang
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                      child: Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(5),
-                            decoration: const BoxDecoration(
-                              color: Color(0xFFE0F2FE),
-                              shape: BoxShape.circle,
-                            ),
-                            child: const Icon(
-                              Icons.school_rounded,
-                              size: 13,
-                              color: Color(0xFF0284C7),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              mhs['nama'],
-                              style: const TextStyle(
-                                fontSize: 13.5,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF0F172A),
+          for (final mhs in daftar)
+            Container(
+              margin: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF8FAFC),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: const Color(0xFFE2E8F0)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(5),
+                              decoration: const BoxDecoration(
+                                color: Color(0xFFE0F2FE),
+                                shape: BoxShape.circle,
                               ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                              child: const Icon(
+                                Icons.school_rounded,
+                                size: 13,
+                                color: Color(0xFF0284C7),
+                              ),
                             ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                mhs['nama'],
+                                style: const TextStyle(
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFF0F172A),
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFE0F2FE),
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(color: const Color(0xFFBAE6FD)),
+                        ),
+                        child: Text(
+                          mhs['status'],
+                          style: const TextStyle(
+                            color: Color(0xFF0284C7),
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
                           ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFE0F2FE),
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: const Color(0xFFBAE6FD)),
-                      ),
-                      child: Text(
-                        mhs['status'],
-                        style: const TextStyle(
-                          color: Color(0xFF0284C7),
-                          fontSize: 10,
-                          fontWeight: FontWeight.bold,
                         ),
                       ),
-                    ),
-                  ],
-                ),
+                    ],
+                  ),
 
-                const SizedBox(height: 8),
-                const Divider(height: 1, thickness: 1, color: Color(0xFFE2E8F0)),
-                const SizedBox(height: 8),
+                  const SizedBox(height: 8),
+                  const Divider(
+                    height: 1,
+                    thickness: 1,
+                    color: Color(0xFFE2E8F0),
+                  ),
+                  const SizedBox(height: 8),
 
-                // Baris Detail Prodi & NIM
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.badge_outlined,
-                      size: 13,
-                      color: Color(0xFF94A3B8),
-                    ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        '${mhs['prodi']} • NIM: ${mhs['nim']}',
-                        style: const TextStyle(
-                          fontSize: 11.5,
-                          color: Color(0xFF475569),
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.badge_outlined,
+                        size: 13,
+                        color: Color(0xFF94A3B8),
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-
-                // Baris Detail Kampus
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.account_balance_outlined,
-                      size: 13,
-                      color: Color(0xFF94A3B8),
-                    ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        'Kampus: ${mhs['kampus']}',
-                        style: const TextStyle(
-                          fontSize: 11.5,
-                          color: Color(0xFF475569),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          '${mhs['prodi']} • NIM: ${mhs['nim']}',
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            color: Color(0xFF475569),
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 4),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
 
-                // Baris Detail Periode Magang
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.calendar_today_outlined,
-                      size: 13,
-                      color: Color(0xFF0D9488),
-                    ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        'Periode: ${mhs['periode']}',
-                        style: const TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF0D9488),
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.account_balance_outlined,
+                        size: 13,
+                        color: Color(0xFF94A3B8),
                       ),
-                    ),
-                  ],
-                ),
-              ],
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          'Kampus: ${mhs['kampus']}',
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            color: Color(0xFF475569),
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.calendar_today_outlined,
+                        size: 13,
+                        color: Color(0xFF0D9488),
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          'Periode: ${mhs['periode']}',
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF0D9488),
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
-          ),
         ],
       ),
     );
   }
 }
-

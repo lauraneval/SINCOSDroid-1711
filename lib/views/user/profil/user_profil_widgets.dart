@@ -2,18 +2,9 @@ import 'package:flutter/material.dart';
 import '../../common/app_header_bar.dart';
 import '../../../constants/app_colors.dart';
 
-/// ============================================================================
-/// FILE: user_profil_widgets.dart
-/// FOLDER: lib/views/user/profil/
-/// DESKRIPSI:
-/// Berisi widget UI untuk menu "Profil Saya & Data Penempatan" Peserta Magang
-/// (Sesuai Gambar 4).
-/// ============================================================================
+/// Widgets for the participant profile page.
 
 class UserProfilWidgets {
-  // ===========================================================================
-  // 1. TOPBAR DENGAN LOGO PLN & PROFIL RIAN PRATAMA
-  // ===========================================================================
   static Widget buildHeader({
     required BuildContext context,
     required GlobalKey<ScaffoldState> scaffoldKey,
@@ -35,12 +26,20 @@ class UserProfilWidgets {
             const SizedBox(height: 12),
             const Text(
               'Profil Saya & Data Penempatan',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.userTextWhite),
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: AppColors.userTextWhite,
+              ),
             ),
             const SizedBox(height: 3),
             const Text(
               'Informasi identitas peserta magang, riwayat penempatan divisi, dan kontak darurat resmi.',
-              style: TextStyle(fontSize: 11.5, color: AppColors.userTextMuted, height: 1.35),
+              style: TextStyle(
+                fontSize: 11.5,
+                color: AppColors.userTextMuted,
+                height: 1.35,
+              ),
             ),
           ],
         ),
@@ -48,9 +47,6 @@ class UserProfilWidgets {
     );
   }
 
-  // ===========================================================================
-  // 2. KARTU IDENTITAS PESERTA MAGANG (SESUAI GAMBAR 4 - KIRI)
-  // ===========================================================================
   static Widget buildIdentitasPesertaCard({
     required String nama,
     required String nim,
@@ -73,19 +69,26 @@ class UserProfilWidgets {
         children: [
           const Row(
             children: [
-              Icon(Icons.badge_rounded, color: AppColors.userLimeAccent, size: 18),
+              Icon(
+                Icons.badge_rounded,
+                color: AppColors.userLimeAccent,
+                size: 18,
+              ),
               SizedBox(width: 8),
               Expanded(
                 child: Text(
                   'Identitas Peserta Magang',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.userTextWhite),
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.userTextWhite,
+                  ),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 14),
 
-          // Avatar & Nama & NIM & Badge Status
           Row(
             children: [
               CircleAvatar(
@@ -93,7 +96,11 @@ class UserProfilWidgets {
                 backgroundColor: const Color(0xFFE6F4EA),
                 child: Text(
                   nama.isNotEmpty ? nama[0].toUpperCase() : 'R',
-                  style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: AppColors.userLimeAccent),
+                  style: const TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.userLimeAccent,
+                  ),
                 ),
               ),
               const SizedBox(width: 14),
@@ -103,16 +110,26 @@ class UserProfilWidgets {
                   children: [
                     Text(
                       nama,
-                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.userTextWhite),
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.userTextWhite,
+                      ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       'NIM: $nim',
-                      style: const TextStyle(fontSize: 12, color: AppColors.userTextMuted),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.userTextMuted,
+                      ),
                     ),
                     const SizedBox(height: 6),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
                       decoration: BoxDecoration(
                         color: const Color(0x2610B981),
                         borderRadius: BorderRadius.circular(12),
@@ -121,11 +138,19 @@ class UserProfilWidgets {
                       child: const Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.check_circle_rounded, size: 11, color: Color(0xFF10B981)),
+                          Icon(
+                            Icons.check_circle_rounded,
+                            size: 11,
+                            color: Color(0xFF10B981),
+                          ),
                           SizedBox(width: 4),
                           Text(
                             'Aktif Magang',
-                            style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: Color(0xFF10B981)),
+                            style: TextStyle(
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF10B981),
+                            ),
                           ),
                         ],
                       ),
@@ -139,7 +164,6 @@ class UserProfilWidgets {
           const Divider(height: 1, color: AppColors.userCardBorder),
           const SizedBox(height: 12),
 
-          // Detail Baris Informasi (Gambar 4)
           _buildInfoRow('Asal Kampus / Universitas:', kampus),
           const SizedBox(height: 8),
           _buildInfoRow('Program Studi / Jurusan:', prodi),
@@ -162,7 +186,10 @@ class UserProfilWidgets {
           flex: 4,
           child: Text(
             label,
-            style: const TextStyle(fontSize: 11.5, color: AppColors.userTextMuted),
+            style: const TextStyle(
+              fontSize: 11.5,
+              color: AppColors.userTextMuted,
+            ),
           ),
         ),
         const SizedBox(width: 8),
@@ -170,7 +197,11 @@ class UserProfilWidgets {
           flex: 5,
           child: Text(
             value,
-            style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: AppColors.userTextWhite),
+            style: const TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.bold,
+              color: AppColors.userTextWhite,
+            ),
             textAlign: TextAlign.end,
           ),
         ),
@@ -178,9 +209,6 @@ class UserProfilWidgets {
     );
   }
 
-  // ===========================================================================
-  // 3. KARTU KONTAK & KONTAK DARURAT (SESUAI GAMBAR 4 - KANAN)
-  // ===========================================================================
   static Widget buildKontakDaruratCard({
     required TextEditingController phoneCtrl,
     required TextEditingController daruratNamaCtrl,
@@ -200,40 +228,60 @@ class UserProfilWidgets {
         children: [
           const Row(
             children: [
-              Icon(Icons.phone_in_talk_rounded, color: AppColors.userLimeAccent, size: 18),
+              Icon(
+                Icons.phone_in_talk_rounded,
+                color: AppColors.userLimeAccent,
+                size: 18,
+              ),
               SizedBox(width: 8),
               Expanded(
                 child: Text(
                   'Kontak & Kontak Darurat',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.userTextWhite),
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.userTextWhite,
+                  ),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 14),
 
-          // 1. Nomor Telepon / WhatsApp Saya *
           const Text(
             'Nomor Telepon / WhatsApp Saya *',
-            style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: AppColors.userTextWhite),
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.bold,
+              color: AppColors.userTextWhite,
+            ),
           ),
           const SizedBox(height: 4),
           _buildInputField(controller: phoneCtrl, hint: '08xxxxxxxxxx'),
           const SizedBox(height: 12),
 
-          // 2. Nama Kontak Darurat (Orang Tua / Wali) *
           const Text(
             'Nama Kontak Darurat (Orang Tua / Wali) *',
-            style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: AppColors.userTextWhite),
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.bold,
+              color: AppColors.userTextWhite,
+            ),
           ),
           const SizedBox(height: 4),
-          _buildInputField(controller: daruratNamaCtrl, hint: 'Nama orang tua / wali'),
+          _buildInputField(
+            controller: daruratNamaCtrl,
+            hint: 'Nama orang tua / wali',
+          ),
           const SizedBox(height: 12),
 
-          // 3. Nomor Telepon Kontak Darurat *
           const Text(
             'Nomor Telepon Kontak Darurat *',
-            style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: AppColors.userTextWhite),
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.bold,
+              color: AppColors.userTextWhite,
+            ),
           ),
           const SizedBox(height: 4),
           _buildInputField(controller: daruratPhoneCtrl, hint: '08xxxxxxxxxx'),
@@ -244,18 +292,22 @@ class UserProfilWidgets {
           ),
           const SizedBox(height: 16),
 
-          // Tombol "Simpan Perubahan Kontak" (Gambar 4)
           SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
               onPressed: onSimpan,
               icon: const Icon(Icons.save_rounded, size: 16),
-              label: const Text('Simpan Perubahan Kontak', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+              label: const Text(
+                'Simpan Perubahan Kontak',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+              ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.userLimeAccent,
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 12),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20),
+                ),
               ),
             ),
           ),
@@ -264,26 +316,44 @@ class UserProfilWidgets {
     );
   }
 
-  static Widget _buildInputField({required TextEditingController controller, required String hint}) {
+  static Widget _buildInputField({
+    required TextEditingController controller,
+    required String hint,
+  }) {
     return TextField(
       controller: controller,
       style: const TextStyle(fontSize: 12.5, color: AppColors.userTextWhite),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: const TextStyle(color: AppColors.userTextMuted, fontSize: 12),
+        hintStyle: const TextStyle(
+          color: AppColors.userTextMuted,
+          fontSize: 12,
+        ),
         filled: true,
         fillColor: AppColors.userCardSubtle,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: AppColors.userCardBorder)),
-        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: AppColors.userCardBorder)),
-        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: AppColors.userLimeAccent, width: 1.2)),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 10,
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: AppColors.userCardBorder),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: AppColors.userCardBorder),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(
+            color: AppColors.userLimeAccent,
+            width: 1.2,
+          ),
+        ),
       ),
     );
   }
 
-  // ===========================================================================
-  // 4. KARTU RINCIAN PENEMPATAN PKL DI PLTU ADIPALA (SESUAI GAMBAR 4 - BAWAH)
-  // ===========================================================================
   static Widget buildRincianPenempatanCard({
     required String divisi,
     required String pembimbing,
@@ -303,24 +373,33 @@ class UserProfilWidgets {
         children: [
           const Row(
             children: [
-              Icon(Icons.business_center_rounded, color: AppColors.userLimeAccent, size: 18),
+              Icon(
+                Icons.business_center_rounded,
+                color: AppColors.userLimeAccent,
+                size: 18,
+              ),
               SizedBox(width: 8),
               Expanded(
                 child: Text(
                   'Rincian Penempatan PKL di PLTU Adipala',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.userTextWhite),
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.userTextWhite,
+                  ),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 12),
 
-          // Grid 4 Box Penempatan (Gambar 4)
           Row(
             children: [
               Expanded(child: _buildPenempatanBox('DIVISI MAGANG', divisi)),
               const SizedBox(width: 8),
-              Expanded(child: _buildPenempatanBox('PEMBIMBING LAPANGAN', pembimbing)),
+              Expanded(
+                child: _buildPenempatanBox('PEMBIMBING LAPANGAN', pembimbing),
+              ),
             ],
           ),
           const SizedBox(height: 8),
@@ -328,7 +407,9 @@ class UserProfilWidgets {
             children: [
               Expanded(child: _buildPenempatanBox('PERIODE MAGANG', periode)),
               const SizedBox(width: 8),
-              Expanded(child: _buildStatusPenempatanBox('STATUS PENGAJUAN', status)),
+              Expanded(
+                child: _buildStatusPenempatanBox('STATUS PENGAJUAN', status),
+              ),
             ],
           ),
         ],
@@ -347,9 +428,24 @@ class UserProfilWidgets {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold, color: AppColors.userTextMuted, letterSpacing: 0.3)),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 9.5,
+              fontWeight: FontWeight.bold,
+              color: AppColors.userTextMuted,
+              letterSpacing: 0.3,
+            ),
+          ),
           const SizedBox(height: 4),
-          Text(value, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: AppColors.userTextWhite)),
+          Text(
+            value,
+            style: const TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.bold,
+              color: AppColors.userTextWhite,
+            ),
+          ),
         ],
       ),
     );
@@ -366,7 +462,15 @@ class UserProfilWidgets {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold, color: AppColors.userTextMuted, letterSpacing: 0.3)),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 9.5,
+              fontWeight: FontWeight.bold,
+              color: AppColors.userTextMuted,
+              letterSpacing: 0.3,
+            ),
+          ),
           const SizedBox(height: 4),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -377,7 +481,11 @@ class UserProfilWidgets {
             ),
             child: Text(
               status,
-              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF10B981)),
+              style: const TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF10B981),
+              ),
             ),
           ),
         ],

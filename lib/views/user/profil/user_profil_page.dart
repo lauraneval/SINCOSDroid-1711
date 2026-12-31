@@ -9,13 +9,8 @@ import '../dashboard/user_dashboard_widgets.dart';
 import '../user_common.dart';
 import 'user_profil_widgets.dart';
 
-/// ============================================================================
-/// FILE: user_profil_page.dart
-/// FOLDER: lib/views/user/profil/
-/// DESKRIPSI:
-/// Halaman Profil Saya & Data Penempatan Peserta Magang (Gambar 4).
-/// Nomor telepon & kontak darurat dapat diubah (sama dengan form profil web).
-/// ============================================================================
+/// Participant profile and placement. The phone number and emergency contact
+/// can be edited, as on the web profile form.
 
 class UserProfilPage extends StatefulWidget {
   const UserProfilPage({super.key});
@@ -69,9 +64,15 @@ class _UserProfilPageState extends State<UserProfilPage> {
 
   Future<void> _simpanPerubahan() async {
     if (_menyimpan) return;
-    // Ketiga field wajib diisi, sama dengan validasi web
-    if (_phoneCtrl.text.trim().isEmpty || _daruratNamaCtrl.text.trim().isEmpty || _daruratPhoneCtrl.text.trim().isEmpty) {
-      UserUi.pesan(context, 'Nomor telepon dan kontak darurat wajib diisi.', error: true);
+    // All three fields are required, as in the web validation.
+    if (_phoneCtrl.text.trim().isEmpty ||
+        _daruratNamaCtrl.text.trim().isEmpty ||
+        _daruratPhoneCtrl.text.trim().isEmpty) {
+      UserUi.pesan(
+        context,
+        'Nomor telepon dan kontak darurat wajib diisi.',
+        error: true,
+      );
       return;
     }
     FocusScope.of(context).unfocus();
@@ -84,7 +85,10 @@ class _UserProfilPageState extends State<UserProfilPage> {
       );
       if (!mounted) return;
       setState(() => _isiForm(mhs));
-      UserUi.pesan(context, 'Data profil dan kontak darurat berhasil diperbarui.');
+      UserUi.pesan(
+        context,
+        'Data profil dan kontak darurat berhasil diperbarui.',
+      );
     } on ApiException catch (e) {
       if (mounted) UserUi.pesan(context, e.message, error: true);
     } finally {
@@ -111,7 +115,6 @@ class _UserProfilPageState extends State<UserProfilPage> {
       ),
       body: Column(
         children: [
-          // 1. Topbar Header PLN & Profil
           UserProfilWidgets.buildHeader(
             context: context,
             scaffoldKey: _scaffoldKey,
@@ -119,7 +122,6 @@ class _UserProfilPageState extends State<UserProfilPage> {
             nama: akun?.nama ?? '',
           ),
 
-          // 2. Konten Scrollable
           Expanded(
             child: RefreshIndicator(
               color: AppColors.userLimeAccent,
@@ -129,9 +131,12 @@ class _UserProfilPageState extends State<UserProfilPage> {
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.all(16),
                 children: mhs == null
-                    ? [_error != null ? UserUi.gagal(_error!, _muat) : UserUi.memuat()]
+                    ? [
+                        _error != null
+                            ? UserUi.gagal(_error!, _muat)
+                            : UserUi.memuat(),
+                      ]
                     : [
-                        // 1. Identitas Peserta Magang (Gambar 4 - Kiri)
                         UserProfilWidgets.buildIdentitasPesertaCard(
                           nama: mhs.nama,
                           nim: mhs.nim,
@@ -142,7 +147,6 @@ class _UserProfilPageState extends State<UserProfilPage> {
                         ),
                         const SizedBox(height: 14),
 
-                        // 2. Kontak & Kontak Darurat (Gambar 4 - Kanan)
                         UserProfilWidgets.buildKontakDaruratCard(
                           phoneCtrl: _phoneCtrl,
                           daruratNamaCtrl: _daruratNamaCtrl,
@@ -152,11 +156,13 @@ class _UserProfilPageState extends State<UserProfilPage> {
                         if (_menyimpan)
                           const Padding(
                             padding: EdgeInsets.only(top: 6),
-                            child: LinearProgressIndicator(color: AppColors.userLimeAccent, backgroundColor: AppColors.userCardBorder),
+                            child: LinearProgressIndicator(
+                              color: AppColors.userLimeAccent,
+                              backgroundColor: AppColors.userCardBorder,
+                            ),
                           ),
                         const SizedBox(height: 14),
 
-                        // 3. Rincian Penempatan PKL di PLTU Adipala (Gambar 4 - Bawah)
                         UserProfilWidgets.buildRincianPenempatanCard(
                           divisi: p?.divisi ?? 'Belum Ditentukan',
                           pembimbing: p?.namaPembimbing ?? 'Belum Diplot',

@@ -9,8 +9,8 @@ import '../dashboard/pembimbing_dashboard_widgets.dart';
 import '../pembimbing_common.dart';
 import 'pembimbing_presensi_widgets.dart';
 
-/// Halaman Monitoring Presensi & Validasi untuk Pembimbing Lapangan (Gambar 1).
-/// Data dari API /pembimbing/absensi; pengajuan koreksi dapat disetujui/ditolak seperti di web.
+/// Attendance monitoring for the supervisor's students (/pembimbing/absensi).
+/// Correction requests can be approved or rejected, as on the web.
 class PembimbingPresensiPage extends StatefulWidget {
   const PembimbingPresensiPage({super.key});
 
@@ -21,15 +21,17 @@ class PembimbingPresensiPage extends StatefulWidget {
 class _PembimbingPresensiPageState extends State<PembimbingPresensiPage> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
-  // Filter tanggal, mahasiswa, dan status
   late DateTime _selectedDate;
   String _selectedMahasiswa = 'Semua Bimbingan';
   String _selectedStatus = 'Semua Status';
 
   List<MhsRingkas> _bimbingan = [];
-  List<String> get _listMahasiswa => ['Semua Bimbingan', ..._bimbingan.map((m) => '${m.nama} (${m.nim})')];
+  List<String> get _listMahasiswa => [
+    'Semua Bimbingan',
+    ..._bimbingan.map((m) => '${m.nama} (${m.nim})'),
+  ];
 
-  // Label filter → status presensi di database
+  // Filter label to attendance status in the database.
   static const Map<String, List<String>?> _statusFilter = {
     'Semua Status': null,
     'Hadir Tepat': ['present'],
@@ -76,7 +78,10 @@ class _PembimbingPresensiPageState extends State<PembimbingPresensiPage> {
   void _confirmLogout() => PembimbingUi.keluar(context);
 
   void _handleFilterTap() {
-    PembimbingUi.pesan(context, 'Filter diterapkan: $_selectedStatus | $_selectedMahasiswa (${_filteredData.length} data)');
+    PembimbingUi.pesan(
+      context,
+      'Filter diterapkan: $_selectedStatus | $_selectedMahasiswa (${_filteredData.length} data)',
+    );
   }
 
   List<Map<String, dynamic>> get _filteredData {
@@ -85,7 +90,11 @@ class _PembimbingPresensiPageState extends State<PembimbingPresensiPage> {
     final mhsId = idx > 0 ? _bimbingan[idx - 1].id : null;
 
     return (_dataPresensi ?? [])
-        .where((a) => (mhsId == null || a.pemilik?.id == mhsId) && (status == null || status.contains(a.status)))
+        .where(
+          (a) =>
+              (mhsId == null || a.pemilik?.id == mhsId) &&
+              (status == null || status.contains(a.status)),
+        )
         .map(PembimbingUi.presensi)
         .toList();
   }
@@ -99,7 +108,11 @@ class _PembimbingPresensiPageState extends State<PembimbingPresensiPage> {
     );
     if (catatan == null) return;
     try {
-      final pesan = await PembimbingService.reviewKoreksi(k.id, setujui: setujui, catatan: catatan);
+      final pesan = await PembimbingService.reviewKoreksi(
+        k.id,
+        setujui: setujui,
+        catatan: catatan,
+      );
       if (!mounted) return;
       PembimbingUi.pesan(context, pesan);
       _muat();
@@ -125,34 +138,58 @@ class _PembimbingPresensiPageState extends State<PembimbingPresensiPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('${k.pemilik?.nama ?? '-'} (${k.pemilik?.nim ?? '-'})', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
+          Text(
+            '${k.pemilik?.nama ?? '-'} (${k.pemilik?.nim ?? '-'})',
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF0F172A),
+            ),
+          ),
           const SizedBox(height: 3),
           Text(
             '${k.tanggal != null ? Fmt.tanggalPanjang(k.tanggal!) : '-'} · ${k.jenisLabel}${jam.isNotEmpty ? ' · $jam' : ''}',
             style: const TextStyle(fontSize: 11.5, color: Color(0xFF64748B)),
           ),
           const SizedBox(height: 6),
-          Text(k.alasan, style: const TextStyle(fontSize: 12, color: Color(0xFF334155), height: 1.35)),
+          Text(
+            k.alasan,
+            style: const TextStyle(
+              fontSize: 12,
+              color: Color(0xFF334155),
+              height: 1.35,
+            ),
+          ),
           const SizedBox(height: 8),
           Row(
             children: [
               if (k.lampiranUrl != null)
                 TextButton.icon(
-                  onPressed: () => PembimbingUi.bukaUrl(context, k.lampiranUrl!),
+                  onPressed: () =>
+                      PembimbingUi.bukaUrl(context, k.lampiranUrl!),
                   icon: const Icon(Icons.attach_file_rounded, size: 15),
                   label: const Text('Bukti', style: TextStyle(fontSize: 12)),
-                  style: TextButton.styleFrom(foregroundColor: PembimbingUi.utama),
+                  style: TextButton.styleFrom(
+                    foregroundColor: PembimbingUi.utama,
+                  ),
                 ),
               const Spacer(),
               OutlinedButton(
                 onPressed: () => _reviewKoreksi(k, false),
-                style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFFDC2626), side: const BorderSide(color: Color(0xFFFCA5A5))),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: const Color(0xFFDC2626),
+                  side: const BorderSide(color: Color(0xFFFCA5A5)),
+                ),
                 child: const Text('Tolak', style: TextStyle(fontSize: 12)),
               ),
               const SizedBox(width: 8),
               ElevatedButton(
                 onPressed: () => _reviewKoreksi(k, true),
-                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF16A34A), foregroundColor: Colors.white, elevation: 0),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF16A34A),
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                ),
                 child: const Text('Setujui', style: TextStyle(fontSize: 12)),
               ),
             ],
@@ -178,7 +215,6 @@ class _PembimbingPresensiPageState extends State<PembimbingPresensiPage> {
       ),
       body: Column(
         children: [
-          // 1. Header PLN & Profil Pembimbing
           PembimbingPresensiWidgets.buildHeader(
             context: context,
             scaffoldKey: _scaffoldKey,
@@ -187,16 +223,18 @@ class _PembimbingPresensiPageState extends State<PembimbingPresensiPage> {
             role: AuthService.currentUser?.role ?? 'Pembimbing Lapangan',
           ),
 
-          // 2. Konten Scrollable
           Expanded(
             child: RefreshIndicator(
               color: PembimbingUi.utama,
               onRefresh: _muat,
               child: ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 14,
+                ),
                 children: [
-                  // 4 Kartu Statistik tanggal terpilih (sama dengan web)
+                  // Four statistics cards for the selected date (as on the web).
                   PembimbingPresensiWidgets.buildStatCards(
                     totalBimbingan: _stat('total_mahasiswa'),
                     hadirTepat: _stat('hadir'),
@@ -205,18 +243,21 @@ class _PembimbingPresensiPageState extends State<PembimbingPresensiPage> {
                   ),
                   const SizedBox(height: 16),
 
-                  // Pengajuan koreksi yang menunggu review (fitur web)
+                  // Correction requests awaiting review.
                   if (_koreksiMenunggu.isNotEmpty) ...[
                     Text(
                       'Pengajuan Koreksi Menunggu Review (${_koreksiMenunggu.length})',
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF0F172A),
+                      ),
                     ),
                     const SizedBox(height: 10),
                     ..._koreksiMenunggu.map(_kartuKoreksi),
                     const SizedBox(height: 6),
                   ],
 
-                  // Card Filter Tanggal, Mahasiswa, Status (Gambar 1)
                   PembimbingPresensiWidgets.buildFilterSection(
                     context: context,
                     selectedDate: _selectedDate,
@@ -228,13 +269,15 @@ class _PembimbingPresensiPageState extends State<PembimbingPresensiPage> {
                       setState(() => _selectedDate = val);
                       _muat();
                     },
-                    onMahasiswaChanged: (val) => setState(() => _selectedMahasiswa = val ?? 'Semua Bimbingan'),
-                    onStatusChanged: (val) => setState(() => _selectedStatus = val ?? 'Semua Status'),
+                    onMahasiswaChanged: (val) => setState(
+                      () => _selectedMahasiswa = val ?? 'Semua Bimbingan',
+                    ),
+                    onStatusChanged: (val) =>
+                        setState(() => _selectedStatus = val ?? 'Semua Status'),
                     onFilterTap: _handleFilterTap,
                   ),
                   const SizedBox(height: 16),
 
-                  // Bagian Judul Daftar Hasil
                   Row(
                     children: [
                       const Expanded(
@@ -249,7 +292,10 @@ class _PembimbingPresensiPageState extends State<PembimbingPresensiPage> {
                       ),
                       const SizedBox(width: 8),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
                           color: const Color(0xFFE0F7FA),
                           borderRadius: BorderRadius.circular(10),
@@ -267,9 +313,10 @@ class _PembimbingPresensiPageState extends State<PembimbingPresensiPage> {
                   ),
                   const SizedBox(height: 10),
 
-                  // List Data Presensi
                   if (_dataPresensi == null)
-                    (_error != null ? PembimbingUi.gagal(_error!, _muat) : PembimbingUi.memuat())
+                    (_error != null
+                        ? PembimbingUi.gagal(_error!, _muat)
+                        : PembimbingUi.memuat())
                   else if (listTampil.isEmpty)
                     Container(
                       padding: const EdgeInsets.all(28),
@@ -281,7 +328,10 @@ class _PembimbingPresensiPageState extends State<PembimbingPresensiPage> {
                       child: const Center(
                         child: Text(
                           'Tidak ada data presensi yang sesuai dengan filter.',
-                          style: TextStyle(fontSize: 12.5, color: Color(0xFF64748B)),
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            color: Color(0xFF64748B),
+                          ),
                         ),
                       ),
                     )
@@ -290,7 +340,11 @@ class _PembimbingPresensiPageState extends State<PembimbingPresensiPage> {
                       return PembimbingPresensiWidgets.buildPresensiCard(
                         context: context,
                         item: item,
-                        onTapDetail: () => PembimbingPresensiWidgets.showDetailPresensiModal(context, item),
+                        onTapDetail: () =>
+                            PembimbingPresensiWidgets.showDetailPresensiModal(
+                              context,
+                              item,
+                            ),
                       );
                     }),
 

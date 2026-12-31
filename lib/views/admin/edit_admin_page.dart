@@ -10,32 +10,25 @@ import 'edit_admin_widgets.dart';
 class EditAdminPage extends StatefulWidget {
   final AdminAccount account;
 
-  const EditAdminPage({
-    super.key,
-    required this.account,
-  });
+  const EditAdminPage({super.key, required this.account});
 
   @override
   State<EditAdminPage> createState() => _EditAdminPageState();
 }
 
 class _EditAdminPageState extends State<EditAdminPage> {
-  // Controller Input Formulir Akun
   late final TextEditingController _namaCtrl;
   late final TextEditingController _usernameCtrl;
   late final TextEditingController _emailCtrl;
   final TextEditingController _passwordCtrl = TextEditingController();
 
-  // Status Sembunyikan Password
   bool _obscurePassword = true;
 
-  // Nilai Pilihan Dropdown
   late String _selectedDivisi;
   late String _selectedRole;
   late String _selectedStatus;
 
-  // Daftar Opsi Dropdown
-  // Divisi dari referensi API ('Belum Diatur' = tanpa divisi); role sama dengan web
+  // Divisions come from the API ('Belum Diatur' means none); roles match the web.
   final List<String> _divisiList = ['Belum Diatur'];
   List<ItemRef> _divisiRef = [];
   bool _menyimpan = false;
@@ -47,7 +40,6 @@ class _EditAdminPageState extends State<EditAdminPage> {
   @override
   void initState() {
     super.initState();
-    // Inisialisasi controller dengan data akun yang dipilih
     _namaCtrl = TextEditingController(text: widget.account.nama);
     _usernameCtrl = TextEditingController(text: widget.account.username);
     _emailCtrl = TextEditingController(text: widget.account.email);
@@ -67,17 +59,21 @@ class _EditAdminPageState extends State<EditAdminPage> {
       _statusList.add(_selectedStatus);
     }
 
-    SuperAdminService.referensi().then((d) {
-      if (!mounted) return;
-      setState(() {
-        _divisiRef = daftar(d['divisi'], ItemRef.fromJson);
-        for (final e in _divisiRef) {
-          if (!_divisiList.contains(e.nama)) _divisiList.add(e.nama);
-        }
-      });
-    }).catchError((e) {
-      if (mounted) AdminUi.pesan(context, 'Gagal memuat divisi: $e', error: true);
-    });
+    SuperAdminService.referensi()
+        .then((d) {
+          if (!mounted) return;
+          setState(() {
+            _divisiRef = daftar(d['divisi'], ItemRef.fromJson);
+            for (final e in _divisiRef) {
+              if (!_divisiList.contains(e.nama)) _divisiList.add(e.nama);
+            }
+          });
+        })
+        .catchError((e) {
+          if (mounted) {
+            AdminUi.pesan(context, 'Gagal memuat divisi: $e', error: true);
+          }
+        });
   }
 
   @override
@@ -90,15 +86,23 @@ class _EditAdminPageState extends State<EditAdminPage> {
   }
 
   Future<void> _simpanPerubahan() async {
-    if (_namaCtrl.text.trim().isEmpty || _usernameCtrl.text.trim().isEmpty || _emailCtrl.text.trim().isEmpty) {
-      AdminUi.pesan(context, 'Nama, username, dan email wajib diisi.', error: true);
+    if (_namaCtrl.text.trim().isEmpty ||
+        _usernameCtrl.text.trim().isEmpty ||
+        _emailCtrl.text.trim().isEmpty) {
+      AdminUi.pesan(
+        context,
+        'Nama, username, dan email wajib diisi.',
+        error: true,
+      );
       return;
     }
     if (_passwordCtrl.text.isNotEmpty && _passwordCtrl.text.length < 6) {
       AdminUi.pesan(context, 'Password baru minimal 6 karakter.', error: true);
       return;
     }
-    final divisi = _divisiRef.where((d) => d.nama == _selectedDivisi).firstOrNull;
+    final divisi = _divisiRef
+        .where((d) => d.nama == _selectedDivisi)
+        .firstOrNull;
 
     setState(() => _menyimpan = true);
     try {
@@ -138,7 +142,6 @@ class _EditAdminPageState extends State<EditAdminPage> {
     return Scaffold(
       backgroundColor: AppColors.scaffoldBackground,
 
-      // Bagian AppBar Mobile
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
@@ -148,17 +151,9 @@ class _EditAdminPageState extends State<EditAdminPage> {
         ),
         title: Row(
           children: [
-            Image.asset(
-              'assets/logo-pln.png',
-              height: 24,
-              fit: BoxFit.contain,
-            ),
+            Image.asset('assets/logo-pln.png', height: 24, fit: BoxFit.contain),
             const SizedBox(width: 8),
-            Container(
-              height: 18,
-              width: 1,
-              color: const Color(0xFFCBD5E1),
-            ),
+            Container(height: 18, width: 1, color: const Color(0xFFCBD5E1)),
             const SizedBox(width: 8),
             const Expanded(
               child: Column(
@@ -187,18 +182,15 @@ class _EditAdminPageState extends State<EditAdminPage> {
         ),
       ),
 
-      // Form Utama yang Dapat Di-scroll
       body: SingleChildScrollView(
         physics: const BouncingScrollPhysics(),
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // 1. Kotak Informasi Edit Data Admin
             EditAdminWidgets.buildHeaderInfo(),
             const SizedBox(height: 16),
 
-            // 2. Input Nama Lengkap Admin
             EditAdminWidgets.buildInputField(
               label: 'Nama Lengkap Admin *',
               hint: 'Contoh: Budi Santoso, S.T.',
@@ -206,7 +198,6 @@ class _EditAdminPageState extends State<EditAdminPage> {
             ),
             const SizedBox(height: 12),
 
-            // 3. Input Username
             EditAdminWidgets.buildInputField(
               label: 'Username *',
               hint: 'budisantoso',
@@ -214,7 +205,6 @@ class _EditAdminPageState extends State<EditAdminPage> {
             ),
             const SizedBox(height: 12),
 
-            // 4. Input Alamat Email
             EditAdminWidgets.buildInputField(
               label: 'Alamat Email *',
               hint: 'budi.santoso@pltu.com',
@@ -223,18 +213,17 @@ class _EditAdminPageState extends State<EditAdminPage> {
             ),
             const SizedBox(height: 12),
 
-            // 5. Input Kata Sandi Baru (Opsional)
             EditAdminWidgets.buildInputField(
               label: 'Kata Sandi (Biarkan kosong jika tidak diubah)',
               hint: 'Masukkan kata sandi baru jika ingin mengganti',
               controller: _passwordCtrl,
               isPassword: true,
               obscureText: _obscurePassword,
-              onTogglePassword: () => setState(() => _obscurePassword = !_obscurePassword),
+              onTogglePassword: () =>
+                  setState(() => _obscurePassword = !_obscurePassword),
             ),
             const SizedBox(height: 12),
 
-            // 6. Dropdown Bagian / Divisi Penugasan
             EditAdminWidgets.buildDropdownField(
               label: 'Bagian / Divisi *',
               value: _selectedDivisi,
@@ -243,7 +232,6 @@ class _EditAdminPageState extends State<EditAdminPage> {
             ),
             const SizedBox(height: 12),
 
-            // 7. Dropdown Hak Akses (Role)
             EditAdminWidgets.buildDropdownField(
               label: 'Hak Akses (Role) *',
               value: _selectedRole,
@@ -252,7 +240,6 @@ class _EditAdminPageState extends State<EditAdminPage> {
             ),
             const SizedBox(height: 12),
 
-            // 8. Dropdown Status Akun
             EditAdminWidgets.buildDropdownField(
               label: 'Status Akun *',
               value: _selectedStatus,
@@ -261,7 +248,6 @@ class _EditAdminPageState extends State<EditAdminPage> {
             ),
             const SizedBox(height: 24),
 
-            // 9. Tombol Aksi: Batal & Simpan Perubahan
             Row(
               children: [
                 Expanded(
@@ -316,4 +302,3 @@ class _EditAdminPageState extends State<EditAdminPage> {
     );
   }
 }
-

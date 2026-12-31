@@ -8,46 +8,30 @@ import '../pembimbing_common.dart';
 import '../dashboard/pembimbing_dashboard_widgets.dart';
 import 'pembimbing_penilaian_widgets.dart';
 
-/// ============================================================================
-/// FILE: pembimbing_penilaian_page.dart
-/// DESKRIPSI:
-/// Halaman utama Menu "Penilaian Akhir Magang" untuk Pembimbing Lapangan
-/// (Berdasarkan Gambar 1, Gambar 2, dan Gambar 3).
-///
-/// PANDUAN UNTUK FRONT-END PEMULA:
-/// 1. StatefulWidget digunakan karena data di halaman ini bersifat dinamis
-///    (dapat difilter, ditambah nilai baru, diubah/edit, dihapus, dan dipublikasikan).
-/// 2. Data dummy awal disiapkan untuk menggambarkan kondisi rekap penilaian.
-///    Jika data kosong, halaman otomatis menampilkan Empty State sesuai Gambar 1.
-/// 3. Halaman ini terhubung dengan drawer sidebar utama pembimbing.
-/// ============================================================================
+/// Final internship evaluations for the field supervisor: filter, enter,
+/// edit and publish scores.
 
 class PembimbingPenilaianPage extends StatefulWidget {
-  /// Buka form penilaian langsung untuk mahasiswa ini (dari halaman detail mahasiswa).
+  /// Opens the evaluation form for this student directly (from the student detail page).
   final int? mahasiswaIdAwal;
 
   const PembimbingPenilaianPage({super.key, this.mahasiswaIdAwal});
 
   @override
-  State<PembimbingPenilaianPage> createState() => _PembimbingPenilaianPageState();
+  State<PembimbingPenilaianPage> createState() =>
+      _PembimbingPenilaianPageState();
 }
 
 class _PembimbingPenilaianPageState extends State<PembimbingPenilaianPage> {
-  // Key Scaffold untuk membuka sidebar Drawer dari tombol Hamburger
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
-  // Filter State
   String _selectedStatus = 'Semua Status';
   DateTime? _selectedMonth;
   final TextEditingController _searchCtrl = TextEditingController();
 
-  final List<String> _statusList = [
-    'Semua Status',
-    'Draft',
-    'Dipublikasikan',
-  ];
+  final List<String> _statusList = ['Semua Status', 'Draft', 'Dipublikasikan'];
 
-  // Data penilaian dari API /pembimbing/nilai (diubah ke Map yang dipakai widget)
+  // Evaluations from /pembimbing/nilai, mapped for the widgets.
   List<Map<String, dynamic>>? _allDataPenilaian;
   List<Evaluasi> _evaluasi = [];
   ReferensiPembimbing? _referensi;
@@ -85,7 +69,7 @@ class _PembimbingPenilaianPageState extends State<PembimbingPenilaianPage> {
     }
   }
 
-  // Kunci nilai di form mobile ↔ kriteria penilaian di database (dicocokkan dari nama kriteria)
+  // Form score keys mapped to evaluation criteria in the database (matched by criterion name).
   static const Map<String, String> _kunciKriteria = {
     'disiplin': 'nilaiKedisiplinan',
     'teknis': 'nilaiTeknis',
@@ -104,13 +88,18 @@ class _PembimbingPenilaianPageState extends State<PembimbingPenilaianPage> {
   }
 
   Map<String, dynamic> _keMap(Evaluasi e) {
-    final mhs = _referensi?.mahasiswa.where((m) => m.id == e.pemilik?.id).toList();
+    final mhs = _referensi?.mahasiswa
+        .where((m) => m.id == e.pemilik?.id)
+        .toList();
     final data = <String, dynamic>{
       'id': e.id,
       'mahasiswaId': e.pemilik?.id,
       'nama': e.pemilik?.nama ?? '-',
       'nim': e.pemilik?.nim ?? '-',
-      'divisi': e.pemilik?.universitas ?? (mhs != null && mhs.isNotEmpty ? mhs.first.universitas : null) ?? '-',
+      'divisi':
+          e.pemilik?.universitas ??
+          (mhs != null && mhs.isNotEmpty ? mhs.first.universitas : null) ??
+          '-',
       'tglEvaluasi': e.tanggal?.toIso8601String().substring(0, 10) ?? '-',
       'penilai': e.evaluator?.nama ?? '-',
       'skorAkhir': e.totalNilai,
@@ -125,23 +114,25 @@ class _PembimbingPenilaianPageState extends State<PembimbingPenilaianPage> {
     return data;
   }
 
-  /// Pilihan mahasiswa di form: label "Nama - NIM (Kampus)" seperti format form semula.
-  List<Map<String, dynamic>> get _pilihanMahasiswa => (_referensi?.mahasiswa ?? [])
-      .map((m) => {'id': m.id, 'label': '${m.nama} - ${m.nim} (${m.universitas ?? 'Bimbingan'})'})
-      .toList();
+  /// Student options labelled `Name - NIM (Campus)`.
+  List<Map<String, dynamic>> get _pilihanMahasiswa =>
+      (_referensi?.mahasiswa ?? [])
+          .map(
+            (m) => {
+              'id': m.id,
+              'label': '${m.nama} - ${m.nim} (${m.universitas ?? 'Bimbingan'})',
+            },
+          )
+          .toList();
 
-  // ===========================================================================
-  // FUNGSI FILTER DATA PENILAIAN
-  // ===========================================================================
-  /// Menyaring data berdasarkan Status Publikasi, Bulan Evaluasi, dan Nama/NIM Mahasiswa
+  /// Filters by publication status, evaluation month and student name or NIM.
   List<Map<String, dynamic>> get _filteredPenilaian {
     return (_allDataPenilaian ?? []).where((item) {
-      // 1. Filter Status
-      if (_selectedStatus != 'Semua Status' && item['status'] != _selectedStatus) {
+      if (_selectedStatus != 'Semua Status' &&
+          item['status'] != _selectedStatus) {
         return false;
       }
 
-      // 2. Filter Bulan Evaluasi
       if (_selectedMonth != null) {
         final tglStr = item['tglEvaluasi'] as String? ?? '';
         final parts = tglStr.split('-');
@@ -154,7 +145,6 @@ class _PembimbingPenilaianPageState extends State<PembimbingPenilaianPage> {
         }
       }
 
-      // 3. Filter Pencarian Teks (Nama atau NIM)
       final query = _searchCtrl.text.trim().toLowerCase();
       if (query.isNotEmpty) {
         final nama = (item['nama'] as String? ?? '').toLowerCase();
@@ -169,7 +159,9 @@ class _PembimbingPenilaianPageState extends State<PembimbingPenilaianPage> {
   }
 
   bool get _isFiltered =>
-      _selectedStatus != 'Semua Status' || _selectedMonth != null || _searchCtrl.text.isNotEmpty;
+      _selectedStatus != 'Semua Status' ||
+      _selectedMonth != null ||
+      _searchCtrl.text.isNotEmpty;
 
   void _resetFilter() {
     setState(() {
@@ -179,9 +171,6 @@ class _PembimbingPenilaianPageState extends State<PembimbingPenilaianPage> {
     });
   }
 
-  // ===========================================================================
-  // DIALOG DAN PICKER
-  // ===========================================================================
   Future<void> _pilihBulan() async {
     final picked = await showDatePicker(
       context: context,
@@ -206,10 +195,8 @@ class _PembimbingPenilaianPageState extends State<PembimbingPenilaianPage> {
     }
   }
 
-  // ===========================================================================
-  // LOGIKA AKSI: INPUT NILAI BARU, EDIT, & PUBLIKASIKAN (disimpan ke server)
-  // ===========================================================================
-  /// Simpan form ke API. Kembalikan null jika berhasil, atau pesan error untuk ditampilkan di form.
+  /// Saves the form through the API. Returns null on success, or an error
+  /// message to show in the form.
   Future<String?> _simpan(Map<String, dynamic> data, bool publish) async {
     final kriteria = _referensi?.kriteria ?? [];
     final skor = <int, num>{};
@@ -250,13 +237,11 @@ class _PembimbingPenilaianPageState extends State<PembimbingPenilaianPage> {
     );
   }
 
-  /// Membuka Modal Input Nilai Baru (Gambar 2 & 3)
   void _bukaFormInputBaru() => _bukaForm();
 
-  /// Membuka Modal Edit Nilai (Gambar 2 & 3)
   void _bukaFormEdit(Map<String, dynamic> item) => _bukaForm(item: item);
 
-  /// Publikasikan Nilai yang Masih Berstatus Draft (kirim ulang nilai yang sama dengan action publish)
+  /// Publishes a draft by resubmitting the same scores with the publish action.
   void _publikasikanPenilaian(Map<String, dynamic> item) {
     showDialog(
       context: context,
@@ -266,17 +251,27 @@ class _PembimbingPenilaianPageState extends State<PembimbingPenilaianPage> {
           children: [
             Icon(Icons.send_rounded, color: AppColors.adminCyan, size: 20),
             SizedBox(width: 8),
-            Text('Publikasikan Nilai', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+            Text(
+              'Publikasikan Nilai',
+              style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+            ),
           ],
         ),
         content: Text(
           'Apakah Anda yakin ingin mempublikasikan nilai untuk ${item['nama']} (${item['nim']})? Nilai akan tampil di dashboard mahasiswa.',
-          style: const TextStyle(fontSize: 12.5, height: 1.4, color: Color(0xFF475569)),
+          style: const TextStyle(
+            fontSize: 12.5,
+            height: 1.4,
+            color: Color(0xFF475569),
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Batal', style: TextStyle(color: Color(0xFF64748B))),
+            child: const Text(
+              'Batal',
+              style: TextStyle(color: Color(0xFF64748B)),
+            ),
           ),
           ElevatedButton(
             onPressed: () async {
@@ -287,7 +282,9 @@ class _PembimbingPenilaianPageState extends State<PembimbingPenilaianPage> {
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.adminCyan,
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
             ),
             child: const Text('Publikasikan'),
           ),
@@ -308,7 +305,6 @@ class _PembimbingPenilaianPageState extends State<PembimbingPenilaianPage> {
     );
   }
 
-  // Konfirmasi Logout Pembimbing
   void _confirmLogout() => PembimbingUi.keluar(context);
 
   @override
@@ -329,7 +325,7 @@ class _PembimbingPenilaianPageState extends State<PembimbingPenilaianPage> {
         'September',
         'Oktober',
         'November',
-        'Desember'
+        'Desember',
       ][_selectedMonth!.month - 1];
       bulanText = '$bulanNama ${_selectedMonth!.year}';
     }
@@ -337,7 +333,6 @@ class _PembimbingPenilaianPageState extends State<PembimbingPenilaianPage> {
     return Scaffold(
       key: _scaffoldKey,
       backgroundColor: AppColors.scaffoldBackground,
-      // Sidebar Drawer Terintegrasi dengan activeRoute: 'penilaian_magang'
       endDrawer: PembimbingDashboardWidgets.buildDrawer(
         context: context,
         activeRoute: 'penilaian_magang',
@@ -345,7 +340,6 @@ class _PembimbingPenilaianPageState extends State<PembimbingPenilaianPage> {
       ),
       body: Column(
         children: [
-          // 1. Header PLN & Profil Kang Cihuy
           PembimbingPenilaianWidgets.buildHeader(
             context: context,
             scaffoldKey: _scaffoldKey,
@@ -354,7 +348,6 @@ class _PembimbingPenilaianPageState extends State<PembimbingPenilaianPage> {
             role: AuthService.currentUser?.role ?? 'Pembimbing Lapangan',
           ),
 
-          // 2. Konten Halaman Penilaian (Scrollable)
           Expanded(
             child: RefreshIndicator(
               color: AppColors.adminCyan,
@@ -363,13 +356,11 @@ class _PembimbingPenilaianPageState extends State<PembimbingPenilaianPage> {
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
                 children: [
-                  // Kartu Arsip Rekap & Tombol Input Nilai Baru (Gambar 1)
                   PembimbingPenilaianWidgets.buildCardRekapHeader(
                     onInputBaru: _bukaFormInputBaru,
                   ),
                   const SizedBox(height: 14),
 
-                  // Section Filter Data (Gambar 1)
                   PembimbingPenilaianWidgets.buildFilterSection(
                     context: context,
                     selectedStatus: _selectedStatus,
@@ -386,7 +377,6 @@ class _PembimbingPenilaianPageState extends State<PembimbingPenilaianPage> {
                   ),
                   const SizedBox(height: 16),
 
-                  // Header List / Jumlah Data
                   Row(
                     children: [
                       Expanded(
@@ -402,15 +392,19 @@ class _PembimbingPenilaianPageState extends State<PembimbingPenilaianPage> {
                       if (listTampil.isNotEmpty)
                         Text(
                           'Geser opsi',
-                          style: TextStyle(fontSize: 11, color: Colors.grey.shade500),
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: Colors.grey.shade500,
+                          ),
                         ),
                     ],
                   ),
                   const SizedBox(height: 10),
 
-                  // Kondisi: Jika kosong tampilkan Empty State (Gambar 1), jika ada tampilkan Kartu
                   if (_allDataPenilaian == null)
-                    (_error != null ? PembimbingUi.gagal(_error!, _muat) : PembimbingUi.memuat())
+                    (_error != null
+                        ? PembimbingUi.gagal(_error!, _muat)
+                        : PembimbingUi.memuat())
                   else if (listTampil.isEmpty)
                     PembimbingPenilaianWidgets.buildEmptyState(
                       onInputBaru: _bukaFormInputBaru,

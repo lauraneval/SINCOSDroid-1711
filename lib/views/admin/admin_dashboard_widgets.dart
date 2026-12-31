@@ -17,15 +17,13 @@ import 'admin_profile_page.dart';
 import 'admin_common.dart';
 
 class AdminDashboardWidgets {
-  // ==========================================
-  // 1. HEADER SECTION (Latar Putih Bersih Agar Logo PLN Tidak Bentrok)
-  // ==========================================
   static Widget buildHeader({
     required BuildContext context,
     required VoidCallback onLogoutTap,
     required GlobalKey<ScaffoldState> scaffoldKey,
     String title = 'Monitoring Mahasiswa PKL',
-    String subtitle = 'Kelola dan pantau data mahasiswa PKL dengan mudah dan efisien.',
+    String subtitle =
+        'Kelola dan pantau data mahasiswa PKL dengan mudah dan efisien.',
     bool showBackButton = false,
     VoidCallback? onBackTap,
   }) {
@@ -33,16 +31,18 @@ class AdminDashboardWidgets {
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
       decoration: const BoxDecoration(
         color: Colors.white,
-        border: Border(
-          bottom: BorderSide(color: Color(0xFFE2E8F0), width: 1),
-        ),
+        border: Border(bottom: BorderSide(color: Color(0xFFE2E8F0), width: 1)),
       ),
       child: SafeArea(
         bottom: false,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            AppHeaderBar(onBack: showBackButton ? (onBackTap ?? () => Navigator.pop(context)) : null),
+            AppHeaderBar(
+              onBack: showBackButton
+                  ? (onBackTap ?? () => Navigator.pop(context))
+                  : null,
+            ),
             const SizedBox(height: 10),
             Text(
               title,
@@ -68,9 +68,6 @@ class AdminDashboardWidgets {
     );
   }
 
-  // ==========================================
-  // 2. TITLE CARD (Dashboard Admin)
-  // ==========================================
   static Widget buildTitleCard() {
     return Container(
       padding: const EdgeInsets.all(16),
@@ -130,9 +127,6 @@ class AdminDashboardWidgets {
     );
   }
 
-  // ==========================================
-  // 3. 4 SUMMARY STAT CARDS (Sesuai Warna Panel Admin)
-  // ==========================================
   static Widget buildStatCards({
     required int magangHariIni,
     required int totalMahasiswa,
@@ -144,7 +138,6 @@ class AdminDashboardWidgets {
       children: [
         Row(
           children: [
-            // Card 1: Magang Hari Ini (Warna Admin Cyan)
             Expanded(
               child: Container(
                 padding: const EdgeInsets.all(14),
@@ -199,10 +192,7 @@ class AdminDashboardWidgets {
                     const SizedBox(height: 4),
                     const Text(
                       'Mahasiswa aktif saat ini',
-                      style: TextStyle(
-                        color: Colors.white70,
-                        fontSize: 10.5,
-                      ),
+                      style: TextStyle(color: Colors.white70, fontSize: 10.5),
                     ),
                   ],
                 ),
@@ -210,7 +200,6 @@ class AdminDashboardWidgets {
             ),
             const SizedBox(width: 10),
 
-            // Card 2: Total Mahasiswa (White Card)
             Expanded(
               child: Container(
                 padding: const EdgeInsets.all(14),
@@ -275,7 +264,6 @@ class AdminDashboardWidgets {
         const SizedBox(height: 10),
         Row(
           children: [
-            // Card 3: Akan Datang (White Card)
             Expanded(
               child: Container(
                 padding: const EdgeInsets.all(14),
@@ -335,7 +323,6 @@ class AdminDashboardWidgets {
             ),
             const SizedBox(width: 10),
 
-            // Card 4: Divisi Terlibat (White Card)
             Expanded(
               child: Container(
                 padding: const EdgeInsets.all(14),
@@ -399,9 +386,6 @@ class AdminDashboardWidgets {
     );
   }
 
-  // ==========================================
-  // 4. GRAFIK 1: JUMLAH MAHASISWA PER DIVISI (data API)
-  // ==========================================
   static Widget buildDivisiBarChartCard({List<(String, int)> data = const []}) {
     final maks = data.fold<int>(0, (m, e) => math.max(m, e.$2));
     final skala = math.max(maks, 1);
@@ -417,7 +401,11 @@ class AdminDashboardWidgets {
         children: [
           const Text(
             'Jumlah Mahasiswa per Divisi',
-            style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textDark),
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.bold,
+              color: AppColors.textDark,
+            ),
           ),
           const SizedBox(height: 2),
           const Text(
@@ -428,7 +416,12 @@ class AdminDashboardWidgets {
           if (data.isEmpty)
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 24),
-              child: Center(child: Text('Belum ada data divisi.', style: TextStyle(fontSize: 12, color: AppColors.textGrey))),
+              child: Center(
+                child: Text(
+                  'Belum ada data divisi.',
+                  style: TextStyle(fontSize: 12, color: AppColors.textGrey),
+                ),
+              ),
             )
           else
             SizedBox(
@@ -436,7 +429,6 @@ class AdminDashboardWidgets {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Sumbu Y (maksimal & 0)
                   SizedBox(
                     width: 24,
                     height: 150,
@@ -444,8 +436,20 @@ class AdminDashboardWidgets {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('$skala', style: const TextStyle(fontSize: 11, color: Color(0xFF94A3B8))),
-                        const Text('0', style: TextStyle(fontSize: 11, color: Color(0xFF94A3B8))),
+                        Text(
+                          '$skala',
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: Color(0xFF94A3B8),
+                          ),
+                        ),
+                        const Text(
+                          '0',
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: Color(0xFF94A3B8),
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -454,14 +458,18 @@ class AdminDashboardWidgets {
                     child: SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
                       child: ConstrainedBox(
-                        constraints: BoxConstraints(minWidth: math.max(0, 260 - 30)),
+                        constraints: BoxConstraints(
+                          minWidth: math.max(0, 260 - 30),
+                        ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             for (final e in data)
                               Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 8),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                ),
                                 child: SizedBox(
                                   width: 76,
                                   child: Column(
@@ -469,32 +477,57 @@ class AdminDashboardWidgets {
                                       SizedBox(
                                         height: 150,
                                         child: Column(
-                                          mainAxisAlignment: MainAxisAlignment.end,
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.end,
                                           children: [
-                                            Text('${e.$2}', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.adminCyan)),
+                                            Text(
+                                              '${e.$2}',
+                                              style: const TextStyle(
+                                                fontSize: 11,
+                                                fontWeight: FontWeight.bold,
+                                                color: AppColors.adminCyan,
+                                              ),
+                                            ),
                                             const SizedBox(height: 4),
                                             Container(
                                               width: 36,
                                               height: 130 * e.$2 / skala,
                                               decoration: BoxDecoration(
                                                 color: AppColors.adminCyan,
-                                                borderRadius: const BorderRadius.vertical(top: Radius.circular(8)),
+                                                borderRadius:
+                                                    const BorderRadius.vertical(
+                                                      top: Radius.circular(8),
+                                                    ),
                                                 boxShadow: [
-                                                  BoxShadow(color: AppColors.adminCyan.withValues(alpha: 0.25), blurRadius: 4, offset: const Offset(0, -2)),
+                                                  BoxShadow(
+                                                    color: AppColors.adminCyan
+                                                        .withValues(
+                                                          alpha: 0.25,
+                                                        ),
+                                                    blurRadius: 4,
+                                                    offset: const Offset(0, -2),
+                                                  ),
                                                 ],
                                               ),
                                             ),
                                           ],
                                         ),
                                       ),
-                                      Container(height: 1, color: const Color(0xFFCBD5E1)),
+                                      Container(
+                                        height: 1,
+                                        color: const Color(0xFFCBD5E1),
+                                      ),
                                       const SizedBox(height: 8),
                                       Text(
                                         e.$1,
                                         textAlign: TextAlign.center,
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF334155)),
+                                        style: const TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w600,
+                                          color: Color(0xFF334155),
+                                        ),
                                       ),
                                     ],
                                   ),
@@ -513,10 +546,11 @@ class AdminDashboardWidgets {
     );
   }
 
-  // ==========================================
-  // 5. GRAFIK 2: STATUS MAGANG (DONUT CHART, data API)
-  // ==========================================
-  static Widget buildStatusDonutChartCard({int aktif = 0, int akanDatang = 0, int selesai = 0}) {
+  static Widget buildStatusDonutChartCard({
+    int aktif = 0,
+    int akanDatang = 0,
+    int selesai = 0,
+  }) {
     final total = aktif + akanDatang + selesai;
     final persenAktif = total == 0 ? 0 : (aktif * 100 / total).round();
     return Container(
@@ -531,7 +565,11 @@ class AdminDashboardWidgets {
         children: [
           const Text(
             'Status Magang',
-            style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textDark),
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.bold,
+              color: AppColors.textDark,
+            ),
           ),
           const SizedBox(height: 2),
           const Text(
@@ -555,9 +593,19 @@ class AdminDashboardWidgets {
                     children: [
                       Text(
                         '$persenAktif%',
-                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.adminCyan),
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.adminCyan,
+                        ),
                       ),
-                      const Text('Aktif', style: TextStyle(fontSize: 11, color: AppColors.textGrey)),
+                      const Text(
+                        'Aktif',
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: AppColors.textGrey,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -570,9 +618,18 @@ class AdminDashboardWidgets {
             spacing: 14,
             runSpacing: 6,
             children: [
-              _buildLegendItem(color: AppColors.adminCyan, label: 'Aktif ($aktif)'),
-              _buildLegendItem(color: const Color(0xFF38BDF8), label: 'Akan Datang ($akanDatang)'),
-              _buildLegendItem(color: const Color(0xFF64748B), label: 'Selesai ($selesai)'),
+              _buildLegendItem(
+                color: AppColors.adminCyan,
+                label: 'Aktif ($aktif)',
+              ),
+              _buildLegendItem(
+                color: const Color(0xFF38BDF8),
+                label: 'Akan Datang ($akanDatang)',
+              ),
+              _buildLegendItem(
+                color: const Color(0xFF64748B),
+                label: 'Selesai ($selesai)',
+              ),
             ],
           ),
         ],
@@ -580,7 +637,10 @@ class AdminDashboardWidgets {
     );
   }
 
-  static Widget _buildLegendItem({required Color color, required String label}) {
+  static Widget _buildLegendItem({
+    required Color color,
+    required String label,
+  }) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -598,10 +658,9 @@ class AdminDashboardWidgets {
     );
   }
 
-  // ==========================================
-  // 6. GRAFIK 3: SEBARAN MAHASISWA PER UNIVERSITAS (data API)
-  // ==========================================
-  static Widget buildUniversitasBarChartCard({List<(String, int)> data = const []}) {
+  static Widget buildUniversitasBarChartCard({
+    List<(String, int)> data = const [],
+  }) {
     final skala = math.max(data.fold<int>(0, (m, e) => math.max(m, e.$2)), 1);
     return Container(
       padding: const EdgeInsets.all(16),
@@ -615,7 +674,11 @@ class AdminDashboardWidgets {
         children: [
           const Text(
             'Sebaran Mahasiswa per Universitas',
-            style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textDark),
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.bold,
+              color: AppColors.textDark,
+            ),
           ),
           const SizedBox(height: 2),
           const Text(
@@ -626,7 +689,12 @@ class AdminDashboardWidgets {
           if (data.isEmpty)
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 16),
-              child: Center(child: Text('Belum ada data universitas.', style: TextStyle(fontSize: 12, color: AppColors.textGrey))),
+              child: Center(
+                child: Text(
+                  'Belum ada data universitas.',
+                  style: TextStyle(fontSize: 12, color: AppColors.textGrey),
+                ),
+              ),
             ),
           for (final e in data) ...[
             Row(
@@ -635,23 +703,39 @@ class AdminDashboardWidgets {
                   child: Text(
                     e.$1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF334155)),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF334155),
+                    ),
                   ),
                 ),
-                Text('${e.$2}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.adminCyan)),
+                Text(
+                  '${e.$2}',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.adminCyan,
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 8),
             Container(
               height: 18,
               width: double.infinity,
-              decoration: BoxDecoration(color: const Color(0xFFF1F5F9), borderRadius: BorderRadius.circular(4)),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF1F5F9),
+                borderRadius: BorderRadius.circular(4),
+              ),
               child: FractionallySizedBox(
                 alignment: Alignment.centerLeft,
                 widthFactor: e.$2 / skala,
                 child: Container(
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(colors: [Color(0xFF22D3EE), AppColors.adminCyan]),
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFF22D3EE), AppColors.adminCyan],
+                    ),
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
@@ -663,8 +747,17 @@ class AdminDashboardWidgets {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text('0', style: TextStyle(fontSize: 11, color: Color(0xFF94A3B8))),
-                Text('$skala', style: const TextStyle(fontSize: 11, color: Color(0xFF94A3B8))),
+                const Text(
+                  '0',
+                  style: TextStyle(fontSize: 11, color: Color(0xFF94A3B8)),
+                ),
+                Text(
+                  '$skala',
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: Color(0xFF94A3B8),
+                  ),
+                ),
               ],
             ),
         ],
@@ -672,16 +765,15 @@ class AdminDashboardWidgets {
     );
   }
 
-  // ==========================================
-  // 7. DRAWER NAVIGASI ADMIN (Header Putih Bersih)
-  // ==========================================
-  static Widget buildDrawer(BuildContext context, {String currentRoute = 'dashboard'}) {
+  static Widget buildDrawer(
+    BuildContext context, {
+    String currentRoute = 'dashboard',
+  }) {
     return Drawer(
       backgroundColor: Colors.white,
       child: SafeArea(
         child: Column(
           children: [
-            // Header Drawer: Logo PLN & User Info
             Container(
               width: double.infinity,
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
@@ -698,19 +790,24 @@ class AdminDashboardWidgets {
                   ),
                   const Spacer(),
                   IconButton(
-                    icon: const Icon(Icons.close, color: Color(0xFF475569), size: 22),
+                    icon: const Icon(
+                      Icons.close,
+                      color: Color(0xFF475569),
+                      size: 22,
+                    ),
                     onPressed: () => Navigator.pop(context),
                   ),
                 ],
               ),
             ),
 
-            // Menu Items Sesuai Image 1
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
                 children: [
-                  // 1. KATEGORI: MENU UTAMA
                   const Padding(
                     padding: EdgeInsets.only(left: 6, bottom: 8),
                     child: Text(
@@ -795,7 +892,6 @@ class AdminDashboardWidgets {
 
                   const SizedBox(height: 18),
 
-                  // 2. KATEGORI: MONITORING & EVALUASI
                   const Padding(
                     padding: EdgeInsets.only(left: 6, bottom: 8),
                     child: Text(
@@ -933,7 +1029,6 @@ class AdminDashboardWidgets {
                   const Divider(color: Color(0xFFE2E8F0)),
                   const SizedBox(height: 6),
 
-                  // Profil admin (web: menu Profil) — halaman profil mode admin
                   _buildDrawerItem(
                     context: context,
                     icon: Icons.account_circle_outlined,
@@ -941,7 +1036,12 @@ class AdminDashboardWidgets {
                     isSelected: currentRoute == 'profil',
                     onTap: () {
                       Navigator.pop(context);
-                      Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminProfilePage(isAdmin: true)));
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const AdminProfilePage(isAdmin: true),
+                        ),
+                      );
                     },
                   ),
 
@@ -953,7 +1053,7 @@ class AdminDashboardWidgets {
                     isDanger: true,
                     onTap: () {
                       Navigator.pop(context);
-                      // Konfirmasi + cabut token di server (sebelumnya langsung ke login tanpa logout)
+                      // Confirm, then revoke the token on the server before returning to login.
                       AdminUi.keluar(context);
                     },
                   ),
@@ -1008,7 +1108,8 @@ class AdminDashboardWidgets {
   }
 }
 
-/// Donut chart status magang: tiap segmen (jumlah, warna); kosong = lingkaran abu-abu.
+/// Donut chart of internship statuses. Each segment is (count, colour); an
+/// empty dataset renders a grey ring.
 class _DonutChartPainter extends CustomPainter {
   final List<(int, Color)> segmen;
 
@@ -1019,7 +1120,10 @@ class _DonutChartPainter extends CustomPainter {
     final center = Offset(size.width / 2, size.height / 2);
     final radius = size.width / 2;
     const strokeWidth = 24.0;
-    final rect = Rect.fromCircle(center: center, radius: radius - strokeWidth / 2);
+    final rect = Rect.fromCircle(
+      center: center,
+      radius: radius - strokeWidth / 2,
+    );
     final total = segmen.fold<int>(0, (t, e) => t + e.$1);
 
     Paint cat(Color c) => Paint()
@@ -1042,5 +1146,6 @@ class _DonutChartPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _DonutChartPainter oldDelegate) => oldDelegate.segmen != segmen;
+  bool shouldRepaint(covariant _DonutChartPainter oldDelegate) =>
+      oldDelegate.segmen != segmen;
 }

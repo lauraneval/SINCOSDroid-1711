@@ -7,7 +7,8 @@ import 'admin_common.dart';
 import 'admin_dashboard_widgets.dart';
 import 'cuti_izin_widgets.dart';
 
-/// Verifikasi cuti/izin seluruh mahasiswa (API /admin/cuti). Izin disetujui → presensi hari kerja diperbarui server.
+/// Leave and permission review for all students (/admin/cuti). When a request
+/// is approved the server updates attendance for the affected working days.
 class CutiIzinPage extends StatefulWidget {
   const CutiIzinPage({super.key});
 
@@ -22,7 +23,7 @@ class _CutiIzinPageState extends State<CutiIzinPage> {
   String _selectedJenis = 'Semua Jenis';
   final _searchCtrl = TextEditingController();
 
-  // Label tampilan → nilai API (sama dengan web)
+  // Display label to API value (same as the web).
   static const Map<String, String?> _statusFilter = {
     'Semua Status': null,
     'Menunggu Persetujuan': 'submitted',
@@ -55,23 +56,28 @@ class _CutiIzinPageState extends State<CutiIzinPage> {
     _muat();
   }
 
-  static String _label(String status) => _statusFilter.entries.firstWhere((e) => e.value == status, orElse: () => MapEntry(status, status)).key;
+  static String _label(String status) => _statusFilter.entries
+      .firstWhere(
+        (e) => e.value == status,
+        orElse: () => MapEntry(status, status),
+      )
+      .key;
 
   Map<String, dynamic> _baris(Cuti c) => {
-        'id': c.id,
-        'nim': c.pemilik?.nim ?? '-',
-        'nama': c.pemilik?.nama ?? '-',
-        'jenisIzin': c.jenisLabel,
-        'periode': '${AdminUi.tanggal(c.mulai)} s.d. ${AdminUi.tanggal(c.selesai)}',
-        'durasi': '${c.hari} Hari',
-        'alasan': c.alasan,
-        'kontakDarurat': c.kontakDarurat ?? '-',
-        'bukti': c.lampiranUrl != null ? 'Lampiran tersedia' : '-',
-        'buktiUrl': c.lampiranUrl,
-        'status': _label(c.status),
-        'statusKey': c.status,
-        'catatan': c.catatanReview ?? '',
-      };
+    'id': c.id,
+    'nim': c.pemilik?.nim ?? '-',
+    'nama': c.pemilik?.nama ?? '-',
+    'jenisIzin': c.jenisLabel,
+    'periode': '${AdminUi.tanggal(c.mulai)} s.d. ${AdminUi.tanggal(c.selesai)}',
+    'durasi': '${c.hari} Hari',
+    'alasan': c.alasan,
+    'kontakDarurat': c.kontakDarurat ?? '-',
+    'bukti': c.lampiranUrl != null ? 'Lampiran tersedia' : '-',
+    'buktiUrl': c.lampiranUrl,
+    'status': _label(c.status),
+    'statusKey': c.status,
+    'catatan': c.catatanReview ?? '',
+  };
 
   Future<void> _muat({bool lanjut = false}) async {
     setState(() {
@@ -112,13 +118,25 @@ class _CutiIzinPageState extends State<CutiIzinPage> {
 
   void _confirmLogout() => AdminUi.keluar(context);
 
-  Future<void> _review(Map<String, dynamic> item, bool setujui, String catatan) async {
-    final ok = await AdminUi.jalankan(context, () => PembimbingService.reviewCuti(item['id'] as int, setujui: setujui, catatan: catatan));
+  Future<void> _review(
+    Map<String, dynamic> item,
+    bool setujui,
+    String catatan,
+  ) async {
+    final ok = await AdminUi.jalankan(
+      context,
+      () => PembimbingService.reviewCuti(
+        item['id'] as int,
+        setujui: setujui,
+        catatan: catatan,
+      ),
+    );
     if (ok) _muat();
   }
 
   void _bukaModalVerifikasi(Map<String, dynamic> item) {
-    final bisaDireview = item['statusKey'] == 'submitted' || item['statusKey'] == 'under_review';
+    final bisaDireview =
+        item['statusKey'] == 'submitted' || item['statusKey'] == 'under_review';
     final catatanCtrl = TextEditingController(text: item['catatan'] ?? '');
 
     showModalBottomSheet(
@@ -140,12 +158,18 @@ class _CutiIzinPageState extends State<CutiIzinPage> {
           children: [
             Row(
               children: [
-                const Icon(Icons.verified_user_outlined, color: AppColors.adminCyan),
+                const Icon(
+                  Icons.verified_user_outlined,
+                  color: AppColors.adminCyan,
+                ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     'Verifikasi Pengajuan: ${item['nama']}',
-                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               ],
@@ -153,23 +177,35 @@ class _CutiIzinPageState extends State<CutiIzinPage> {
             const SizedBox(height: 12),
             Text('Jenis: ${item['jenisIzin']} · Periode: ${item['periode']}'),
             const SizedBox(height: 4),
-            Text('Alasan: ${item['alasan']}', style: const TextStyle(color: Color(0xFF64748B), fontSize: 12)),
+            Text(
+              'Alasan: ${item['alasan']}',
+              style: const TextStyle(color: Color(0xFF64748B), fontSize: 12),
+            ),
             if (item['buktiUrl'] != null)
               TextButton.icon(
                 onPressed: () => AdminUi.bukaUrl(context, item['buktiUrl']),
                 icon: const Icon(Icons.attach_file_rounded, size: 16),
                 label: const Text('Lihat Bukti Pendukung'),
-                style: TextButton.styleFrom(foregroundColor: AppColors.adminCyan, padding: EdgeInsets.zero),
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.adminCyan,
+                  padding: EdgeInsets.zero,
+                ),
               ),
             const SizedBox(height: 14),
 
             if (!bisaDireview)
               Text(
                 'Pengajuan ini sudah berstatus ${item['status']}${(item['catatan'] ?? '').isNotEmpty ? ' • Catatan: ${item['catatan']}' : ''}.',
-                style: const TextStyle(fontSize: 12.5, color: Color(0xFF475569)),
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  color: Color(0xFF475569),
+                ),
               )
             else ...[
-              const Text('Catatan Admin (Opsional)', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+              const Text(
+                'Catatan Admin (Opsional)',
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+              ),
               const SizedBox(height: 6),
               TextField(
                 controller: catatanCtrl,
@@ -228,21 +264,23 @@ class _CutiIzinPageState extends State<CutiIzinPage> {
     return Scaffold(
       key: _scaffoldKey,
       backgroundColor: AppColors.scaffoldBackground,
-      endDrawer: AdminDashboardWidgets.buildDrawer(context, currentRoute: 'cuti_izin'),
+      endDrawer: AdminDashboardWidgets.buildDrawer(
+        context,
+        currentRoute: 'cuti_izin',
+      ),
       body: Column(
         children: [
-          // 1. TOPBAR DENGAN LOGO PLN INDONESIA POWER (Image 5)
           AdminDashboardWidgets.buildHeader(
             context: context,
             onLogoutTap: _confirmLogout,
             scaffoldKey: _scaffoldKey,
             title: 'Ketidakhadiran Mahasiswa',
-            subtitle: 'Verifikasi pengajuan ketidakhadiran: izin sakit, akademik, atau cuti pribadi. Izin yang disetujui otomatis memperbarui presensi.',
+            subtitle:
+                'Verifikasi pengajuan ketidakhadiran: izin sakit, akademik, atau cuti pribadi. Izin yang disetujui otomatis memperbarui presensi.',
             showBackButton: true,
             onBackTap: () => Navigator.pop(context),
           ),
 
-          // 2. KONTEN SCROLLABLE
           Expanded(
             child: RefreshIndicator(
               color: AppColors.adminCyan,
@@ -253,7 +291,6 @@ class _CutiIzinPageState extends State<CutiIzinPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // 3 SUMMARY STAT CARDS (statistik seluruh pengajuan)
                     CutiIzinWidgets.buildStatCards(
                       menungguPersetujuan: _stat('pending'),
                       disetujui: _stat('approved'),
@@ -261,15 +298,16 @@ class _CutiIzinPageState extends State<CutiIzinPage> {
                     ),
                     const SizedBox(height: 16),
 
-                    // FILTER CARD (Status, Jenis, Cari)
                     CutiIzinWidgets.buildFilterCard(
                       selectedStatus: _selectedStatus,
                       listStatus: _listStatus,
                       selectedJenis: _selectedJenis,
                       listJenis: _listJenis,
                       searchCtrl: _searchCtrl,
-                      onStatusChanged: (v) => setState(() => _selectedStatus = v ?? 'Semua Status'),
-                      onJenisChanged: (v) => setState(() => _selectedJenis = v ?? 'Semua Jenis'),
+                      onStatusChanged: (v) =>
+                          setState(() => _selectedStatus = v ?? 'Semua Status'),
+                      onJenisChanged: (v) =>
+                          setState(() => _selectedJenis = v ?? 'Semua Jenis'),
                       onApply: () {
                         FocusScope.of(context).unfocus();
                         _muat();
@@ -278,9 +316,9 @@ class _CutiIzinPageState extends State<CutiIzinPage> {
                     const SizedBox(height: 20),
 
                     if (_memuat && _dataPengajuan.isEmpty) AdminUi.memuat(),
-                    if (_error != null && _dataPengajuan.isEmpty) AdminUi.gagal(_error!, _muat),
+                    if (_error != null && _dataPengajuan.isEmpty)
+                      AdminUi.gagal(_error!, _muat),
 
-                    // DAFTAR PENGAJUAN CUTI & IZIN CARD (Sesuai Image 5)
                     if (!_memuat || _dataPengajuan.isNotEmpty)
                       CutiIzinWidgets.buildDaftarPengajuanCard(
                         context: context,
@@ -292,8 +330,12 @@ class _CutiIzinPageState extends State<CutiIzinPage> {
                         child: TextButton.icon(
                           onPressed: _memuat ? null : () => _muat(lanjut: true),
                           icon: const Icon(Icons.expand_more, size: 18),
-                          label: Text(_memuat ? 'Memuat...' : 'Muat lebih banyak'),
-                          style: TextButton.styleFrom(foregroundColor: AppColors.adminCyan),
+                          label: Text(
+                            _memuat ? 'Memuat...' : 'Muat lebih banyak',
+                          ),
+                          style: TextButton.styleFrom(
+                            foregroundColor: AppColors.adminCyan,
+                          ),
                         ),
                       ),
                     const SizedBox(height: 24),

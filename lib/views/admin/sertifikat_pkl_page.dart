@@ -17,7 +17,6 @@ class SertifikatPklPage extends StatefulWidget {
 class _SertifikatPklPageState extends State<SertifikatPklPage> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
-  // Filter controllers & states (Sesuai Image 1)
   final _searchCtrl = TextEditingController();
   DateTime? _tglMulai;
   DateTime? _tglSelesai;
@@ -29,9 +28,13 @@ class _SertifikatPklPageState extends State<SertifikatPklPage> {
   String _selectedUrutan = 'Terbaru Ditambahkan';
 
   ReferensiAdmin? _ref;
-  List<String> _nama(String semua, List<ItemRef>? data) => [semua, ...?data?.map((e) => e.nama)];
+  List<String> _nama(String semua, List<ItemRef>? data) => [
+    semua,
+    ...?data?.map((e) => e.nama),
+  ];
   List<String> get _listJurusan => _nama('Semua Jurusan', _ref?.jurusan);
-  List<String> get _listUniversitas => _nama('Semua Universitas', _ref?.universitas);
+  List<String> get _listUniversitas =>
+      _nama('Semua Universitas', _ref?.universitas);
   List<String> get _listDivisi => _nama('Semua Divisi', _ref?.divisi);
 
   final List<String> _listStatus = [
@@ -40,19 +43,11 @@ class _SertifikatPklPageState extends State<SertifikatPklPage> {
     'Belum Terbit',
   ];
 
-  final List<String> _listJenisKelamin = [
-    'Semua',
-    'Laki-laki',
-    'Perempuan',
-  ];
+  final List<String> _listJenisKelamin = ['Semua', 'Laki-laki', 'Perempuan'];
 
-  final List<String> _listUrutan = [
-    'Terbaru Ditambahkan',
-    'Nama (A-Z)',
-    'NIM',
-  ];
+  final List<String> _listUrutan = ['Terbaru Ditambahkan', 'Nama (A-Z)', 'NIM'];
 
-  // Mahasiswa yang sudah selesai magang (dari API) → Map yang dipakai widget sertifikat
+  // Students who have completed their internship, mapped for the certificate widgets.
   final List<Map<String, dynamic>> _dataSertifikat = [];
   bool _memuat = true;
   String? _error;
@@ -72,7 +67,9 @@ class _SertifikatPklPageState extends State<SertifikatPklPage> {
       'tglSelesai': p?.tanggalSelesai,
       'idCard': s.idCardTerverifikasi ? 'Terverifikasi' : 'Belum Diverifikasi',
       'idCardOk': s.idCardTerverifikasi,
-      'fileLaporan': s.laporanUrl != null ? 'Laporan sudah diunggah' : 'Belum ada laporan',
+      'fileLaporan': s.laporanUrl != null
+          ? 'Laporan sudah diunggah'
+          : 'Belum ada laporan',
       'laporanUrl': s.laporanUrl,
       'sertifikatReady': s.terbit,
       'sertifikatUrl': s.sertifikatUrl,
@@ -124,8 +121,9 @@ class _SertifikatPklPageState extends State<SertifikatPklPage> {
     if (i >= 0) setState(() => _dataSertifikat[i] = _baris(s));
   }
 
-  /// Jalankan aksi sertifikat (upload / verifikasi) lalu perbarui baris.
-  Future<void> _aksi(Future<(SertifikatMhs, String)> Function() f) => AdminUi.jalankan(context, () async {
+  /// Runs a certificate action (upload or verification) and refreshes the row.
+  Future<void> _aksi(Future<(SertifikatMhs, String)> Function() f) =>
+      AdminUi.jalankan(context, () async {
         final (s, msg) = await f();
         _perbarui(s);
         return msg;
@@ -192,29 +190,53 @@ class _SertifikatPklPageState extends State<SertifikatPklPage> {
   List<Map<String, dynamic>> get _filteredItems {
     final q = _searchCtrl.text.trim().toLowerCase();
     return _dataSertifikat.where((item) {
-      final matchesSearch = q.isEmpty ||
+      final matchesSearch =
+          q.isEmpty ||
           item['nama'].toString().toLowerCase().contains(q) ||
           item['nim'].toString().toLowerCase().contains(q) ||
           item['universitas'].toString().toLowerCase().contains(q);
-      final matchesJurusan = _selectedJurusan == 'Semua Jurusan' || item['jurusan'] == _selectedJurusan;
-      final matchesUniv = _selectedUniversitas == 'Semua Universitas' || item['universitas'] == _selectedUniversitas;
-      final matchesDivisi = _selectedDivisi == 'Semua Divisi' || item['divisi'] == _selectedDivisi;
-      final matchesStatus = _selectedStatus == 'Semua Status' || (item['sertifikatReady'] == true) == (_selectedStatus == 'Sertifikat Terbit');
+      final matchesJurusan =
+          _selectedJurusan == 'Semua Jurusan' ||
+          item['jurusan'] == _selectedJurusan;
+      final matchesUniv =
+          _selectedUniversitas == 'Semua Universitas' ||
+          item['universitas'] == _selectedUniversitas;
+      final matchesDivisi =
+          _selectedDivisi == 'Semua Divisi' ||
+          item['divisi'] == _selectedDivisi;
+      final matchesStatus =
+          _selectedStatus == 'Semua Status' ||
+          (item['sertifikatReady'] == true) ==
+              (_selectedStatus == 'Sertifikat Terbit');
       final DateTime? mulai = item['tglMulai'];
       final DateTime? selesai = item['tglSelesai'];
-      final matchesTgl = (_tglMulai == null || (mulai != null && !mulai.isBefore(_tglMulai!))) && (_tglSelesai == null || (selesai != null && !selesai.isAfter(_tglSelesai!)));
-      final matchesJk = _selectedJenisKelamin == 'Semua' || item['jenisKelamin'] == _selectedJenisKelamin;
+      final matchesTgl =
+          (_tglMulai == null ||
+              (mulai != null && !mulai.isBefore(_tglMulai!))) &&
+          (_tglSelesai == null ||
+              (selesai != null && !selesai.isAfter(_tglSelesai!)));
+      final matchesJk =
+          _selectedJenisKelamin == 'Semua' ||
+          item['jenisKelamin'] == _selectedJenisKelamin;
 
-      return matchesSearch && matchesJurusan && matchesUniv && matchesDivisi && matchesStatus && matchesJk && matchesTgl;
-    }).toList()
-      ..sort((a, b) => switch (_selectedUrutan) {
-            'Nama (A-Z)' => '${a['nama']}'.toLowerCase().compareTo('${b['nama']}'.toLowerCase()),
-            'NIM' => '${a['nim']}'.compareTo('${b['nim']}'),
-            _ => (b['id'] as int).compareTo(a['id'] as int),
-          });
+      return matchesSearch &&
+          matchesJurusan &&
+          matchesUniv &&
+          matchesDivisi &&
+          matchesStatus &&
+          matchesJk &&
+          matchesTgl;
+    }).toList()..sort(
+      (a, b) => switch (_selectedUrutan) {
+        'Nama (A-Z)' => '${a['nama']}'.toLowerCase().compareTo(
+          '${b['nama']}'.toLowerCase(),
+        ),
+        'NIM' => '${a['nim']}'.compareTo('${b['nim']}'),
+        _ => (b['id'] as int).compareTo(a['id'] as int),
+      },
+    );
   }
 
-  // Tombol "Unduh Sertifikat" / "Proses Terbit"
   Future<void> _handleDownload(Map<String, dynamic> item) async {
     final id = item['id'] as int;
     if (item['sertifikatReady'] == true) {
@@ -234,7 +256,8 @@ class _SertifikatPklPageState extends State<SertifikatPklPage> {
             children: [
               Text('Mahasiswa: ${item['nama']}'),
               Text('NIM: ${item['nim']}'),
-              if (item['tanggalTerbit'] != null) Text('Terbit: ${AdminUi.tanggal(item['tanggalTerbit'])}'),
+              if (item['tanggalTerbit'] != null)
+                Text('Terbit: ${AdminUi.tanggal(item['tanggalTerbit'])}'),
               const SizedBox(height: 10),
               const Text(
                 'Sertifikat telah diterbitkan dan dikirim ke email mahasiswa.',
@@ -243,32 +266,48 @@ class _SertifikatPklPageState extends State<SertifikatPklPage> {
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, 'ganti'), child: const Text('Ganti File')),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, 'ganti'),
+              child: const Text('Ganti File'),
+            ),
             ElevatedButton.icon(
               onPressed: () => Navigator.pop(ctx, 'unduh'),
               icon: const Icon(Icons.download_rounded, size: 16),
               label: const Text('Unduh'),
-              style: ElevatedButton.styleFrom(backgroundColor: AppColors.adminCyan, foregroundColor: Colors.white),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.adminCyan,
+                foregroundColor: Colors.white,
+              ),
             ),
           ],
         ),
       );
       if (!mounted || pilih == null) return;
-      if (pilih == 'unduh') return AdminUi.bukaUrl(context, item['sertifikatUrl']);
+      if (pilih == 'unduh') {
+        return AdminUi.bukaUrl(context, item['sertifikatUrl']);
+      }
     } else if (item['syarat'] != true) {
       final kurang = [
         if (item['laporanUrl'] == null) 'laporan akhir PKL belum diunggah',
         if (item['idCardOk'] != true) 'ID Card belum diverifikasi',
       ].join(' dan ');
-      AdminUi.pesan(context, 'Sertifikat belum dapat diterbitkan: $kurang. Buka "File Laporan" untuk melengkapi.', error: true);
+      AdminUi.pesan(
+        context,
+        'Sertifikat belum dapat diterbitkan: $kurang. Buka "File Laporan" untuk melengkapi.',
+        error: true,
+      );
       return;
     }
-    final berkas = await AdminUi.pilihBerkas(context, ekstensi: ['pdf', 'jpg', 'jpeg', 'png'], maksMb: 5);
+    final berkas = await AdminUi.pilihBerkas(
+      context,
+      ekstensi: ['pdf', 'jpg', 'jpeg', 'png'],
+      maksMb: 5,
+    );
     if (berkas == null || !mounted) return;
     await _aksi(() => AdminService.uploadSertifikat(id, berkas));
   }
 
-  // Tombol "File Laporan": lihat / unggah laporan & verifikasi ID Card
+  // "File Laporan": view or upload the report and verify the ID card.
   void _handleViewLaporan(Map<String, dynamic> item) {
     final id = item['id'] as int;
     final adaLaporan = item['laporanUrl'] != null;
@@ -285,12 +324,18 @@ class _SertifikatPklPageState extends State<SertifikatPklPage> {
           children: [
             Row(
               children: [
-                const Icon(Icons.description_outlined, color: AppColors.adminCyan),
+                const Icon(
+                  Icons.description_outlined,
+                  color: AppColors.adminCyan,
+                ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     'Laporan Akhir PKL: ${item['nama']}',
-                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               ],
@@ -324,11 +369,21 @@ class _SertifikatPklPageState extends State<SertifikatPklPage> {
               child: OutlinedButton.icon(
                 onPressed: () async {
                   Navigator.pop(ctx);
-                  final berkas = await AdminUi.pilihBerkas(context, ekstensi: ['pdf'], maksMb: 10);
-                  if (berkas != null && mounted) await _aksi(() => AdminService.uploadLaporan(id, berkas));
+                  final berkas = await AdminUi.pilihBerkas(
+                    context,
+                    ekstensi: ['pdf'],
+                    maksMb: 10,
+                  );
+                  if (berkas != null && mounted) {
+                    await _aksi(() => AdminService.uploadLaporan(id, berkas));
+                  }
                 },
                 icon: const Icon(Icons.upload_file_rounded, size: 16),
-                label: Text(adaLaporan ? 'Ganti Laporan (PDF maks 10MB)' : 'Upload Laporan (PDF maks 10MB)'),
+                label: Text(
+                  adaLaporan
+                      ? 'Ganti Laporan (PDF maks 10MB)'
+                      : 'Upload Laporan (PDF maks 10MB)',
+                ),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.adminCyan,
                   side: const BorderSide(color: AppColors.adminCyan),
@@ -344,7 +399,11 @@ class _SertifikatPklPageState extends State<SertifikatPklPage> {
                   onPressed: () {
                     Navigator.pop(ctx);
                     if (!adaLaporan) {
-                      AdminUi.pesan(context, 'Mahasiswa harus mengupload laporan terlebih dahulu.', error: true);
+                      AdminUi.pesan(
+                        context,
+                        'Mahasiswa harus mengupload laporan terlebih dahulu.',
+                        error: true,
+                      );
                       return;
                     }
                     _aksi(() => AdminService.verifikasiIdCard(id));
@@ -372,74 +431,84 @@ class _SertifikatPklPageState extends State<SertifikatPklPage> {
     return Scaffold(
       key: _scaffoldKey,
       backgroundColor: AppColors.scaffoldBackground,
-      endDrawer: AdminDashboardWidgets.buildDrawer(context, currentRoute: 'sertifikat'),
+      endDrawer: AdminDashboardWidgets.buildDrawer(
+        context,
+        currentRoute: 'sertifikat',
+      ),
       body: Column(
         children: [
-          // 1. TOPBAR DENGAN LOGO PLN INDONESIA POWER (Image 1)
           AdminDashboardWidgets.buildHeader(
             context: context,
             onLogoutTap: _confirmLogout,
             scaffoldKey: _scaffoldKey,
             title: 'Sertifikat Mahasiswa',
-            subtitle: 'Kelola laporan, verifikasi ID Card, dan penerbitan sertifikat PKL',
+            subtitle:
+                'Kelola laporan, verifikasi ID Card, dan penerbitan sertifikat PKL',
             showBackButton: true,
             onBackTap: () => Navigator.pop(context),
           ),
 
-          // 2. KONTEN SCROLLABLE
           Expanded(
             child: RefreshIndicator(
               color: AppColors.adminCyan,
               onRefresh: _muat,
               child: SingleChildScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (_memuat && _dataSertifikat.isEmpty) AdminUi.memuat(),
-                  if (_error != null && _dataSertifikat.isEmpty) AdminUi.gagal(_error!, _muat),
-                  // CARD 1: FILTER SERTIFIKAT
-                  SertifikatPklWidgets.buildFilterCard(
-                    searchCtrl: _searchCtrl,
-                    tglMulai: _tglMulai,
-                    tglSelesai: _tglSelesai,
-                    selectedJurusan: _selectedJurusan,
-                    selectedUniversitas: _selectedUniversitas,
-                    selectedDivisi: _selectedDivisi,
-                    selectedStatus: _selectedStatus,
-                    selectedJenisKelamin: _selectedJenisKelamin,
-                    selectedUrutan: _selectedUrutan,
-                    listJurusan: _listJurusan,
-                    listUniversitas: _listUniversitas,
-                    listDivisi: _listDivisi,
-                    listStatus: _listStatus,
-                    listJenisKelamin: _listJenisKelamin,
-                    listUrutan: _listUrutan,
-                    onPickMulai: () => _pickDate(isMulai: true),
-                    onPickSelesai: () => _pickDate(isMulai: false),
-                    onJurusanChanged: (v) => setState(() => _selectedJurusan = v ?? 'Semua Jurusan'),
-                    onUniversitasChanged: (v) => setState(() => _selectedUniversitas = v ?? 'Semua Universitas'),
-                    onDivisiChanged: (v) => setState(() => _selectedDivisi = v ?? 'Semua Divisi'),
-                    onStatusChanged: (v) => setState(() => _selectedStatus = v ?? 'Semua Status'),
-                    onJkChanged: (v) => setState(() => _selectedJenisKelamin = v ?? 'Semua'),
-                    onUrutanChanged: (v) => setState(() => _selectedUrutan = v ?? 'Terbaru Ditambahkan'),
-                    onReset: _resetFilter,
-                    onApply: () => setState(() {}),
-                  ),
-                  const SizedBox(height: 20),
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (_memuat && _dataSertifikat.isEmpty) AdminUi.memuat(),
+                    if (_error != null && _dataSertifikat.isEmpty)
+                      AdminUi.gagal(_error!, _muat),
+                    SertifikatPklWidgets.buildFilterCard(
+                      searchCtrl: _searchCtrl,
+                      tglMulai: _tglMulai,
+                      tglSelesai: _tglSelesai,
+                      selectedJurusan: _selectedJurusan,
+                      selectedUniversitas: _selectedUniversitas,
+                      selectedDivisi: _selectedDivisi,
+                      selectedStatus: _selectedStatus,
+                      selectedJenisKelamin: _selectedJenisKelamin,
+                      selectedUrutan: _selectedUrutan,
+                      listJurusan: _listJurusan,
+                      listUniversitas: _listUniversitas,
+                      listDivisi: _listDivisi,
+                      listStatus: _listStatus,
+                      listJenisKelamin: _listJenisKelamin,
+                      listUrutan: _listUrutan,
+                      onPickMulai: () => _pickDate(isMulai: true),
+                      onPickSelesai: () => _pickDate(isMulai: false),
+                      onJurusanChanged: (v) => setState(
+                        () => _selectedJurusan = v ?? 'Semua Jurusan',
+                      ),
+                      onUniversitasChanged: (v) => setState(
+                        () => _selectedUniversitas = v ?? 'Semua Universitas',
+                      ),
+                      onDivisiChanged: (v) =>
+                          setState(() => _selectedDivisi = v ?? 'Semua Divisi'),
+                      onStatusChanged: (v) =>
+                          setState(() => _selectedStatus = v ?? 'Semua Status'),
+                      onJkChanged: (v) =>
+                          setState(() => _selectedJenisKelamin = v ?? 'Semua'),
+                      onUrutanChanged: (v) => setState(
+                        () => _selectedUrutan = v ?? 'Terbaru Ditambahkan',
+                      ),
+                      onReset: _resetFilter,
+                      onApply: () => setState(() {}),
+                    ),
+                    const SizedBox(height: 20),
 
-                  // CARD 2: TABEL / LIST DATA SERTIFIKAT MAHASISWA
-                  SertifikatPklWidgets.buildDataCard(
-                    context: context,
-                    items: filtered,
-                    onDownload: _handleDownload,
-                    onViewLaporan: _handleViewLaporan,
-                  ),
-                  const SizedBox(height: 24),
-                ],
+                    SertifikatPklWidgets.buildDataCard(
+                      context: context,
+                      items: filtered,
+                      onDownload: _handleDownload,
+                      onViewLaporan: _handleViewLaporan,
+                    ),
+                    const SizedBox(height: 24),
+                  ],
+                ),
               ),
-            ),
             ),
           ),
         ],

@@ -8,18 +8,9 @@ import '../../../utils/formatters.dart';
 import '../../../utils/lampiran.dart';
 import '../user_common.dart';
 
-/// ============================================================================
-/// FILE: user_logbook_widgets.dart
-/// FOLDER: lib/views/user/logbook/
-/// DESKRIPSI:
-/// Berisi kumpulan widget UI untuk menu Logbook Kegiatan Harian Peserta Magang
-/// (Berdasarkan Gambar 5 sampai Gambar 11).
-/// ============================================================================
+/// Widgets for the daily logbook pages.
 
 class UserLogbookWidgets {
-  // ===========================================================================
-  // 1. TOPBAR DENGAN LOGO PLN & PROFIL RIAN PRATAMA
-  // ===========================================================================
   static Widget buildHeader({
     required BuildContext context,
     required GlobalKey<ScaffoldState> scaffoldKey,
@@ -41,12 +32,20 @@ class UserLogbookWidgets {
             const SizedBox(height: 12),
             const Text(
               'Logbook Kegiatan Harian',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.userTextWhite),
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: AppColors.userTextWhite,
+              ),
             ),
             const SizedBox(height: 3),
             const Text(
               'Dokumentasikan kegiatan, hasil pencapaian, kendala, dan rencana magang Anda setiap hari kerja.',
-              style: TextStyle(fontSize: 11.5, color: AppColors.userTextMuted, height: 1.35),
+              style: TextStyle(
+                fontSize: 11.5,
+                color: AppColors.userTextMuted,
+                height: 1.35,
+              ),
             ),
           ],
         ),
@@ -54,9 +53,6 @@ class UserLogbookWidgets {
     );
   }
 
-  // ===========================================================================
-  // 2. KARTU HEADER & TOMBOL "+ BUAT LOGBOOK BARU" (GAMBAR 5-9)
-  // ===========================================================================
   static Widget buildActionHeader({required VoidCallback? onBuatLogbook}) {
     return Container(
       width: double.infinity,
@@ -77,12 +73,19 @@ class UserLogbookWidgets {
                   children: [
                     Text(
                       'Logbook Harian',
-                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.userTextWhite),
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.userTextWhite,
+                      ),
                     ),
                     SizedBox(height: 2),
                     Text(
                       'Input aktivitas kerja harian sebelum pukul 17:00 WIB.',
-                      style: TextStyle(fontSize: 11, color: AppColors.userTextMuted),
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: AppColors.userTextMuted,
+                      ),
                     ),
                   ],
                 ),
@@ -90,13 +93,21 @@ class UserLogbookWidgets {
               ElevatedButton.icon(
                 onPressed: onBuatLogbook,
                 icon: const Icon(Icons.add_rounded, size: 16),
-                label: const Text('Buat Logbook Baru', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                label: const Text(
+                  'Buat Logbook Baru',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.userLimeAccent,
                   foregroundColor: Colors.white,
                   elevation: 0,
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 9,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20),
+                  ),
                 ),
               ),
             ],
@@ -106,9 +117,6 @@ class UserLogbookWidgets {
     );
   }
 
-  // ===========================================================================
-  // 3. FILTER TABS KATEGORI (SEMUA, DRAFT, MENUNGGU REVIEW, PERLU REVISI, DISETUJUI)
-  // ===========================================================================
   static Widget buildFilterTabs({
     required String activeTab,
     required List<String> tabs,
@@ -126,12 +134,19 @@ class UserLogbookWidgets {
               borderRadius: BorderRadius.circular(20),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 7,
+                ),
                 decoration: BoxDecoration(
-                  color: isActive ? AppColors.userLimeAccent : AppColors.userCardBg,
+                  color: isActive
+                      ? AppColors.userLimeAccent
+                      : AppColors.userCardBg,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
-                    color: isActive ? AppColors.userLimeAccent : AppColors.userCardBorder,
+                    color: isActive
+                        ? AppColors.userLimeAccent
+                        : AppColors.userCardBorder,
                   ),
                 ),
                 child: Text(
@@ -150,9 +165,6 @@ class UserLogbookWidgets {
     );
   }
 
-  // ===========================================================================
-  // 4. KARTU LOGBOOK DETAIL (SESUAI GAMBAR 9)
-  // ===========================================================================
   static Widget buildLogbookDetailCard({
     required BuildContext context,
     required Logbook data,
@@ -181,160 +193,224 @@ class UserLogbookWidgets {
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Baris Atas: Tanggal/Waktu & Badge Status (Gambar 9)
-            Row(
-              children: [
-                const Icon(Icons.calendar_today_outlined, size: 13, color: AppColors.userLimeAccent),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    '${data.tanggal != null ? Fmt.tanggalPanjang(data.tanggal!) : '-'} • ${data.jamKerja} WIB',
-                    style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: AppColors.userTextMuted),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                const SizedBox(width: 6),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: statusColor.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: statusColor.withValues(alpha: 0.4)),
-                  ),
-                  child: Text(
-                    data.statusLabel,
-                    style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: statusColor),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-
-            // Judul Logbook
-            Text(
-              data.judul,
-              style: const TextStyle(
-                fontSize: 14.5,
-                fontWeight: FontWeight.bold,
-                color: AppColors.userTextWhite,
-                letterSpacing: 0.1,
-              ),
-            ),
-            const SizedBox(height: 12),
-
-            // 1. Aktivitas
-            _buildSectionBlock(
-              icon: Icons.list_alt_rounded,
-              label: 'AKTIVITAS:',
-              content: data.aktivitas,
-            ),
-            const SizedBox(height: 8),
-
-            // 2. Hasil / Output
-            _buildSectionBlock(
-              icon: Icons.track_changes_rounded,
-              label: 'HASIL / OUTPUT:',
-              content: (data.hasil ?? '').isEmpty ? '-' : data.hasil!,
-            ),
-            const SizedBox(height: 8),
-
-            // 3. Kendala & Solusi
-            _buildSectionBlock(
-              icon: Icons.warning_amber_rounded,
-              iconColor: const Color(0xFFD97706),
-              label: 'KENDALA & SOLUSI:',
-              content: kendala.isEmpty ? 'Tidak ada kendala berarti selama kegiatan.' : kendala,
-            ),
-            if ((data.rencana ?? '').isNotEmpty) ...[
-              const SizedBox(height: 8),
-              _buildSectionBlock(
-                icon: Icons.next_plan_outlined,
-                label: 'RENCANA SELANJUTNYA:',
-                content: data.rencana!,
-              ),
-            ],
-            const SizedBox(height: 14),
-
-            // Footer: Lampiran File (Gambar 9)
-            InkWell(
-              onTap: data.lampiranUrl != null ? () => UserUi.bukaUrl(context, data.lampiranUrl!) : null,
-              child: Row(
-                children: [
-                  Icon(Icons.attachment_outlined, size: 14, color: data.lampiranUrl != null ? AppColors.userLimeAccent : AppColors.userTextMuted),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: Text(
-                      data.lampiranUrl != null ? (data.lampiranNama ?? 'Lihat lampiran') : 'Tidak ada lampiran file',
-                      style: TextStyle(fontSize: 10.5, color: data.lampiranUrl != null ? AppColors.userLimeAccent : AppColors.userTextMuted),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            // Box Catatan Pembimbing (Gambar 9)
-            if ((data.catatanReview ?? '').isNotEmpty || data.komentar.isNotEmpty) ...[
-              const SizedBox(height: 10),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFEF3C7), // Amber subtle dark
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.3)),
-                ),
-                child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.chat_bubble_outline_rounded, size: 14, color: Color(0xFFD97706)),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text.rich(
-                        TextSpan(
-                          children: [
-                            TextSpan(
-                              text: 'Catatan ${data.reviewer?.nama ?? 'Pembimbing'}: ',
-                              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFFD97706)),
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.calendar_today_outlined,
+                          size: 13,
+                          color: AppColors.userLimeAccent,
+                        ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            '${data.tanggal != null ? Fmt.tanggalPanjang(data.tanggal!) : '-'} • ${data.jamKerja} WIB',
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.userTextMuted,
                             ),
-                            TextSpan(
-                              text: [
-                                if ((data.catatanReview ?? '').isNotEmpty) data.catatanReview!,
-                                for (final k in data.komentar) '${k.penulis}: ${k.komentar}',
-                              ].join('\n'),
-                              style: const TextStyle(fontSize: 11, color: Color(0xFF92400E), height: 1.3),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: statusColor.withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(
+                              color: statusColor.withValues(alpha: 0.4),
+                            ),
+                          ),
+                          child: Text(
+                            data.statusLabel,
+                            style: TextStyle(
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.bold,
+                              color: statusColor,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+
+                    Text(
+                      data.judul,
+                      style: const TextStyle(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.userTextWhite,
+                        letterSpacing: 0.1,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+
+                    _buildSectionBlock(
+                      icon: Icons.list_alt_rounded,
+                      label: 'AKTIVITAS:',
+                      content: data.aktivitas,
+                    ),
+                    const SizedBox(height: 8),
+
+                    _buildSectionBlock(
+                      icon: Icons.track_changes_rounded,
+                      label: 'HASIL / OUTPUT:',
+                      content: (data.hasil ?? '').isEmpty ? '-' : data.hasil!,
+                    ),
+                    const SizedBox(height: 8),
+
+                    _buildSectionBlock(
+                      icon: Icons.warning_amber_rounded,
+                      iconColor: const Color(0xFFD97706),
+                      label: 'KENDALA & SOLUSI:',
+                      content: kendala.isEmpty
+                          ? 'Tidak ada kendala berarti selama kegiatan.'
+                          : kendala,
+                    ),
+                    if ((data.rencana ?? '').isNotEmpty) ...[
+                      const SizedBox(height: 8),
+                      _buildSectionBlock(
+                        icon: Icons.next_plan_outlined,
+                        label: 'RENCANA SELANJUTNYA:',
+                        content: data.rencana!,
+                      ),
+                    ],
+                    const SizedBox(height: 14),
+
+                    InkWell(
+                      onTap: data.lampiranUrl != null
+                          ? () => UserUi.bukaUrl(context, data.lampiranUrl!)
+                          : null,
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.attachment_outlined,
+                            size: 14,
+                            color: data.lampiranUrl != null
+                                ? AppColors.userLimeAccent
+                                : AppColors.userTextMuted,
+                          ),
+                          const SizedBox(width: 4),
+                          Expanded(
+                            child: Text(
+                              data.lampiranUrl != null
+                                  ? (data.lampiranNama ?? 'Lihat lampiran')
+                                  : 'Tidak ada lampiran file',
+                              style: TextStyle(
+                                fontSize: 10.5,
+                                color: data.lampiranUrl != null
+                                    ? AppColors.userLimeAccent
+                                    : AppColors.userTextMuted,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    if ((data.catatanReview ?? '').isNotEmpty ||
+                        data.komentar.isNotEmpty) ...[
+                      const SizedBox(height: 10),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFEF3C7),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: const Color(
+                              0xFFF59E0B,
+                            ).withValues(alpha: 0.3),
+                          ),
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Icon(
+                              Icons.chat_bubble_outline_rounded,
+                              size: 14,
+                              color: Color(0xFFD97706),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text.rich(
+                                TextSpan(
+                                  children: [
+                                    TextSpan(
+                                      text:
+                                          'Catatan ${data.reviewer?.nama ?? 'Pembimbing'}: ',
+                                      style: const TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.bold,
+                                        color: Color(0xFFD97706),
+                                      ),
+                                    ),
+                                    TextSpan(
+                                      text: [
+                                        if ((data.catatanReview ?? '')
+                                            .isNotEmpty)
+                                          data.catatanReview!,
+                                        for (final k in data.komentar)
+                                          '${k.penulis}: ${k.komentar}',
+                                      ].join('\n'),
+                                      style: const TextStyle(
+                                        fontSize: 11,
+                                        color: Color(0xFF92400E),
+                                        height: 1.3,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ),
                           ],
                         ),
                       ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+                    ],
 
-            // Tombol perbaiki / lanjutkan draft (web: hanya draft & perlu revisi)
-            if (data.bisaDiubah && onEdit != null) ...[
-              const SizedBox(height: 10),
-              Align(
-                alignment: Alignment.centerRight,
-                child: OutlinedButton.icon(
-                  onPressed: onEdit,
-                  icon: const Icon(Icons.edit_outlined, size: 14),
-                  label: Text(data.status == 'draft' ? 'Lanjutkan Draft' : 'Perbaiki Logbook', style: const TextStyle(fontSize: 11.5)),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.userLimeAccent,
-                    side: const BorderSide(color: AppColors.userLimeAccent),
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    minimumSize: Size.zero,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                  ),
-                ),
-              ),
-            ],
+                    // Edit or continue an entry. As on the web, only drafts and entries needing
+                    // revision can be edited.
+                    if (data.bisaDiubah && onEdit != null) ...[
+                      const SizedBox(height: 10),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: OutlinedButton.icon(
+                          onPressed: onEdit,
+                          icon: const Icon(Icons.edit_outlined, size: 14),
+                          label: Text(
+                            data.status == 'draft'
+                                ? 'Lanjutkan Draft'
+                                : 'Perbaiki Logbook',
+                            style: const TextStyle(fontSize: 11.5),
+                          ),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppColors.userLimeAccent,
+                            side: const BorderSide(
+                              color: AppColors.userLimeAccent,
+                            ),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 6,
+                            ),
+                            minimumSize: Size.zero,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -382,9 +458,6 @@ class UserLogbookWidgets {
     );
   }
 
-  // ===========================================================================
-  // 5. EMPTY STATE TAB KATEGORI (SESUAI GAMBAR 5, 6, 7, 8)
-  // ===========================================================================
   static Widget buildEmptyState({required VoidCallback? onBuatLogbook}) {
     return Container(
       width: double.infinity,
@@ -412,7 +485,11 @@ class UserLogbookWidgets {
           const SizedBox(height: 14),
           const Text(
             'Belum Ada Logbook Pada Kategori Ini',
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.userTextWhite),
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+              color: AppColors.userTextWhite,
+            ),
           ),
           const SizedBox(height: 4),
           const Text(
@@ -428,7 +505,9 @@ class UserLogbookWidgets {
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.userLimeAccent,
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
             ),
           ),
         ],
@@ -436,10 +515,7 @@ class UserLogbookWidgets {
     );
   }
 
-  // ===========================================================================
-  // 6. MODAL DIALOG "ISI LOGBOOK HARIAN" (SESUAI GAMBAR 10 & 11)
-  // ===========================================================================
-  /// Buka form logbook. Mengembalikan pesan sukses dari server, atau null jika dibatalkan.
+  /// Opens the logbook form. Returns the server's success message, or null when cancelled.
   static Future<String?> showIsiLogbookModal({
     required BuildContext context,
     DateTime? tanggalAwal,
@@ -453,7 +529,7 @@ class UserLogbookWidgets {
   }
 }
 
-/// Form "Isi Logbook Harian" (Gambar 10 & 11). Jam kerja otomatis dari presensi seperti di web.
+/// Daily logbook form. Working hours are taken from attendance, as on the web.
 class _IsiLogbookSheet extends StatefulWidget {
   final DateTime? tanggalAwal;
 
@@ -485,22 +561,40 @@ class _IsiLogbookSheetState extends State<_IsiLogbookSheet> {
   void initState() {
     super.initState();
     final hariIni = Fmt.nowWib();
-    _tanggal = widget.tanggalAwal ?? DateTime(hariIni.year, hariIni.month, hariIni.day);
+    _tanggal =
+        widget.tanggalAwal ??
+        DateTime(hariIni.year, hariIni.month, hariIni.day);
     _muatPreset();
-    PresensiService.riwayat().then((h) {
-      if (mounted) setState(() => _riwayatAbsensi = h.items.where((a) => a.checkInAt != null).toList());
-    }).catchError((_) {});
+    PresensiService.riwayat()
+        .then((h) {
+          if (mounted) {
+            setState(
+              () => _riwayatAbsensi = h.items
+                  .where((a) => a.checkInAt != null)
+                  .toList(),
+            );
+          }
+        })
+        .catchError((_) {});
   }
 
   @override
   void dispose() {
-    for (final c in [_judulCtrl, _aktivitasCtrl, _outputCtrl, _kendalaCtrl, _solusiCtrl, _rencanaCtrl]) {
+    for (final c in [
+      _judulCtrl,
+      _aktivitasCtrl,
+      _outputCtrl,
+      _kendalaCtrl,
+      _solusiCtrl,
+      _rencanaCtrl,
+    ]) {
       c.dispose();
     }
     super.dispose();
   }
 
-  bool get _terkunci => _preset?.existing != null && !_preset!.existing!.bisaDiubah;
+  bool get _terkunci =>
+      _preset?.existing != null && !_preset!.existing!.bisaDiubah;
 
   Future<void> _muatPreset() async {
     setState(() {
@@ -515,7 +609,6 @@ class _IsiLogbookSheetState extends State<_IsiLogbookSheet> {
         _preset = preset;
         _jamMulai = preset.jamMulai;
         _jamSelesai = preset.jamSelesai;
-        // Lanjutkan draft / perbaikan: isi form dengan data yang sudah ada
         _judulCtrl.text = ada?.judul ?? '';
         _aktivitasCtrl.text = ada?.aktivitas ?? '';
         _outputCtrl.text = ada?.hasil ?? '';
@@ -537,14 +630,19 @@ class _IsiLogbookSheetState extends State<_IsiLogbookSheet> {
   }
 
   Future<void> _pilihJam(bool mulai) async {
-    final awal = (mulai ? _jamMulai : _jamSelesai) ?? (mulai ? '08:00' : '16:00');
+    final awal =
+        (mulai ? _jamMulai : _jamSelesai) ?? (mulai ? '08:00' : '16:00');
     final p = awal.split(':');
     final t = await showTimePicker(
       context: context,
-      initialTime: TimeOfDay(hour: int.tryParse(p[0]) ?? 8, minute: int.tryParse(p.length > 1 ? p[1] : '0') ?? 0),
+      initialTime: TimeOfDay(
+        hour: int.tryParse(p[0]) ?? 8,
+        minute: int.tryParse(p.length > 1 ? p[1] : '0') ?? 0,
+      ),
     );
     if (t == null) return;
-    final teks = '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+    final teks =
+        '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
     setState(() => mulai ? _jamMulai = teks : _jamSelesai = teks);
   }
 
@@ -561,7 +659,8 @@ class _IsiLogbookSheetState extends State<_IsiLogbookSheet> {
       final ya = await UserUi.konfirmasi(
         context,
         judul: 'Kirim ke pembimbing?',
-        isi: 'Logbook yang sudah dikirim tidak dapat diubah lagi kecuali pembimbing meminta revisi.',
+        isi:
+            'Logbook yang sudah dikirim tidak dapat diubah lagi kecuali pembimbing meminta revisi.',
         ya: 'Kirim',
       );
       if (!ya) return;
@@ -581,9 +680,12 @@ class _IsiLogbookSheetState extends State<_IsiLogbookSheet> {
         kendala: _kendalaCtrl.text,
         solusi: _solusiCtrl.text,
         rencana: _rencanaCtrl.text,
-        // Jam dari presensi dikunci server; jam manual hanya dikirim jika tidak ada presensi
+        // Hours from attendance are locked by the server; manual hours are sent only
+        // when there is no attendance record.
         jamMulai: dariAbsensi ? null : _jamMulai,
-        jamSelesai: dariAbsensi && _preset?.absensi?.checkOutAt != null ? null : _jamSelesai,
+        jamSelesai: dariAbsensi && _preset?.absensi?.checkOutAt != null
+            ? null
+            : _jamSelesai,
         lampiran: _lampiran,
         kirim: kirim,
       );
@@ -596,22 +698,39 @@ class _IsiLogbookSheetState extends State<_IsiLogbookSheet> {
   }
 
   InputDecoration _dekorasi(String hint) => InputDecoration(
-        hintText: hint,
-        hintStyle: const TextStyle(color: AppColors.userTextMuted, fontSize: 11.5),
-        filled: true,
-        fillColor: AppColors.userCardSubtle,
-        contentPadding: const EdgeInsets.all(10),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: AppColors.userCardBorder)),
-        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: AppColors.userCardBorder)),
-        disabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: AppColors.userCardBorder)),
-      );
+    hintText: hint,
+    hintStyle: const TextStyle(color: AppColors.userTextMuted, fontSize: 11.5),
+    filled: true,
+    fillColor: AppColors.userCardSubtle,
+    contentPadding: const EdgeInsets.all(10),
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: const BorderSide(color: AppColors.userCardBorder),
+    ),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: const BorderSide(color: AppColors.userCardBorder),
+    ),
+    disabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: const BorderSide(color: AppColors.userCardBorder),
+    ),
+  );
 
   Widget _label(String teks, {double size = 12}) => Padding(
-        padding: const EdgeInsets.only(bottom: 4),
-        child: Text(teks, style: TextStyle(fontSize: size, fontWeight: FontWeight.bold, color: AppColors.userTextWhite)),
-      );
+    padding: const EdgeInsets.only(bottom: 4),
+    child: Text(
+      teks,
+      style: TextStyle(
+        fontSize: size,
+        fontWeight: FontWeight.bold,
+        color: AppColors.userTextWhite,
+      ),
+    ),
+  );
 
-  Widget _field(TextEditingController c, String hint, {int maxLines = 1}) => TextField(
+  Widget _field(TextEditingController c, String hint, {int maxLines = 1}) =>
+      TextField(
         controller: c,
         enabled: !_terkunci && !_mengirim,
         maxLines: maxLines,
@@ -620,58 +739,102 @@ class _IsiLogbookSheetState extends State<_IsiLogbookSheet> {
         decoration: _dekorasi(hint),
       );
 
-  Widget _banner(String teks, {Color warna = const Color(0xFFD97706), IconData icon = Icons.warning_amber_rounded}) => Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-          color: warna.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: warna.withValues(alpha: 0.3)),
+  Widget _banner(
+    String teks, {
+    Color warna = const Color(0xFFD97706),
+    IconData icon = Icons.warning_amber_rounded,
+  }) => Container(
+    margin: const EdgeInsets.only(bottom: 12),
+    padding: const EdgeInsets.all(10),
+    decoration: BoxDecoration(
+      color: warna.withValues(alpha: 0.1),
+      borderRadius: BorderRadius.circular(8),
+      border: Border.all(color: warna.withValues(alpha: 0.3)),
+    ),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 16, color: warna),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            teks,
+            style: TextStyle(fontSize: 11, color: warna, height: 1.3),
+          ),
         ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(icon, size: 16, color: warna),
-            const SizedBox(width: 8),
-            Expanded(child: Text(teks, style: TextStyle(fontSize: 11, color: warna, height: 1.3))),
-          ],
-        ),
-      );
+      ],
+    ),
+  );
 
-  Widget _kotakJam(String label, String? nilai, bool otomatis, VoidCallback onTap) => Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _kotakJam(
+    String label,
+    String? nilai,
+    bool otomatis,
+    VoidCallback onTap,
+  ) => Expanded(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(label, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: AppColors.userTextWhite), maxLines: 1, overflow: TextOverflow.ellipsis),
+            Expanded(
+              child: Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.userTextWhite,
                 ),
-                if (otomatis)
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
-                    decoration: BoxDecoration(color: const Color(0xFFE0F2FE), borderRadius: BorderRadius.circular(4)),
-                    child: const Text('🔒 Auto', style: TextStyle(fontSize: 9.5, color: Color(0xFF2563EB), fontWeight: FontWeight.bold)),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            InkWell(
-              onTap: otomatis || _terkunci ? null : onTap,
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                decoration: BoxDecoration(
-                  color: AppColors.userCardSubtle,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: AppColors.userCardBorder),
-                ),
-                child: Text('${nilai ?? '--:--'} WIB', style: TextStyle(fontSize: 12, color: otomatis ? AppColors.userTextMuted : AppColors.userTextWhite)),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
+            if (otomatis)
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 5,
+                  vertical: 1.5,
+                ),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE0F2FE),
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: const Text(
+                  '🔒 Auto',
+                  style: TextStyle(
+                    fontSize: 9.5,
+                    color: Color(0xFF2563EB),
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
           ],
         ),
-      );
+        const SizedBox(height: 4),
+        InkWell(
+          onTap: otomatis || _terkunci ? null : onTap,
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+            decoration: BoxDecoration(
+              color: AppColors.userCardSubtle,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: AppColors.userCardBorder),
+            ),
+            child: Text(
+              '${nilai ?? '--:--'} WIB',
+              style: TextStyle(
+                fontSize: 12,
+                color: otomatis
+                    ? AppColors.userTextMuted
+                    : AppColors.userTextWhite,
+              ),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 
   List<Widget> _bannerStatus() {
     final preset = _preset;
@@ -681,11 +844,21 @@ class _IsiLogbookSheetState extends State<_IsiLogbookSheet> {
 
     return [
       if (ada != null && !ada.bisaDiubah)
-        _banner('Logbook tanggal ini sudah berstatus "${ada.statusLabel}" dan tidak dapat diubah lagi.', warna: const Color(0xFF2563EB), icon: Icons.lock_outline_rounded),
+        _banner(
+          'Logbook tanggal ini sudah berstatus "${ada.statusLabel}" dan tidak dapat diubah lagi.',
+          warna: const Color(0xFF2563EB),
+          icon: Icons.lock_outline_rounded,
+        ),
       if (ada != null && ada.status == 'revision_required')
-        _banner('Pembimbing meminta revisi${(ada.catatanReview ?? '').isNotEmpty ? ': ${ada.catatanReview}' : '.'}'),
+        _banner(
+          'Pembimbing meminta revisi${(ada.catatanReview ?? '').isNotEmpty ? ': ${ada.catatanReview}' : '.'}',
+        ),
       if (ada != null && ada.status == 'draft')
-        _banner('Melanjutkan draft yang tersimpan untuk tanggal ini.', warna: AppColors.userLimeAccent, icon: Icons.bookmark_outline_rounded),
+        _banner(
+          'Melanjutkan draft yang tersimpan untuk tanggal ini.',
+          warna: AppColors.userLimeAccent,
+          icon: Icons.bookmark_outline_rounded,
+        ),
       if (preset.dariAbsensi)
         _banner(
           absen?.checkOutAt != null
@@ -695,15 +868,23 @@ class _IsiLogbookSheetState extends State<_IsiLogbookSheet> {
           icon: Icons.verified_outlined,
         )
       else
-        _banner('Tidak ada riwayat presensi tercatat pada tanggal ini. Jam kerja standar (${preset.jamMulai} - ${preset.jamSelesai} WIB) digunakan, dan dapat Anda sesuaikan.'),
+        _banner(
+          'Tidak ada riwayat presensi tercatat pada tanggal ini. Jam kerja standar (${preset.jamMulai} - ${preset.jamSelesai} WIB) digunakan, dan dapat Anda sesuaikan.',
+        ),
     ];
   }
 
   @override
   Widget build(BuildContext context) {
     final hariIni = Fmt.nowWib();
-    final tanggalAbsensi = _riwayatAbsensi.map((a) => a.tanggal).whereType<DateTime>().toList();
-    final pilihanAbsensi = tanggalAbsensi.any((t) => DateUtils.isSameDay(t, _tanggal)) ? _tanggal : null;
+    final tanggalAbsensi = _riwayatAbsensi
+        .map((a) => a.tanggal)
+        .whereType<DateTime>()
+        .toList();
+    final pilihanAbsensi =
+        tanggalAbsensi.any((t) => DateUtils.isSameDay(t, _tanggal))
+        ? _tanggal
+        : null;
     final dariAbsensi = _preset?.dariAbsensi ?? false;
     final selesaiOtomatis = dariAbsensi && _preset?.absensi?.checkOutAt != null;
 
@@ -718,29 +899,42 @@ class _IsiLogbookSheetState extends State<_IsiLogbookSheet> {
       ),
       child: Column(
         children: [
-          // Top handle
           Container(
             margin: const EdgeInsets.only(top: 10, bottom: 6),
             width: 36,
             height: 4,
-            decoration: BoxDecoration(color: AppColors.userCardBorder, borderRadius: BorderRadius.circular(2)),
+            decoration: BoxDecoration(
+              color: AppColors.userCardBorder,
+              borderRadius: BorderRadius.circular(2),
+            ),
           ),
 
-          // Header Modal: Icon notepad + Title + X (Gambar 10)
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
             child: Row(
               children: [
-                const Icon(Icons.edit_note_rounded, color: AppColors.userLimeAccent, size: 22),
+                const Icon(
+                  Icons.edit_note_rounded,
+                  color: AppColors.userLimeAccent,
+                  size: 22,
+                ),
                 const SizedBox(width: 8),
                 const Expanded(
                   child: Text(
                     'Isi Logbook Harian',
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.userTextWhite),
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.userTextWhite,
+                    ),
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close_rounded, color: AppColors.userTextMuted, size: 20),
+                  icon: const Icon(
+                    Icons.close_rounded,
+                    color: AppColors.userTextMuted,
+                    size: 20,
+                  ),
                   onPressed: () => Navigator.pop(context),
                 ),
               ],
@@ -752,7 +946,6 @@ class _IsiLogbookSheetState extends State<_IsiLogbookSheet> {
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                // 1. Box: Pilih dari Riwayat Absensi Anda (Gambar 10)
                 if (tanggalAbsensi.isNotEmpty) ...[
                   Container(
                     padding: const EdgeInsets.all(12),
@@ -766,12 +959,20 @@ class _IsiLogbookSheetState extends State<_IsiLogbookSheet> {
                       children: [
                         const Row(
                           children: [
-                            Icon(Icons.calendar_today_rounded, size: 14, color: AppColors.userLimeAccent),
+                            Icon(
+                              Icons.calendar_today_rounded,
+                              size: 14,
+                              color: AppColors.userLimeAccent,
+                            ),
                             SizedBox(width: 6),
                             Expanded(
                               child: Text(
                                 'Pilih dari Riwayat Absensi Anda:',
-                                style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.userTextWhite),
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.userTextWhite,
+                                ),
                               ),
                             ),
                           ],
@@ -787,28 +988,48 @@ class _IsiLogbookSheetState extends State<_IsiLogbookSheet> {
                           child: DropdownButtonHideUnderline(
                             child: DropdownButton<DateTime>(
                               value: pilihanAbsensi,
-                              hint: const Text('-- Pilih tanggal presensi --', style: TextStyle(fontSize: 12, color: AppColors.userTextMuted)),
+                              hint: const Text(
+                                '-- Pilih tanggal presensi --',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: AppColors.userTextMuted,
+                                ),
+                              ),
                               isExpanded: true,
                               dropdownColor: AppColors.userCardBg,
-                              icon: const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.userTextMuted),
-                              style: const TextStyle(fontSize: 12, color: AppColors.userTextWhite),
+                              icon: const Icon(
+                                Icons.keyboard_arrow_down_rounded,
+                                color: AppColors.userTextMuted,
+                              ),
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: AppColors.userTextWhite,
+                              ),
                               items: _riwayatAbsensi
                                   .where((a) => a.tanggal != null)
-                                  .map((a) => DropdownMenuItem(
-                                        value: a.tanggal,
-                                        child: Text(
-                                          '${Fmt.tanggalPendek(a.tanggal!)} (${Fmt.jam(a.checkInAt!)} - ${a.checkOutAt != null ? Fmt.jam(a.checkOutAt!) : '...'} WIB)',
-                                        ),
-                                      ))
+                                  .map(
+                                    (a) => DropdownMenuItem(
+                                      value: a.tanggal,
+                                      child: Text(
+                                        '${Fmt.tanggalPendek(a.tanggal!)} (${Fmt.jam(a.checkInAt!)} - ${a.checkOutAt != null ? Fmt.jam(a.checkOutAt!) : '...'} WIB)',
+                                      ),
+                                    ),
+                                  )
                                   .toList(),
-                              onChanged: _mengirim ? null : (val) => val != null ? _gantiTanggal(val) : null,
+                              onChanged: _mengirim
+                                  ? null
+                                  : (val) =>
+                                        val != null ? _gantiTanggal(val) : null,
                             ),
                           ),
                         ),
                         const SizedBox(height: 6),
                         const Text(
                           'Pilih tanggal untuk otomatis mengisi jam masuk dan jam pulang dari data presensi.',
-                          style: TextStyle(fontSize: 10.5, color: AppColors.userTextMuted),
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            color: AppColors.userTextMuted,
+                          ),
                         ),
                       ],
                     ),
@@ -816,7 +1037,6 @@ class _IsiLogbookSheetState extends State<_IsiLogbookSheet> {
                   const SizedBox(height: 14),
                 ],
 
-                // 2. Tanggal Kegiatan *
                 _label('Tanggal Kegiatan *', size: 11.5),
                 InkWell(
                   onTap: _mengirim
@@ -826,12 +1046,19 @@ class _IsiLogbookSheetState extends State<_IsiLogbookSheet> {
                             context: context,
                             initialDate: _tanggal,
                             firstDate: DateTime(hariIni.year - 1),
-                            lastDate: DateTime(hariIni.year, hariIni.month, hariIni.day),
+                            lastDate: DateTime(
+                              hariIni.year,
+                              hariIni.month,
+                              hariIni.day,
+                            ),
                           );
                           if (picked != null) _gantiTanggal(picked);
                         },
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 10,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.userCardSubtle,
                       borderRadius: BorderRadius.circular(8),
@@ -839,8 +1066,20 @@ class _IsiLogbookSheetState extends State<_IsiLogbookSheet> {
                     ),
                     child: Row(
                       children: [
-                        Expanded(child: Text(Fmt.tanggalPanjang(_tanggal), style: const TextStyle(fontSize: 12, color: AppColors.userTextWhite))),
-                        const Icon(Icons.calendar_today_rounded, size: 14, color: AppColors.userLimeAccent),
+                        Expanded(
+                          child: Text(
+                            Fmt.tanggalPanjang(_tanggal),
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: AppColors.userTextWhite,
+                            ),
+                          ),
+                        ),
+                        const Icon(
+                          Icons.calendar_today_rounded,
+                          size: 14,
+                          color: AppColors.userLimeAccent,
+                        ),
                       ],
                     ),
                   ),
@@ -850,17 +1089,29 @@ class _IsiLogbookSheetState extends State<_IsiLogbookSheet> {
                 if (_memuatPreset)
                   const Padding(
                     padding: EdgeInsets.only(bottom: 12),
-                    child: LinearProgressIndicator(color: AppColors.userLimeAccent, backgroundColor: AppColors.userCardBorder),
+                    child: LinearProgressIndicator(
+                      color: AppColors.userLimeAccent,
+                      backgroundColor: AppColors.userCardBorder,
+                    ),
                   )
                 else
                   ..._bannerStatus(),
 
-                // 3. Waktu Mulai & Waktu Selesai (🔒 Auto bila dari presensi)
                 Row(
                   children: [
-                    _kotakJam('Waktu Mulai *', _jamMulai, dariAbsensi, () => _pilihJam(true)),
+                    _kotakJam(
+                      'Waktu Mulai *',
+                      _jamMulai,
+                      dariAbsensi,
+                      () => _pilihJam(true),
+                    ),
                     const SizedBox(width: 10),
-                    _kotakJam('Waktu Selesai *', _jamSelesai, selesaiOtomatis, () => _pilihJam(false)),
+                    _kotakJam(
+                      'Waktu Selesai *',
+                      _jamSelesai,
+                      selesaiOtomatis,
+                      () => _pilihJam(false),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -869,17 +1120,22 @@ class _IsiLogbookSheetState extends State<_IsiLogbookSheet> {
                 _field(_judulCtrl, 'Contoh: Pemeliharaan Server'),
                 const SizedBox(height: 12),
 
-                // 4. Rincian Aktivitas Kegiatan * (min 15 karakter, sama dengan web)
                 _label('Rincian Aktivitas Kegiatan *'),
-                _field(_aktivitasCtrl, 'Jelaskan secara detail pekerjaan yang Anda lakukan hari ini...', maxLines: 3),
+                _field(
+                  _aktivitasCtrl,
+                  'Jelaskan secara detail pekerjaan yang Anda lakukan hari ini...',
+                  maxLines: 3,
+                ),
                 const SizedBox(height: 12),
 
-                // 5. Hasil Pekerjaan / Output (Gambar 11)
                 _label('Hasil Pekerjaan / Output'),
-                _field(_outputCtrl, 'Apa hasil nyata atau progress yang dicapai hari ini?', maxLines: 2),
+                _field(
+                  _outputCtrl,
+                  'Apa hasil nyata atau progress yang dicapai hari ini?',
+                  maxLines: 2,
+                ),
                 const SizedBox(height: 12),
 
-                // 6. Kendala & Solusi (Gambar 11)
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -888,7 +1144,11 @@ class _IsiLogbookSheetState extends State<_IsiLogbookSheet> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           _label('Kendala / Masalah yang Ditemui', size: 11),
-                          _field(_kendalaCtrl, 'Kendala teknis atau operasional jika ada...', maxLines: 2),
+                          _field(
+                            _kendalaCtrl,
+                            'Kendala teknis atau operasional jika ada...',
+                            maxLines: 2,
+                          ),
                         ],
                       ),
                     ),
@@ -898,7 +1158,11 @@ class _IsiLogbookSheetState extends State<_IsiLogbookSheet> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           _label('Solusi yang Diterapkan', size: 11),
-                          _field(_solusiCtrl, 'Langkah pemecahan masalah yang dilakukan...', maxLines: 2),
+                          _field(
+                            _solusiCtrl,
+                            'Langkah pemecahan masalah yang dilakukan...',
+                            maxLines: 2,
+                          ),
                         ],
                       ),
                     ),
@@ -906,12 +1170,13 @@ class _IsiLogbookSheetState extends State<_IsiLogbookSheet> {
                 ),
                 const SizedBox(height: 12),
 
-                // 7. Rencana Kegiatan Selanjutnya (Gambar 11)
                 _label('Rencana Kegiatan Selanjutnya'),
-                _field(_rencanaCtrl, 'Rencana aktivitas hari kerja berikutnya...'),
+                _field(
+                  _rencanaCtrl,
+                  'Rencana aktivitas hari kerja berikutnya...',
+                ),
                 const SizedBox(height: 12),
 
-                // 8. Lampiran Pendukung (Foto/PDF/DOCX) (Gambar 11)
                 _label('Lampiran Pendukung (Foto/PDF/DOCX)'),
                 InkWell(
                   onTap: _terkunci || _mengirim
@@ -922,7 +1187,9 @@ class _IsiLogbookSheetState extends State<_IsiLogbookSheet> {
                             maksByte: LogbookService.maksLampiranByte,
                             onError: (pesan) => setState(() => _error = pesan),
                           );
-                          if (dipilih != null) setState(() => _lampiran = dipilih);
+                          if (dipilih != null) {
+                            setState(() => _lampiran = dipilih);
+                          }
                         },
                   child: Container(
                     padding: const EdgeInsets.all(10),
@@ -934,40 +1201,74 @@ class _IsiLogbookSheetState extends State<_IsiLogbookSheet> {
                     child: Row(
                       children: [
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                          decoration: BoxDecoration(color: const Color(0xFFF1F5F9), borderRadius: BorderRadius.circular(6)),
-                          child: const Text('Pilih File', style: TextStyle(fontSize: 11, color: AppColors.userTextWhite)),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF1F5F9),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: const Text(
+                            'Pilih File',
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: AppColors.userTextWhite,
+                            ),
+                          ),
                         ),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
                             _lampiran != null
                                 ? '${_lampiran!.nama} (${_lampiran!.ukuranTeks})'
-                                : (_preset?.existing?.lampiranNama != null ? 'Tersimpan: ${_preset!.existing!.lampiranNama}' : 'Belum ada file'),
-                            style: TextStyle(fontSize: 11, color: _lampiran != null ? AppColors.userTextWhite : AppColors.userTextMuted),
+                                : (_preset?.existing?.lampiranNama != null
+                                      ? 'Tersimpan: ${_preset!.existing!.lampiranNama}'
+                                      : 'Belum ada file'),
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: _lampiran != null
+                                  ? AppColors.userTextWhite
+                                  : AppColors.userTextMuted,
+                            ),
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
                         if (_lampiran != null)
                           InkWell(
                             onTap: () => setState(() => _lampiran = null),
-                            child: const Icon(Icons.close_rounded, size: 16, color: AppColors.userTextMuted),
+                            child: const Icon(
+                              Icons.close_rounded,
+                              size: 16,
+                              color: AppColors.userTextMuted,
+                            ),
                           ),
                       ],
                     ),
                   ),
                 ),
                 const SizedBox(height: 4),
-                const Text('Maksimal 10 MB. Format: JPG, PNG, PDF, DOCX.', style: TextStyle(fontSize: 10, color: AppColors.userTextMuted)),
+                const Text(
+                  'Maksimal 10 MB. Format: JPG, PNG, PDF, DOCX.',
+                  style: TextStyle(
+                    fontSize: 10,
+                    color: AppColors.userTextMuted,
+                  ),
+                ),
                 if (_error != null) ...[
                   const SizedBox(height: 10),
-                  Text(_error!, style: const TextStyle(fontSize: 11.5, color: Color(0xFFDC2626))),
+                  Text(
+                    _error!,
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      color: Color(0xFFDC2626),
+                    ),
+                  ),
                 ],
               ],
             ),
           ),
 
-          // Footer Buttons: Batal, Simpan Draft, Kirim ke Pembimbing (Gambar 11)
           Container(
             padding: const EdgeInsets.all(14),
             decoration: const BoxDecoration(
@@ -983,35 +1284,70 @@ class _IsiLogbookSheetState extends State<_IsiLogbookSheet> {
                 children: [
                   TextButton(
                     onPressed: _mengirim ? null : () => Navigator.pop(context),
-                    child: const Text('Batal', style: TextStyle(color: AppColors.userTextMuted)),
+                    child: const Text(
+                      'Batal',
+                      style: TextStyle(color: AppColors.userTextMuted),
+                    ),
                   ),
-                  // Simpan Draft Button
                   OutlinedButton.icon(
-                    onPressed: _terkunci || _mengirim || _memuatPreset ? null : () => _kirim(false),
+                    onPressed: _terkunci || _mengirim || _memuatPreset
+                        ? null
+                        : () => _kirim(false),
                     icon: const Icon(Icons.bookmark_outline_rounded, size: 14),
-                    label: const Text('Simpan Draft', style: TextStyle(fontSize: 11.5)),
+                    label: const Text(
+                      'Simpan Draft',
+                      style: TextStyle(fontSize: 11.5),
+                    ),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: const Color(0xFFD97706),
                       disabledForegroundColor: AppColors.userTextMuted,
-                      side: BorderSide(color: _terkunci ? AppColors.userCardBorder : const Color(0xFFD97706)),
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      side: BorderSide(
+                        color: _terkunci
+                            ? AppColors.userCardBorder
+                            : const Color(0xFFD97706),
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 8,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
                     ),
                   ),
-                  // Kirim ke Pembimbing Button
                   ElevatedButton.icon(
-                    onPressed: _terkunci || _mengirim || _memuatPreset ? null : () => _kirim(true),
+                    onPressed: _terkunci || _mengirim || _memuatPreset
+                        ? null
+                        : () => _kirim(true),
                     icon: _mengirim
-                        ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                        ? const SizedBox(
+                            width: 14,
+                            height: 14,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
                         : const Icon(Icons.send_rounded, size: 14),
-                    label: const Text('Kirim ke Pembimbing', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11.5)),
+                    label: const Text(
+                      'Kirim ke Pembimbing',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 11.5,
+                      ),
+                    ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.userLimeAccent,
                       foregroundColor: Colors.white,
                       disabledBackgroundColor: AppColors.userCardSubtle,
                       disabledForegroundColor: AppColors.userTextMuted,
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
                     ),
                   ),
                 ],

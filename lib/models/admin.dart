@@ -1,9 +1,9 @@
 import 'akun.dart';
 import 'peserta.dart';
 
-// Model Portal Admin & Super Admin (respons /api/admin/* dan /api/superadmin/*).
+// Admin and Super Admin portal models (responses of /api/admin/* and /api/superadmin/*).
 
-/// Item dropdown referensi (divisi, jurusan, universitas, pembimbing).
+/// Reference dropdown item (division, major, university, supervisor).
 class ItemRef {
   final int id;
   final String nama;
@@ -11,17 +11,25 @@ class ItemRef {
 
   const ItemRef(this.id, this.nama, {this.aktif = true});
 
-  factory ItemRef.fromJson(Map<String, dynamic> j) =>
-      ItemRef(j['id'] as int, j['nama'] as String? ?? '-', aktif: j['is_active'] as bool? ?? true);
+  factory ItemRef.fromJson(Map<String, dynamic> j) => ItemRef(
+    j['id'] as int,
+    j['nama'] as String? ?? '-',
+    aktif: j['is_active'] as bool? ?? true,
+  );
 }
 
 List<T> daftar<T>(dynamic data, T Function(Map<String, dynamic>) f) =>
     ((data as List?) ?? []).map((e) => f(e as Map<String, dynamic>)).toList();
 
-List<Opsi> daftarOpsi(dynamic data) =>
-    daftar(data, (o) => Opsi(o['value'].toString(), o['label'] as String? ?? o['value'].toString()));
+List<Opsi> daftarOpsi(dynamic data) => daftar(
+  data,
+  (o) => Opsi(
+    o['value'].toString(),
+    o['label'] as String? ?? o['value'].toString(),
+  ),
+);
 
-/// Pengajuan magang (baris "Data Mahasiswa" admin).
+/// Internship application, as listed on the admin "Data Mahasiswa" page.
 class Pengajuan {
   final int id;
   final Mahasiswa? mahasiswa;
@@ -67,25 +75,28 @@ class Pengajuan {
   bool get suratTerkirim => suratBalasanUrl != null;
 
   factory Pengajuan.fromJson(Map<String, dynamic> j) => Pengajuan(
-        id: j['id'] as int,
-        mahasiswa: j['mahasiswa'] is Map<String, dynamic> ? Mahasiswa.fromJson(j['mahasiswa'] as Map<String, dynamic>) : null,
-        divisiId: j['divisi_id'] as int?,
-        divisi: j['divisi'] as String?,
-        pembimbingId: j['pembimbing_id'] as int?,
-        namaPembimbing: j['nama_pembimbing'] as String?,
-        mulai: parseTanggal(j['tanggal_mulai']),
-        selesai: parseTanggal(j['tanggal_selesai']),
-        status: j['status'] as String? ?? '-',
-        suratPermohonanUrl: j['surat_permohonan_url'] as String?,
-        proposalUrl: j['proposal_url'] as String?,
-        cvUrl: j['cv_url'] as String?,
-        suratBalasanUrl: j['surat_balasan_url'] as String?,
-        catatanAdmin: j['catatan_admin'] as String?,
-        alasanPenolakan: j['alasan_penolakan'] as String?,
-        diverifikasiPada: parseWaktu(j['verified_at']),
-        diverifikasiOleh: (j['verified_by'] as Map<String, dynamic>?)?['nama_lengkap'] as String?,
-        dibuat: parseWaktu(j['created_at']),
-      );
+    id: j['id'] as int,
+    mahasiswa: j['mahasiswa'] is Map<String, dynamic>
+        ? Mahasiswa.fromJson(j['mahasiswa'] as Map<String, dynamic>)
+        : null,
+    divisiId: j['divisi_id'] as int?,
+    divisi: j['divisi'] as String?,
+    pembimbingId: j['pembimbing_id'] as int?,
+    namaPembimbing: j['nama_pembimbing'] as String?,
+    mulai: parseTanggal(j['tanggal_mulai']),
+    selesai: parseTanggal(j['tanggal_selesai']),
+    status: j['status'] as String? ?? '-',
+    suratPermohonanUrl: j['surat_permohonan_url'] as String?,
+    proposalUrl: j['proposal_url'] as String?,
+    cvUrl: j['cv_url'] as String?,
+    suratBalasanUrl: j['surat_balasan_url'] as String?,
+    catatanAdmin: j['catatan_admin'] as String?,
+    alasanPenolakan: j['alasan_penolakan'] as String?,
+    diverifikasiPada: parseWaktu(j['verified_at']),
+    diverifikasiOleh:
+        (j['verified_by'] as Map<String, dynamic>?)?['nama_lengkap'] as String?,
+    dibuat: parseWaktu(j['created_at']),
+  );
 }
 
 class DashboardAdmin {
@@ -94,7 +105,12 @@ class DashboardAdmin {
   final List<(String, int)> chartUniversitas;
   final List<Pengajuan> terbaru;
 
-  DashboardAdmin({required this.ringkasan, required this.chartDivisi, required this.chartUniversitas, required this.terbaru});
+  DashboardAdmin({
+    required this.ringkasan,
+    required this.chartDivisi,
+    required this.chartUniversitas,
+    required this.terbaru,
+  });
 
   int angka(String kunci) => ringkasan[kunci] ?? 0;
 }
@@ -119,17 +135,26 @@ class ReferensiAdmin {
   });
 
   factory ReferensiAdmin.fromJson(Map<String, dynamic> d) => ReferensiAdmin(
-        divisi: daftar(d['divisi'], ItemRef.fromJson),
-        jurusan: daftar(d['jurusan'], ItemRef.fromJson),
-        universitas: daftar(d['universitas'], ItemRef.fromJson),
-        pembimbing: daftar(d['pembimbing'], ItemRef.fromJson),
-        mahasiswa: daftar(d['mahasiswa'], (m) => MhsRingkas(id: m['id'] as int, nim: m['nim'] as String? ?? '', nama: m['nama_lengkap'] as String? ?? '')),
-        statusPengajuan: ((d['status_pengajuan'] ?? d['status_magang']) as List? ?? []).cast<String>(),
-        kategoriInformasi: daftarOpsi(d['information_categories']),
-      );
+    divisi: daftar(d['divisi'], ItemRef.fromJson),
+    jurusan: daftar(d['jurusan'], ItemRef.fromJson),
+    universitas: daftar(d['universitas'], ItemRef.fromJson),
+    pembimbing: daftar(d['pembimbing'], ItemRef.fromJson),
+    mahasiswa: daftar(
+      d['mahasiswa'],
+      (m) => MhsRingkas(
+        id: m['id'] as int,
+        nim: m['nim'] as String? ?? '',
+        nama: m['nama_lengkap'] as String? ?? '',
+      ),
+    ),
+    statusPengajuan:
+        ((d['status_pengajuan'] ?? d['status_magang']) as List? ?? [])
+            .cast<String>(),
+    kategoriInformasi: daftarOpsi(d['information_categories']),
+  );
 }
 
-/// Baris halaman Sertifikat (mahasiswa yang sudah selesai magang).
+/// Certificate page row: a student who has completed the internship.
 class SertifikatMhs {
   final Mahasiswa mahasiswa;
   final String? laporanUrl;
@@ -191,17 +216,17 @@ class Faq {
   });
 
   factory Faq.fromJson(Map<String, dynamic> j) => Faq(
-        id: j['id'] as int,
-        kode: j['kode'] as String? ?? '',
-        pertanyaan: j['pertanyaan'] as String? ?? '',
-        jawaban: j['jawaban'] as String? ?? '',
-        kategori: j['kategori'] as String? ?? 'Umum',
-        roleAccess: j['role_access'] as String? ?? 'all',
-        roleLabel: j['role_label'] as String?,
-        urutan: (j['urutan'] as num?)?.toInt() ?? 0,
-        aktif: j['is_active'] as bool? ?? true,
-        klik: (j['click_count'] as num?)?.toInt() ?? 0,
-      );
+    id: j['id'] as int,
+    kode: j['kode'] as String? ?? '',
+    pertanyaan: j['pertanyaan'] as String? ?? '',
+    jawaban: j['jawaban'] as String? ?? '',
+    kategori: j['kategori'] as String? ?? 'Umum',
+    roleAccess: j['role_access'] as String? ?? 'all',
+    roleLabel: j['role_label'] as String?,
+    urutan: (j['urutan'] as num?)?.toInt() ?? 0,
+    aktif: j['is_active'] as bool? ?? true,
+    klik: (j['click_count'] as num?)?.toInt() ?? 0,
+  );
 }
 
 class LogChatbot {
@@ -213,20 +238,28 @@ class LogChatbot {
   final String? ip;
   final DateTime? waktu;
 
-  LogChatbot({required this.id, required this.pertanyaan, this.kodeFaq, this.namaUser, required this.userType, this.ip, this.waktu});
+  LogChatbot({
+    required this.id,
+    required this.pertanyaan,
+    this.kodeFaq,
+    this.namaUser,
+    required this.userType,
+    this.ip,
+    this.waktu,
+  });
 
   factory LogChatbot.fromJson(Map<String, dynamic> j) => LogChatbot(
-        id: j['id'] as int,
-        pertanyaan: j['pertanyaan'] as String? ?? '',
-        kodeFaq: j['kode_faq'] as String?,
-        namaUser: (j['user'] as Map<String, dynamic>?)?['nama_lengkap'] as String?,
-        userType: j['user_type'] as String? ?? 'guest',
-        ip: j['ip_address'] as String?,
-        waktu: parseWaktu(j['created_at']),
-      );
+    id: j['id'] as int,
+    pertanyaan: j['pertanyaan'] as String? ?? '',
+    kodeFaq: j['kode_faq'] as String?,
+    namaUser: (j['user'] as Map<String, dynamic>?)?['nama_lengkap'] as String?,
+    userType: j['user_type'] as String? ?? 'guest',
+    ip: j['ip_address'] as String?,
+    waktu: parseWaktu(j['created_at']),
+  );
 }
 
-/// Akun sistem (kelola akun Super Admin).
+/// System account managed by the Super Admin.
 class AkunSistem {
   final int id;
   final String nama;
@@ -261,24 +294,25 @@ class AkunSistem {
   });
 
   factory AkunSistem.fromJson(Map<String, dynamic> j) => AkunSistem(
-        id: j['id'] as int,
-        nama: j['nama_lengkap'] as String? ?? '',
-        username: j['username'] as String? ?? '',
-        email: j['email'] as String? ?? '',
-        phone: j['phone'] as String?,
-        role: j['role'] as String? ?? '',
-        divisiId: j['id_divisi'] as int?,
-        divisi: j['divisi'] as String?,
-        mahasiswaId: j['id_mhs'] as int?,
-        namaMahasiswa: (j['mahasiswa'] as Map<String, dynamic>?)?['nama_lengkap'] as String?,
-        aktif: j['is_active'] as bool? ?? true,
-        loginTerakhir: parseWaktu(j['last_login_at']),
-        dibuat: parseWaktu(j['created_at']),
-        raw: j,
-      );
+    id: j['id'] as int,
+    nama: j['nama_lengkap'] as String? ?? '',
+    username: j['username'] as String? ?? '',
+    email: j['email'] as String? ?? '',
+    phone: j['phone'] as String?,
+    role: j['role'] as String? ?? '',
+    divisiId: j['id_divisi'] as int?,
+    divisi: j['divisi'] as String?,
+    mahasiswaId: j['id_mhs'] as int?,
+    namaMahasiswa:
+        (j['mahasiswa'] as Map<String, dynamic>?)?['nama_lengkap'] as String?,
+    aktif: j['is_active'] as bool? ?? true,
+    loginTerakhir: parseWaktu(j['last_login_at']),
+    dibuat: parseWaktu(j['created_at']),
+    raw: j,
+  );
 }
 
-/// Peserta magang versi Super Admin (+ status akun portal).
+/// Intern as seen by the Super Admin, including the portal account status.
 class PesertaSA {
   final Mahasiswa mahasiswa;
   final int? universitasId;
@@ -333,13 +367,13 @@ class PembimbingSA {
   });
 
   factory PembimbingSA.fromJson(Map<String, dynamic> j) => PembimbingSA(
-        akun: AkunSistem.fromJson(j),
-        totalMahasiswa: (j['total_mahasiswa'] as num?)?.toInt() ?? 0,
-        sedangMagang: (j['sedang_magang'] as num?)?.toInt() ?? 0,
-        akanMagang: (j['akan_magang'] as num?)?.toInt() ?? 0,
-        selesaiMagang: (j['selesai_magang'] as num?)?.toInt() ?? 0,
-        bimbingan: daftar(j['bimbingan'], Pengajuan.fromJson),
-      );
+    akun: AkunSistem.fromJson(j),
+    totalMahasiswa: (j['total_mahasiswa'] as num?)?.toInt() ?? 0,
+    sedangMagang: (j['sedang_magang'] as num?)?.toInt() ?? 0,
+    akanMagang: (j['akan_magang'] as num?)?.toInt() ?? 0,
+    selesaiMagang: (j['selesai_magang'] as num?)?.toInt() ?? 0,
+    bimbingan: daftar(j['bimbingan'], Pengajuan.fromJson),
+  );
 }
 
 class ProfilAdmin {
@@ -351,15 +385,23 @@ class ProfilAdmin {
   final String role;
   final DateTime? loginTerakhir;
 
-  ProfilAdmin({required this.id, required this.nama, required this.username, required this.email, this.phone, required this.role, this.loginTerakhir});
+  ProfilAdmin({
+    required this.id,
+    required this.nama,
+    required this.username,
+    required this.email,
+    this.phone,
+    required this.role,
+    this.loginTerakhir,
+  });
 
   factory ProfilAdmin.fromJson(Map<String, dynamic> j) => ProfilAdmin(
-        id: j['id'] as int,
-        nama: j['nama_lengkap'] as String? ?? '',
-        username: j['username'] as String? ?? '',
-        email: j['email'] as String? ?? '',
-        phone: j['phone'] as String?,
-        role: j['role'] as String? ?? '',
-        loginTerakhir: parseWaktu(j['last_login_at']),
-      );
+    id: j['id'] as int,
+    nama: j['nama_lengkap'] as String? ?? '',
+    username: j['username'] as String? ?? '',
+    email: j['email'] as String? ?? '',
+    phone: j['phone'] as String?,
+    role: j['role'] as String? ?? '',
+    loginTerakhir: parseWaktu(j['last_login_at']),
+  );
 }

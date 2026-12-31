@@ -11,10 +11,7 @@ import '../admin/admin_common.dart';
 class DetailPesertaPage extends StatefulWidget {
   final Map<String, dynamic> peserta;
 
-  const DetailPesertaPage({
-    super.key,
-    required this.peserta,
-  });
+  const DetailPesertaPage({super.key, required this.peserta});
 
   @override
   State<DetailPesertaPage> createState() => _DetailPesertaPageState();
@@ -28,19 +25,28 @@ class _DetailPesertaPageState extends State<DetailPesertaPage> {
   void initState() {
     super.initState();
     _pesertaData = Map<String, dynamic>.from(widget.peserta);
-    _passwordCtrl = TextEditingController(text: _pesertaData['passwordAwal'] ?? 'mhs123');
+    _passwordCtrl = TextEditingController(
+      text: _pesertaData['passwordAwal'] ?? 'mhs123',
+    );
     _muat();
   }
 
   Map<String, dynamic>? _pengajuan;
 
-  /// Data terbaru peserta + berkas pengajuan dari API
+  /// Loads the latest participant data and application files from the API.
   Future<void> _muat() async {
     try {
-      final d = await SuperAdminService.detailPeserta(_pesertaData['id'] as int);
+      final d = await SuperAdminService.detailPeserta(
+        _pesertaData['id'] as int,
+      );
       if (!mounted) return;
       setState(() {
-        _pesertaData = {..._pesertaData, ...AdminUi.mapPeserta(PesertaSA.fromJson(d)), 'nipPembimbing': '-', 'emailPembimbing': '-'};
+        _pesertaData = {
+          ..._pesertaData,
+          ...AdminUi.mapPeserta(PesertaSA.fromJson(d)),
+          'nipPembimbing': '-',
+          'emailPembimbing': '-',
+        };
         _pengajuan = d['pengajuan'] as Map<String, dynamic>?;
       });
     } on ApiException catch (e) {
@@ -50,9 +56,21 @@ class _DetailPesertaPageState extends State<DetailPesertaPage> {
 
   Future<void> _aksiAkun() async {
     if (_pesertaData['punyaAkun'] != true) {
-      final ok = await AdminUi.konfirmasi(context, judul: 'Buat Akun Portal?', isi: 'Buat akun portal untuk ${_pesertaData['nama']} (username NIM, password awal mhs123)?', tombol: 'Buat Akun', warna: AppColors.adminCyan);
+      final ok = await AdminUi.konfirmasi(
+        context,
+        judul: 'Buat Akun Portal?',
+        isi:
+            'Buat akun portal untuk ${_pesertaData['nama']} (username NIM, password awal mhs123)?',
+        tombol: 'Buat Akun',
+        warna: AppColors.adminCyan,
+      );
       if (!ok || !mounted) return;
-      if (await AdminUi.jalankan(context, () => SuperAdminService.buatAkunPeserta(_pesertaData['id'] as int))) _muat();
+      if (await AdminUi.jalankan(
+        context,
+        () => SuperAdminService.buatAkunPeserta(_pesertaData['id'] as int),
+      )) {
+        _muat();
+      }
       return;
     }
     PesertaMagangWidgets.showResetPasswordDialog(
@@ -63,7 +81,14 @@ class _DetailPesertaPageState extends State<DetailPesertaPage> {
           AdminUi.pesan(context, 'Password minimal 6 karakter.', error: true);
           return;
         }
-        if (await AdminUi.jalankan(context, () => SuperAdminService.resetPasswordPeserta(_pesertaData['id'] as int, password: newPass)) && mounted) {
+        if (await AdminUi.jalankan(
+              context,
+              () => SuperAdminService.resetPasswordPeserta(
+                _pesertaData['id'] as int,
+                password: newPass,
+              ),
+            ) &&
+            mounted) {
           setState(() => _passwordCtrl.text = newPass);
         }
       },
@@ -79,9 +104,7 @@ class _DetailPesertaPageState extends State<DetailPesertaPage> {
   Future<void> _bukaEditPeserta() async {
     final updated = await Navigator.push<Map<String, dynamic>>(
       context,
-      MaterialPageRoute(
-        builder: (_) => EditPesertaPage(peserta: _pesertaData),
-      ),
+      MaterialPageRoute(builder: (_) => EditPesertaPage(peserta: _pesertaData)),
     );
 
     if (updated != null) _muat();
@@ -92,7 +115,6 @@ class _DetailPesertaPageState extends State<DetailPesertaPage> {
     return Scaffold(
       backgroundColor: AppColors.scaffoldBackground,
 
-      // AppBar Mobile
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
@@ -102,17 +124,9 @@ class _DetailPesertaPageState extends State<DetailPesertaPage> {
         ),
         title: Row(
           children: [
-            Image.asset(
-              'assets/logo-pln.png',
-              height: 24,
-              fit: BoxFit.contain,
-            ),
+            Image.asset('assets/logo-pln.png', height: 24, fit: BoxFit.contain),
             const SizedBox(width: 8),
-            Container(
-              height: 18,
-              width: 1,
-              color: const Color(0xFFCBD5E1),
-            ),
+            Container(height: 18, width: 1, color: const Color(0xFFCBD5E1)),
             const SizedBox(width: 8),
             const Expanded(
               child: Column(
@@ -141,26 +155,21 @@ class _DetailPesertaPageState extends State<DetailPesertaPage> {
         ),
       ),
 
-      // Konten Detail Scrollable
       body: SingleChildScrollView(
         physics: const BouncingScrollPhysics(),
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // 1. Kartu Profil Mahasiswa Utama
             DetailPesertaWidgets.buildProfileCard(_pesertaData),
             const SizedBox(height: 14),
 
-            // 2. Kartu Informasi Kontak & Pribadi
             DetailPesertaWidgets.buildContactInfoCard(_pesertaData),
             const SizedBox(height: 14),
 
-            // 3. Kartu Penempatan & Pembimbing
             DetailPesertaWidgets.buildPlacementCard(_pesertaData),
             const SizedBox(height: 14),
 
-            // 4. Kartu Akun Portal Peserta
             DetailPesertaWidgets.buildPortalAccountCard(
               peserta: _pesertaData,
               passwordCtrl: _passwordCtrl,
@@ -168,7 +177,6 @@ class _DetailPesertaPageState extends State<DetailPesertaPage> {
             ),
             const SizedBox(height: 14),
 
-            // 5. Kartu Dokumen Persyaratan
             DetailPesertaWidgets.buildDocumentsCard(
               cvUrl: _pengajuan?['cv_url'],
               proposalUrl: _pengajuan?['proposal_url'],
@@ -177,7 +185,6 @@ class _DetailPesertaPageState extends State<DetailPesertaPage> {
             ),
             const SizedBox(height: 24),
 
-            // 6. Tombol Aksi Bawah: Kembali & Edit Data Peserta
             Row(
               children: [
                 Expanded(
@@ -187,7 +194,9 @@ class _DetailPesertaPageState extends State<DetailPesertaPage> {
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       side: const BorderSide(color: AppColors.cardBorder),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
                       backgroundColor: Colors.white,
                     ),
                     child: const Text(
@@ -204,7 +213,11 @@ class _DetailPesertaPageState extends State<DetailPesertaPage> {
                   flex: 2,
                   child: ElevatedButton.icon(
                     onPressed: _bukaEditPeserta,
-                    icon: const Icon(Icons.edit_outlined, size: 18, color: Colors.white),
+                    icon: const Icon(
+                      Icons.edit_outlined,
+                      size: 18,
+                      color: Colors.white,
+                    ),
                     label: const Text(
                       'Edit Data Peserta',
                       style: TextStyle(
@@ -215,7 +228,9 @@ class _DetailPesertaPageState extends State<DetailPesertaPage> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.adminCyan,
                       padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
                     ),
                   ),
                 ),
@@ -228,4 +243,3 @@ class _DetailPesertaPageState extends State<DetailPesertaPage> {
     );
   }
 }
-

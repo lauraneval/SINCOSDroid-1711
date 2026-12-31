@@ -8,7 +8,7 @@ import 'admin_common.dart';
 import 'admin_dashboard_widgets.dart';
 import 'aduan_masalah_widgets.dart';
 
-/// Penanganan aduan seluruh mahasiswa (API /admin/aduan): tanggapan, status, catatan internal.
+/// Complaint handling for all students (/admin/aduan): responses, status and internal notes.
 class AduanMasalahPage extends StatefulWidget {
   const AduanMasalahPage({super.key});
 
@@ -39,7 +39,7 @@ class _AduanMasalahPageState extends State<AduanMasalahPage> {
     'Sedang': 'medium',
     'Rendah': 'low',
   };
-  // Pilihan status tanggapan (sama dengan form tanggapan web)
+  // Response statuses, same as the web response form.
   static const Map<String, String> _statusTanggapan = {
     'in_progress': 'Sedang Ditangani',
     'waiting_for_participant': 'Menunggu Respon Peserta',
@@ -63,14 +63,14 @@ class _AduanMasalahPageState extends State<AduanMasalahPage> {
     _muat();
   }
 
-  /// Status API → label kartu (warna kartu teman: Baru / Sedang Ditangani / selain itu hijau)
+  /// Maps an API status to the card label (New / In progress / resolved).
   static String _label(String s) => switch (s) {
-        'submitted' || 'verified' => 'Baru',
-        'in_progress' || 'waiting_for_participant' => 'Sedang Ditangani',
-        'resolved' || 'closed' => 'Selesai',
-        'rejected' => 'Ditolak',
-        _ => s,
-      };
+    'submitted' || 'verified' => 'Baru',
+    'in_progress' || 'waiting_for_participant' => 'Sedang Ditangani',
+    'resolved' || 'closed' => 'Selesai',
+    'rejected' => 'Ditolak',
+    _ => s,
+  };
 
   Map<String, dynamic> _baris(Aduan a) {
     final publik = a.balasan.where((b) => !b.catatanInternal).toList();
@@ -132,7 +132,7 @@ class _AduanMasalahPageState extends State<AduanMasalahPage> {
   void _confirmLogout() => AdminUi.keluar(context);
 
   Future<void> _bukaModalTindakLanjut(Map<String, dynamic> item) async {
-    // Riwayat tanggapan lengkap (termasuk catatan internal) dari detail aduan
+    // Full response history, including internal notes, from the complaint detail.
     Aduan? detail;
     try {
       detail = await PembimbingService.detailAduan(item['id'] as int);
@@ -142,8 +142,14 @@ class _AduanMasalahPageState extends State<AduanMasalahPage> {
     }
     if (!mounted) return;
 
-    final selesai = ['resolved', 'closed', 'rejected'].contains(item['statusKey']);
-    String currentStatus = _statusTanggapan.containsKey(item['statusKey']) ? item['statusKey'] : 'in_progress';
+    final selesai = [
+      'resolved',
+      'closed',
+      'rejected',
+    ].contains(item['statusKey']);
+    String currentStatus = _statusTanggapan.containsKey(item['statusKey'])
+        ? item['statusKey']
+        : 'in_progress';
     bool internal = false;
     bool mengirim = false;
     final tanggapanCtrl = TextEditingController();
@@ -170,99 +176,175 @@ class _AduanMasalahPageState extends State<AduanMasalahPage> {
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.handyman_outlined, color: AppColors.adminCyan),
+                    const Icon(
+                      Icons.handyman_outlined,
+                      color: AppColors.adminCyan,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         'Tindak Lanjut: ${item['noAduan']}',
-                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 12),
-                Text('Pelapor: ${item['nama']} (${item['nim']}) · Kategori: ${item['kategori']}'),
+                Text(
+                  'Pelapor: ${item['nama']} (${item['nim']}) · Kategori: ${item['kategori']}',
+                ),
                 const SizedBox(height: 4),
-                Text('Judul: ${item['judul']}', style: const TextStyle(fontWeight: FontWeight.bold)),
-                Text('Status saat ini: ${item['statusLabel']} · Prioritas: ${item['prioritas']}', style: const TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+                Text(
+                  'Judul: ${item['judul']}',
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+                Text(
+                  'Status saat ini: ${item['statusLabel']} · Prioritas: ${item['prioritas']}',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: Color(0xFF64748B),
+                  ),
+                ),
                 if (item['buktiUrl'] != null)
                   TextButton.icon(
                     onPressed: () => AdminUi.bukaUrl(context, item['buktiUrl']),
                     icon: const Icon(Icons.attach_file_rounded, size: 16),
                     label: const Text('Lihat Lampiran Aduan'),
-                    style: TextButton.styleFrom(foregroundColor: AppColors.adminCyan, padding: EdgeInsets.zero),
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppColors.adminCyan,
+                      padding: EdgeInsets.zero,
+                    ),
                   ),
                 const SizedBox(height: 10),
 
-                // Riwayat tanggapan
-                const Text('Riwayat Tanggapan', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                const Text(
+                  'Riwayat Tanggapan',
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                ),
                 const SizedBox(height: 6),
                 if (riwayat.isEmpty)
-                  const Text('Belum ada tanggapan.', style: TextStyle(fontSize: 12, color: Color(0xFF94A3B8)))
+                  const Text(
+                    'Belum ada tanggapan.',
+                    style: TextStyle(fontSize: 12, color: Color(0xFF94A3B8)),
+                  )
                 else
-                  ...riwayat.map((b) => Container(
-                        width: double.infinity,
-                        margin: const EdgeInsets.only(bottom: 6),
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: b.catatanInternal ? const Color(0xFFFFFBEB) : const Color(0xFFF8FAFC),
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: b.catatanInternal ? const Color(0xFFFDE68A) : const Color(0xFFE2E8F0)),
+                  ...riwayat.map(
+                    (b) => Container(
+                      width: double.infinity,
+                      margin: const EdgeInsets.only(bottom: 6),
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: b.catatanInternal
+                            ? const Color(0xFFFFFBEB)
+                            : const Color(0xFFF8FAFC),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: b.catatanInternal
+                              ? const Color(0xFFFDE68A)
+                              : const Color(0xFFE2E8F0),
                         ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              '${b.penulis}${b.rolePenulis != null ? ' (${b.rolePenulis})' : ''}${b.catatanInternal ? ' • Catatan Internal' : ''}',
-                              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF475569)),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${b.penulis}${b.rolePenulis != null ? ' (${b.rolePenulis})' : ''}${b.catatanInternal ? ' • Catatan Internal' : ''}',
+                            style: const TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF475569),
                             ),
-                            if (b.waktu != null)
-                              Text('${Fmt.tanggalPendek(b.waktu!)} ${Fmt.jam(b.waktu!)} WIB', style: const TextStyle(fontSize: 10.5, color: Color(0xFF94A3B8))),
-                            const SizedBox(height: 3),
-                            Text(b.pesan, style: const TextStyle(fontSize: 12, color: Color(0xFF1E293B))),
-                          ],
-                        ),
-                      )),
+                          ),
+                          if (b.waktu != null)
+                            Text(
+                              '${Fmt.tanggalPendek(b.waktu!)} ${Fmt.jam(b.waktu!)} WIB',
+                              style: const TextStyle(
+                                fontSize: 10.5,
+                                color: Color(0xFF94A3B8),
+                              ),
+                            ),
+                          const SizedBox(height: 3),
+                          Text(
+                            b.pesan,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: Color(0xFF1E293B),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 const SizedBox(height: 12),
 
                 if (selesai)
-                  Text('Aduan sudah berstatus ${item['statusLabel']} dan tidak dapat ditanggapi lagi.', style: const TextStyle(fontSize: 12.5, color: Color(0xFF475569)))
+                  Text(
+                    'Aduan sudah berstatus ${item['statusLabel']} dan tidak dapat ditanggapi lagi.',
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      color: Color(0xFF475569),
+                    ),
+                  )
                 else ...[
-                  const Text('Status Penanganan', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                  const Text(
+                    'Status Penanganan',
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                  ),
                   const SizedBox(height: 6),
                   DropdownButtonFormField<String>(
                     initialValue: currentStatus,
                     isExpanded: true,
                     decoration: const InputDecoration(
-                      contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      contentPadding: EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
                       border: OutlineInputBorder(),
                     ),
-                    items: _statusTanggapan.entries.map((s) => DropdownMenuItem(value: s.key, child: Text(s.value))).toList(),
+                    items: _statusTanggapan.entries
+                        .map(
+                          (s) => DropdownMenuItem(
+                            value: s.key,
+                            child: Text(s.value),
+                          ),
+                        )
+                        .toList(),
                     onChanged: (val) {
                       if (val != null) setModalState(() => currentStatus = val);
                     },
                   ),
                   const SizedBox(height: 12),
 
-                  const Text('Tanggapan Resmi / Catatan Solusi', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                  const Text(
+                    'Tanggapan Resmi / Catatan Solusi',
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                  ),
                   const SizedBox(height: 6),
                   TextField(
                     controller: tanggapanCtrl,
                     maxLines: 3,
                     style: const TextStyle(fontSize: 13),
                     decoration: const InputDecoration(
-                      hintText: 'Tuliskan tindakan perbaikan atau tindak lanjut yang telah dilakukan...',
+                      hintText:
+                          'Tuliskan tindakan perbaikan atau tindak lanjut yang telah dilakukan...',
                       border: OutlineInputBorder(),
                     ),
                   ),
                   CheckboxListTile(
                     value: internal,
-                    onChanged: (v) => setModalState(() => internal = v ?? false),
+                    onChanged: (v) =>
+                        setModalState(() => internal = v ?? false),
                     contentPadding: EdgeInsets.zero,
                     dense: true,
                     controlAffinity: ListTileControlAffinity.leading,
                     activeColor: AppColors.adminCyan,
-                    title: const Text('Catatan internal (tidak terlihat oleh peserta)', style: TextStyle(fontSize: 12.5)),
+                    title: const Text(
+                      'Catatan internal (tidak terlihat oleh peserta)',
+                      style: TextStyle(fontSize: 12.5),
+                    ),
                   ),
                   const SizedBox(height: 8),
 
@@ -273,25 +355,54 @@ class _AduanMasalahPageState extends State<AduanMasalahPage> {
                           ? null
                           : () async {
                               if (tanggapanCtrl.text.trim().isEmpty) {
-                                AdminUi.pesan(this.context, 'Tanggapan wajib diisi.', error: true);
+                                AdminUi.pesan(
+                                  this.context,
+                                  'Tanggapan wajib diisi.',
+                                  error: true,
+                                );
                                 return;
                               }
                               setModalState(() => mengirim = true);
                               try {
-                                final (_, msg) = await PembimbingService.balasAduan(item['id'] as int, pesan: tanggapanCtrl.text, status: currentStatus, internal: internal);
+                                final (
+                                  _,
+                                  msg,
+                                ) = await PembimbingService.balasAduan(
+                                  item['id'] as int,
+                                  pesan: tanggapanCtrl.text,
+                                  status: currentStatus,
+                                  internal: internal,
+                                );
                                 if (ctx.mounted) Navigator.pop(ctx);
                                 if (!mounted) return;
                                 AdminUi.pesan(this.context, msg);
                                 _muat();
                               } on ApiException catch (e) {
-                                if (ctx.mounted) setModalState(() => mengirim = false);
-                                if (mounted) AdminUi.pesan(this.context, e.message, error: true);
+                                if (ctx.mounted) {
+                                  setModalState(() => mengirim = false);
+                                }
+                                if (mounted) {
+                                  AdminUi.pesan(
+                                    this.context,
+                                    e.message,
+                                    error: true,
+                                  );
+                                }
                               }
                             },
                       icon: mengirim
-                          ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
                           : const Icon(Icons.check, size: 16),
-                      label: Text(mengirim ? 'Mengirim...' : 'Simpan Tindak Lanjut'),
+                      label: Text(
+                        mengirim ? 'Mengirim...' : 'Simpan Tindak Lanjut',
+                      ),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.adminCyan,
                         foregroundColor: Colors.white,
@@ -315,21 +426,23 @@ class _AduanMasalahPageState extends State<AduanMasalahPage> {
     return Scaffold(
       key: _scaffoldKey,
       backgroundColor: AppColors.scaffoldBackground,
-      endDrawer: AdminDashboardWidgets.buildDrawer(context, currentRoute: 'aduan'),
+      endDrawer: AdminDashboardWidgets.buildDrawer(
+        context,
+        currentRoute: 'aduan',
+      ),
       body: Column(
         children: [
-          // 1. TOPBAR DENGAN LOGO PLN INDONESIA POWER
           AdminDashboardWidgets.buildHeader(
             context: context,
             onLogoutTap: _confirmLogout,
             scaffoldKey: _scaffoldKey,
             title: 'Penanganan Aduan Masalah',
-            subtitle: 'Tindak lanjuti kendala teknis, lingkungan kerja, K3, dan administrasi dari peserta',
+            subtitle:
+                'Tindak lanjuti kendala teknis, lingkungan kerja, K3, dan administrasi dari peserta',
             showBackButton: true,
             onBackTap: () => Navigator.pop(context),
           ),
 
-          // 2. KONTEN SCROLLABLE
           Expanded(
             child: RefreshIndicator(
               color: AppColors.adminCyan,
@@ -340,7 +453,6 @@ class _AduanMasalahPageState extends State<AduanMasalahPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // 3 SUMMARY STAT CARDS (statistik seluruh aduan)
                     AduanMasalahWidgets.buildStatCards(
                       aduanBaru: _stat('pending'),
                       sedangDitangani: _stat('in_progress'),
@@ -348,15 +460,17 @@ class _AduanMasalahPageState extends State<AduanMasalahPage> {
                     ),
                     const SizedBox(height: 16),
 
-                    // FILTER CARD (Status, Prioritas, Cari)
                     AduanMasalahWidgets.buildFilterCard(
                       selectedStatus: _selectedStatus,
                       listStatus: _listStatus,
                       selectedPrioritas: _selectedPrioritas,
                       listPrioritas: _listPrioritas,
                       searchCtrl: _searchCtrl,
-                      onStatusChanged: (v) => setState(() => _selectedStatus = v ?? 'Semua Status'),
-                      onPrioritasChanged: (v) => setState(() => _selectedPrioritas = v ?? 'Semua Prioritas'),
+                      onStatusChanged: (v) =>
+                          setState(() => _selectedStatus = v ?? 'Semua Status'),
+                      onPrioritasChanged: (v) => setState(
+                        () => _selectedPrioritas = v ?? 'Semua Prioritas',
+                      ),
                       onApply: () {
                         FocusScope.of(context).unfocus();
                         _muat();
@@ -365,9 +479,9 @@ class _AduanMasalahPageState extends State<AduanMasalahPage> {
                     const SizedBox(height: 20),
 
                     if (_memuat && _dataAduan.isEmpty) AdminUi.memuat(),
-                    if (_error != null && _dataAduan.isEmpty) AdminUi.gagal(_error!, _muat),
+                    if (_error != null && _dataAduan.isEmpty)
+                      AdminUi.gagal(_error!, _muat),
 
-                    // DAFTAR ADUAN
                     if (!_memuat || _dataAduan.isNotEmpty)
                       AduanMasalahWidgets.buildDaftarAduanCard(
                         context: context,
@@ -379,8 +493,12 @@ class _AduanMasalahPageState extends State<AduanMasalahPage> {
                         child: TextButton.icon(
                           onPressed: _memuat ? null : () => _muat(lanjut: true),
                           icon: const Icon(Icons.expand_more, size: 18),
-                          label: Text(_memuat ? 'Memuat...' : 'Muat lebih banyak'),
-                          style: TextButton.styleFrom(foregroundColor: AppColors.adminCyan),
+                          label: Text(
+                            _memuat ? 'Memuat...' : 'Muat lebih banyak',
+                          ),
+                          style: TextButton.styleFrom(
+                            foregroundColor: AppColors.adminCyan,
+                          ),
                         ),
                       ),
                     const SizedBox(height: 24),

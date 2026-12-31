@@ -14,18 +14,9 @@ import '../info_perusahaan/user_info_perusahaan_page.dart';
 import '../profil/user_profil_page.dart';
 import 'user_dashboard_page.dart';
 
-/// ============================================================================
-/// FILE: user_dashboard_widgets.dart
-/// FOLDER: lib/views/user/dashboard/
-/// DESKRIPSI:
-/// Berisi kumpulan komponen widget UI untuk halaman Dashboard Peserta Magang
-/// (Dark theme sesuai Gambar 1 & Gambar 2).
-/// ============================================================================
+/// Widgets for the participant dashboard.
 
 class UserDashboardWidgets {
-  // ===========================================================================
-  // 1. TOPBAR DENGAN LOGO PLN & PROFIL RIAN PRATAMA (GAMBAR 1 & 2)
-  // ===========================================================================
   static Widget buildHeader({
     required BuildContext context,
     required GlobalKey<ScaffoldState> scaffoldKey,
@@ -47,18 +38,12 @@ class UserDashboardWidgets {
         bottom: false,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Baris Atas: Logo PLN pill, Title info, Notifikasi, Avatar & Hamburger
-            const AppHeaderBar(),
-          ],
+          children: [const AppHeaderBar()],
         ),
       ),
     );
   }
 
-  // ===========================================================================
-  // 2. SIDEBAR DRAWER KHUSUS USER PESERTA MAGANG (SESUAI GAMBAR 1 & 2)
-  // ===========================================================================
   static Widget buildDrawer({
     required BuildContext context,
     required String activeRoute,
@@ -71,11 +56,12 @@ class UserDashboardWidgets {
       child: SafeArea(
         child: Column(
           children: [
-            // Header Drawer: Info Akun yang sedang login
             Container(
               padding: const EdgeInsets.all(16),
               decoration: const BoxDecoration(
-                border: Border(bottom: BorderSide(color: AppColors.userCardBorder)),
+                border: Border(
+                  bottom: BorderSide(color: AppColors.userCardBorder),
+                ),
               ),
               child: Row(
                 children: [
@@ -118,19 +104,24 @@ class UserDashboardWidgets {
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close_rounded, color: AppColors.userTextMuted, size: 20),
+                    icon: const Icon(
+                      Icons.close_rounded,
+                      color: AppColors.userTextMuted,
+                      size: 20,
+                    ),
                     onPressed: () => Navigator.pop(context),
                   ),
                 ],
               ),
             ),
 
-            // Daftar Menu Sidebar (Scrollable)
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
                 children: [
-                  // SECTION: MENU UTAMA
                   _buildSectionHeader('MENU UTAMA'),
                   _buildDrawerItem(
                     icon: Icons.dashboard_outlined,
@@ -141,7 +132,9 @@ class UserDashboardWidgets {
                       if (activeRoute != 'dashboard') {
                         Navigator.pushReplacement(
                           context,
-                          MaterialPageRoute(builder: (_) => const UserDashboardPage()),
+                          MaterialPageRoute(
+                            builder: (_) => const UserDashboardPage(),
+                          ),
                         );
                       }
                     },
@@ -155,7 +148,9 @@ class UserDashboardWidgets {
                       if (activeRoute != 'presensi') {
                         Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (_) => const UserPresensiPage()),
+                          MaterialPageRoute(
+                            builder: (_) => const UserPresensiPage(),
+                          ),
                         );
                       }
                     },
@@ -169,7 +164,9 @@ class UserDashboardWidgets {
                       if (activeRoute != 'logbook') {
                         Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (_) => const UserLogbookPage()),
+                          MaterialPageRoute(
+                            builder: (_) => const UserLogbookPage(),
+                          ),
                         );
                       }
                     },
@@ -183,14 +180,15 @@ class UserDashboardWidgets {
                       if (activeRoute != 'cuti_izin') {
                         Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (_) => const UserCutiIzinPage()),
+                          MaterialPageRoute(
+                            builder: (_) => const UserCutiIzinPage(),
+                          ),
                         );
                       }
                     },
                   ),
 
                   const SizedBox(height: 12),
-                  // SECTION: AKTIVITAS & EVALUASI
                   _buildSectionHeader('AKTIVITAS & EVALUASI'),
                   _buildDrawerItem(
                     icon: Icons.help_outline_rounded,
@@ -201,7 +199,9 @@ class UserDashboardWidgets {
                       if (activeRoute != 'aduan') {
                         Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (_) => const UserAduanPage()),
+                          MaterialPageRoute(
+                            builder: (_) => const UserAduanPage(),
+                          ),
                         );
                       }
                     },
@@ -215,14 +215,15 @@ class UserDashboardWidgets {
                       if (activeRoute != 'arsip_nilai') {
                         Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (_) => const UserArsipNilaiPage()),
+                          MaterialPageRoute(
+                            builder: (_) => const UserArsipNilaiPage(),
+                          ),
                         );
                       }
                     },
                   ),
 
                   const SizedBox(height: 12),
-                  // SECTION: INFORMASI & PENGATURAN
                   _buildSectionHeader('INFORMASI & PENGATURAN'),
                   _buildDrawerItem(
                     icon: Icons.business_outlined,
@@ -233,7 +234,9 @@ class UserDashboardWidgets {
                       if (activeRoute != 'info_perusahaan') {
                         Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (_) => const UserInfoPerusahaanPage()),
+                          MaterialPageRoute(
+                            builder: (_) => const UserInfoPerusahaanPage(),
+                          ),
                         );
                       }
                     },
@@ -247,14 +250,15 @@ class UserDashboardWidgets {
                       if (activeRoute != 'profil') {
                         Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (_) => const UserProfilPage()),
+                          MaterialPageRoute(
+                            builder: (_) => const UserProfilPage(),
+                          ),
                         );
                       }
                     },
                   ),
 
                   const SizedBox(height: 12),
-                  // SECTION: SISTEM
                   _buildSectionHeader('SISTEM'),
                   _buildDrawerItem(
                     icon: Icons.logout_rounded,
@@ -322,7 +326,9 @@ class UserDashboardWidgets {
             fontWeight: isActive ? FontWeight.bold : FontWeight.w500,
             color: isDestructive
                 ? const Color(0xFFEF4444)
-                : (isActive ? AppColors.userTextWhite : const Color(0xFF334155)),
+                : (isActive
+                      ? AppColors.userTextWhite
+                      : const Color(0xFF334155)),
           ),
         ),
         trailing: isActive
@@ -339,9 +345,6 @@ class UserDashboardWidgets {
     );
   }
 
-  // ===========================================================================
-  // 3. GREETING BANNER DENGAN CHIP TANGGAL, JAM & TOMBOL PRESENSI (GAMBAR 1)
-  // ===========================================================================
   static Widget buildGreetingBanner({
     required String nama,
     required String nim,
@@ -380,15 +383,16 @@ class UserDashboardWidgets {
           ),
           const SizedBox(height: 14),
 
-          // Baris Chips Info & Tombol Aksi Presensi (Gambar 1)
           Wrap(
             spacing: 8,
             runSpacing: 8,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              // Chip 1: Tanggal Hari Ini
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.userCardSubtle,
                   borderRadius: BorderRadius.circular(20),
@@ -397,19 +401,28 @@ class UserDashboardWidgets {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.calendar_today_outlined, size: 13, color: AppColors.userTextMuted),
+                    const Icon(
+                      Icons.calendar_today_outlined,
+                      size: 13,
+                      color: AppColors.userTextMuted,
+                    ),
                     const SizedBox(width: 6),
                     Text(
                       Fmt.tanggalPanjang(Fmt.nowWib()),
-                      style: const TextStyle(fontSize: 11.5, color: AppColors.userTextWhite),
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        color: AppColors.userTextWhite,
+                      ),
                     ),
                   ],
                 ),
               ),
 
-              // Chip 2: Jam Kerja
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.userCardSubtle,
                   borderRadius: BorderRadius.circular(20),
@@ -418,17 +431,23 @@ class UserDashboardWidgets {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.access_time_rounded, size: 13, color: AppColors.userTextMuted),
+                    const Icon(
+                      Icons.access_time_rounded,
+                      size: 13,
+                      color: AppColors.userTextMuted,
+                    ),
                     const SizedBox(width: 6),
                     Text(
                       '$jamKerja WIB',
-                      style: const TextStyle(fontSize: 11.5, color: AppColors.userTextWhite),
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        color: AppColors.userTextWhite,
+                      ),
                     ),
                   ],
                 ),
               ),
 
-              // Tombol Presensi Hijau Lime (Sesuai Gambar 1)
               ElevatedButton.icon(
                 onPressed: onPresensiTap,
                 icon: const Icon(Icons.location_on_rounded, size: 14),
@@ -440,8 +459,13 @@ class UserDashboardWidgets {
                   backgroundColor: AppColors.userLimeAccent,
                   foregroundColor: Colors.white,
                   elevation: 0,
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 7,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20),
+                  ),
                 ),
               ),
             ],
@@ -451,9 +475,6 @@ class UserDashboardWidgets {
     );
   }
 
-  // ===========================================================================
-  // 4. STATUS KEGIATAN HARI INI (CHECK-IN, CHECK-OUT, LOGBOOK, PEMBIMBING)
-  // ===========================================================================
   static Widget buildStatusKegiatanCard({
     required DashboardPeserta data,
     required VoidCallback onCheckInTap,
@@ -463,14 +484,31 @@ class UserDashboardWidgets {
     final logbook = data.logbookHariIni;
     final penempatan = data.mahasiswa?.penempatan;
 
-    // Badge status: cuti aktif > sudah pulang > sudah masuk > belum presensi
     final (badgeTeks, badgeWarna, badgeIcon) = data.cutiAktif != null
-        ? (data.cutiAktif!.jenisLabel, const Color(0xFF2563EB), Icons.event_busy_rounded)
+        ? (
+            data.cutiAktif!.jenisLabel,
+            const Color(0xFF2563EB),
+            Icons.event_busy_rounded,
+          )
         : absen?.checkOutAt != null
-            ? ('Selesai Hari Ini', const Color(0xFF16A34A), Icons.check_circle_outline_rounded)
-            : absen?.checkInAt != null
-                ? (absen!.terlambat ? 'Terlambat' : 'Sedang Bertugas', absen.terlambat ? const Color(0xFFD97706) : AppColors.userLimeAccent, Icons.work_outline_rounded)
-                : ('Belum Presensi', const Color(0xFFD97706), Icons.hourglass_empty_rounded);
+        ? (
+            'Selesai Hari Ini',
+            const Color(0xFF16A34A),
+            Icons.check_circle_outline_rounded,
+          )
+        : absen?.checkInAt != null
+        ? (
+            absen!.terlambat ? 'Terlambat' : 'Sedang Bertugas',
+            absen.terlambat
+                ? const Color(0xFFD97706)
+                : AppColors.userLimeAccent,
+            Icons.work_outline_rounded,
+          )
+        : (
+            'Belum Presensi',
+            const Color(0xFFD97706),
+            Icons.hourglass_empty_rounded,
+          );
 
     return Container(
       width: double.infinity,
@@ -500,7 +538,10 @@ class UserDashboardWidgets {
                     const SizedBox(height: 2),
                     Text(
                       Fmt.tanggalPendek(Fmt.nowWib()),
-                      style: const TextStyle(fontSize: 11.5, color: AppColors.userTextMuted),
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        color: AppColors.userTextMuted,
+                      ),
                     ),
                   ],
                 ),
@@ -520,7 +561,11 @@ class UserDashboardWidgets {
                     const SizedBox(width: 4),
                     Text(
                       badgeTeks,
-                      style: TextStyle(fontSize: 11, color: badgeWarna, fontWeight: FontWeight.w600),
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: badgeWarna,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ],
                 ),
@@ -529,10 +574,8 @@ class UserDashboardWidgets {
           ),
           const SizedBox(height: 14),
 
-          // Grid 2x2: Check-In, Check-Out, Logbook, Pembimbing
           Row(
             children: [
-              // 1. Check-In Masuk
               Expanded(
                 child: InkWell(
                   onTap: onCheckInTap,
@@ -540,28 +583,46 @@ class UserDashboardWidgets {
                   child: Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFECFDF5), // Dark green-subtle
+                      color: const Color(0xFFECFDF5),
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: AppColors.userLimeAccent.withValues(alpha: 0.3)),
+                      border: Border.all(
+                        color: AppColors.userLimeAccent.withValues(alpha: 0.3),
+                      ),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Text(
                           'CHECK-IN MASUK',
-                          style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold, color: AppColors.userLimeAccent, letterSpacing: 0.3),
+                          style: TextStyle(
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.userLimeAccent,
+                            letterSpacing: 0.3,
+                          ),
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          absen?.checkInAt != null ? '${Fmt.jam(absen!.checkInAt!)} WIB' : 'Belum Check-in',
-                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.userTextWhite),
+                          absen?.checkInAt != null
+                              ? '${Fmt.jam(absen!.checkInAt!)} WIB'
+                              : 'Belum Check-in',
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.userTextWhite,
+                          ),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           absen?.checkInAt != null
-                              ? (absen!.terlambat ? 'Terlambat ${absen.menitTerlambat} menit' : 'Tepat waktu')
+                              ? (absen!.terlambat
+                                    ? 'Terlambat ${absen.menitTerlambat} menit'
+                                    : 'Tepat waktu')
                               : 'Toleransi: ${data.kantor.batasTerlambat} WIB',
-                          style: const TextStyle(fontSize: 10, color: AppColors.userTextMuted),
+                          style: const TextStyle(
+                            fontSize: 10,
+                            color: AppColors.userTextMuted,
+                          ),
                         ),
                       ],
                     ),
@@ -570,7 +631,6 @@ class UserDashboardWidgets {
               ),
               const SizedBox(width: 10),
 
-              // 2. Check-Out Pulang
               Expanded(
                 child: InkWell(
                   onTap: onCheckInTap,
@@ -587,17 +647,33 @@ class UserDashboardWidgets {
                       children: [
                         const Text(
                           'CHECK-OUT PULANG',
-                          style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold, color: AppColors.userTextMuted, letterSpacing: 0.3),
+                          style: TextStyle(
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.userTextMuted,
+                            letterSpacing: 0.3,
+                          ),
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          absen?.checkOutAt != null ? '${Fmt.jam(absen!.checkOutAt!)} WIB' : 'Belum Pulang',
-                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.userTextWhite),
+                          absen?.checkOutAt != null
+                              ? '${Fmt.jam(absen!.checkOutAt!)} WIB'
+                              : 'Belum Pulang',
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.userTextWhite,
+                          ),
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          absen?.checkOutAt != null ? 'Total ${absen!.totalKerja}' : 'Mulai pukul ${data.kantor.jamSelesai} WIB',
-                          style: const TextStyle(fontSize: 10, color: AppColors.userTextMuted),
+                          absen?.checkOutAt != null
+                              ? 'Total ${absen!.totalKerja}'
+                              : 'Mulai pukul ${data.kantor.jamSelesai} WIB',
+                          style: const TextStyle(
+                            fontSize: 10,
+                            color: AppColors.userTextMuted,
+                          ),
                         ),
                       ],
                     ),
@@ -610,7 +686,6 @@ class UserDashboardWidgets {
 
           Row(
             children: [
-              // 3. Logbook Hari Ini
               Expanded(
                 child: InkWell(
                   onTap: onLogbookTap,
@@ -627,28 +702,49 @@ class UserDashboardWidgets {
                       children: [
                         const Text(
                           'LOGBOOK HARI INI',
-                          style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold, color: AppColors.userTextMuted, letterSpacing: 0.3),
+                          style: TextStyle(
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.userTextMuted,
+                            letterSpacing: 0.3,
+                          ),
                         ),
                         const SizedBox(height: 6),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
                           decoration: BoxDecoration(
-                            color: (logbook == null ? const Color(0xFFEF4444) : UserUi.warnaStatus(logbook.status)).withValues(alpha: 0.2),
+                            color:
+                                (logbook == null
+                                        ? const Color(0xFFEF4444)
+                                        : UserUi.warnaStatus(logbook.status))
+                                    .withValues(alpha: 0.2),
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: Text(
-                            logbook == null ? 'Belum Diisi' : logbook.statusLabel,
+                            logbook == null
+                                ? 'Belum Diisi'
+                                : logbook.statusLabel,
                             style: TextStyle(
                               fontSize: 10.5,
                               fontWeight: FontWeight.bold,
-                              color: logbook == null ? const Color(0xFFEF4444) : UserUi.warnaStatus(logbook.status),
+                              color: logbook == null
+                                  ? const Color(0xFFEF4444)
+                                  : UserUi.warnaStatus(logbook.status),
                             ),
                           ),
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          logbook == null ? 'Wajib diisi sblm 17:00' : logbook.judul,
-                          style: const TextStyle(fontSize: 10, color: AppColors.userTextMuted),
+                          logbook == null
+                              ? 'Wajib diisi sblm 17:00'
+                              : logbook.judul,
+                          style: const TextStyle(
+                            fontSize: 10,
+                            color: AppColors.userTextMuted,
+                          ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -659,7 +755,6 @@ class UserDashboardWidgets {
               ),
               const SizedBox(width: 10),
 
-              // 4. Pembimbing Lapangan
               Expanded(
                 child: Container(
                   padding: const EdgeInsets.all(12),
@@ -673,24 +768,40 @@ class UserDashboardWidgets {
                     children: [
                       const Text(
                         'PEMBIMBING LAPANGAN',
-                        style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold, color: AppColors.userTextMuted, letterSpacing: 0.3),
+                        style: TextStyle(
+                          fontSize: 9.5,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.userTextMuted,
+                          letterSpacing: 0.3,
+                        ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         penempatan?.namaPembimbing ?? 'Belum ditentukan',
-                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.userTextWhite),
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.userTextWhite,
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 4),
                       Row(
                         children: [
-                          const Icon(Icons.business_rounded, size: 10, color: AppColors.userLimeAccent),
+                          const Icon(
+                            Icons.business_rounded,
+                            size: 10,
+                            color: AppColors.userLimeAccent,
+                          ),
                           const SizedBox(width: 4),
                           Expanded(
                             child: Text(
                               penempatan?.divisi ?? '-',
-                              style: TextStyle(fontSize: 10, color: Colors.grey.shade400),
+                              style: TextStyle(
+                                fontSize: 10,
+                                color: Colors.grey.shade400,
+                              ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -708,12 +819,20 @@ class UserDashboardWidgets {
     );
   }
 
-  // ===========================================================================
-  // 5. REKAP KEHADIRAN (BAR CHART STATISTIK - GAMBAR 1 & 2)
-  // ===========================================================================
-  static Widget buildRekapKehadiranCard({required RingkasanPeserta ringkasan, required VoidCallback onTapDetail}) {
-    final hadirTepat = (ringkasan.totalHadir - ringkasan.totalTerlambat).clamp(0, ringkasan.totalHadir);
-    final tertinggi = [hadirTepat, ringkasan.totalTerlambat, ringkasan.totalIzin, 1].reduce((a, b) => a > b ? a : b);
+  static Widget buildRekapKehadiranCard({
+    required RingkasanPeserta ringkasan,
+    required VoidCallback onTapDetail,
+  }) {
+    final hadirTepat = (ringkasan.totalHadir - ringkasan.totalTerlambat).clamp(
+      0,
+      ringkasan.totalHadir,
+    );
+    final tertinggi = [
+      hadirTepat,
+      ringkasan.totalTerlambat,
+      ringkasan.totalIzin,
+      1,
+    ].reduce((a, b) => a > b ? a : b);
     double tinggi(int n) => 12 + 40 * (n / tertinggi);
 
     return Container(
@@ -735,14 +854,28 @@ class UserDashboardWidgets {
                 children: [
                   Text(
                     'Rekap Kehadiran',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.userTextWhite),
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.userTextWhite,
+                    ),
                   ),
                   SizedBox(height: 2),
-                  Text('total hari', style: TextStyle(fontSize: 11, color: AppColors.userTextMuted)),
+                  Text(
+                    'total hari',
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: AppColors.userTextMuted,
+                    ),
+                  ),
                 ],
               ),
               IconButton(
-                icon: const Icon(Icons.open_in_new_rounded, size: 16, color: AppColors.userTextMuted),
+                icon: const Icon(
+                  Icons.open_in_new_rounded,
+                  size: 16,
+                  color: AppColors.userTextMuted,
+                ),
                 onPressed: onTapDetail,
                 constraints: const BoxConstraints(),
                 padding: EdgeInsets.zero,
@@ -754,31 +887,51 @@ class UserDashboardWidgets {
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              // Total angka besar
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     '${ringkasan.totalHadir}',
-                    style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: AppColors.userTextWhite),
+                    style: const TextStyle(
+                      fontSize: 26,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.userTextWhite,
+                    ),
                   ),
                   const Text(
                     'hadir',
-                    style: TextStyle(fontSize: 11, color: AppColors.userTextMuted),
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: AppColors.userTextMuted,
+                    ),
                   ),
                 ],
               ),
               const SizedBox(width: 24),
 
-              // Bar Chart: Hadir tepat (Lime), Telat (Yellow), Izin disetujui (Blue)
               Expanded(
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    _buildBarItem(label: 'Tepat', count: hadirTepat, color: AppColors.userLimeAccent, height: tinggi(hadirTepat)),
-                    _buildBarItem(label: 'Telat', count: ringkasan.totalTerlambat, color: const Color(0xFFD97706), height: tinggi(ringkasan.totalTerlambat)),
-                    _buildBarItem(label: 'Izin', count: ringkasan.totalIzin, color: const Color(0xFF2563EB), height: tinggi(ringkasan.totalIzin)),
+                    _buildBarItem(
+                      label: 'Tepat',
+                      count: hadirTepat,
+                      color: AppColors.userLimeAccent,
+                      height: tinggi(hadirTepat),
+                    ),
+                    _buildBarItem(
+                      label: 'Telat',
+                      count: ringkasan.totalTerlambat,
+                      color: const Color(0xFFD97706),
+                      height: tinggi(ringkasan.totalTerlambat),
+                    ),
+                    _buildBarItem(
+                      label: 'Izin',
+                      count: ringkasan.totalIzin,
+                      color: const Color(0xFF2563EB),
+                      height: tinggi(ringkasan.totalIzin),
+                    ),
                   ],
                 ),
               ),
@@ -808,7 +961,11 @@ class UserDashboardWidgets {
         const SizedBox(height: 6),
         Text(
           '$count',
-          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.userTextWhite),
+          style: const TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.bold,
+            color: AppColors.userTextWhite,
+          ),
         ),
         Text(
           label,
@@ -818,10 +975,10 @@ class UserDashboardWidgets {
     );
   }
 
-  // ===========================================================================
-  // 6. PENGUMUMAN DARI PERUSAHAAN (GAMBAR 1)
-  // ===========================================================================
-  static Widget buildPengumumanCard({required List<Informasi> pengumuman, required VoidCallback onTapDetail}) {
+  static Widget buildPengumumanCard({
+    required List<Informasi> pengumuman,
+    required VoidCallback onTapDetail,
+  }) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -841,14 +998,28 @@ class UserDashboardWidgets {
                 children: [
                   Text(
                     'Pengumuman',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.userTextWhite),
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.userTextWhite,
+                    ),
                   ),
                   SizedBox(height: 2),
-                  Text('dari perusahaan', style: TextStyle(fontSize: 11, color: AppColors.userTextMuted)),
+                  Text(
+                    'dari perusahaan',
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: AppColors.userTextMuted,
+                    ),
+                  ),
                 ],
               ),
               IconButton(
-                icon: const Icon(Icons.open_in_new_rounded, size: 16, color: AppColors.userTextMuted),
+                icon: const Icon(
+                  Icons.open_in_new_rounded,
+                  size: 16,
+                  color: AppColors.userTextMuted,
+                ),
                 onPressed: onTapDetail,
                 constraints: const BoxConstraints(),
                 padding: EdgeInsets.zero,
@@ -858,7 +1029,10 @@ class UserDashboardWidgets {
           const SizedBox(height: 12),
 
           if (pengumuman.isEmpty)
-            UserUi.kosong('Belum ada pengumuman terbaru.', icon: Icons.campaign_outlined),
+            UserUi.kosong(
+              'Belum ada pengumuman terbaru.',
+              icon: Icons.campaign_outlined,
+            ),
           for (final (i, info) in pengumuman.indexed) ...[
             if (i > 0) const SizedBox(height: 8),
             InkWell(
@@ -886,14 +1060,21 @@ class UserDashboardWidgets {
                     const SizedBox(height: 4),
                     Text(
                       info.konten,
-                      style: const TextStyle(fontSize: 11, color: AppColors.userTextMuted, height: 1.35),
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: AppColors.userTextMuted,
+                        height: 1.35,
+                      ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 8),
                     Text(
                       info.terbitAt != null ? Fmt.relatif(info.terbitAt!) : '',
-                      style: const TextStyle(fontSize: 10, color: Color(0xFF6B7280)),
+                      style: const TextStyle(
+                        fontSize: 10,
+                        color: Color(0xFF6B7280),
+                      ),
                     ),
                   ],
                 ),
@@ -905,9 +1086,6 @@ class UserDashboardWidgets {
     );
   }
 
-  // ===========================================================================
-  // 7. SUMMARY METRIC CARDS (LOGBOOK, ADUAN, RATA-RATA NILAI, IZIN/CUTI)
-  // ===========================================================================
   static Widget buildMetricCardsGrid({
     required RingkasanPeserta ringkasan,
     required VoidCallback onLogbookTap,
@@ -915,14 +1093,15 @@ class UserDashboardWidgets {
     required VoidCallback onNilaiTap,
     required VoidCallback onCutiTap,
   }) {
-    final persenLogbook = ringkasan.totalLogbook == 0 ? 0.0 : ringkasan.logbookDisetujui / ringkasan.totalLogbook;
+    final persenLogbook = ringkasan.totalLogbook == 0
+        ? 0.0
+        : ringkasan.logbookDisetujui / ringkasan.totalLogbook;
     final adaNilai = ringkasan.rataRataNilai > 0;
 
     return Column(
       children: [
         Row(
           children: [
-            // Logbook Disetujui
             Expanded(
               child: _buildMetricCard(
                 title: 'Logbook',
@@ -930,7 +1109,9 @@ class UserDashboardWidgets {
                 badgeText: ringkasan.logbookRevisi > 0
                     ? '! ${ringkasan.logbookRevisi} perlu revisi'
                     : '✓ ${(persenLogbook * 100).round()}%',
-                badgeColor: ringkasan.logbookRevisi > 0 ? const Color(0xFFD97706) : const Color(0xFF0F9D58),
+                badgeColor: ringkasan.logbookRevisi > 0
+                    ? const Color(0xFFD97706)
+                    : const Color(0xFF0F9D58),
                 statText: '${ringkasan.logbookDisetujui}',
                 statTotal: '/ ${ringkasan.totalLogbook}',
                 progress: persenLogbook,
@@ -939,13 +1120,16 @@ class UserDashboardWidgets {
             ),
             const SizedBox(width: 10),
 
-            // Aduan Aktif Sedang Diproses
             Expanded(
               child: _buildMetricCard(
                 title: 'Aduan Aktif',
                 subtitle: 'sedang diproses',
-                badgeText: ringkasan.aduanAktif == 0 ? '✓ Tidak ada' : '● Diproses',
-                badgeColor: ringkasan.aduanAktif == 0 ? const Color(0xFF0F9D58) : const Color(0xFF2563EB),
+                badgeText: ringkasan.aduanAktif == 0
+                    ? '✓ Tidak ada'
+                    : '● Diproses',
+                badgeColor: ringkasan.aduanAktif == 0
+                    ? const Color(0xFF0F9D58)
+                    : const Color(0xFF2563EB),
                 statText: '${ringkasan.aduanAktif}',
                 onTap: onAduanTap,
               ),
@@ -956,21 +1140,23 @@ class UserDashboardWidgets {
 
         Row(
           children: [
-            // Rata-rata Nilai (Evaluasi)
             Expanded(
               child: _buildMetricCard(
                 title: 'Nilai Akhir',
                 subtitle: 'penilaian magang',
                 statText: adaNilai ? Fmt.skor(ringkasan.rataRataNilai) : '-',
                 statTotal: '/ 100',
-                badgeText: adaNilai ? 'Predikat ${Evaluasi.predikat(ringkasan.rataRataNilai)}' : 'Belum dinilai',
-                badgeColor: adaNilai ? AppColors.userLimeAccent : AppColors.userTextMuted,
+                badgeText: adaNilai
+                    ? 'Predikat ${Evaluasi.predikat(ringkasan.rataRataNilai)}'
+                    : 'Belum dinilai',
+                badgeColor: adaNilai
+                    ? AppColors.userLimeAccent
+                    : AppColors.userTextMuted,
                 onTap: onNilaiTap,
               ),
             ),
             const SizedBox(width: 10),
 
-            // Izin / Sakit / Cuti disetujui
             Expanded(
               child: _buildMetricCard(
                 title: 'Izin / Sakit / Cuti',
@@ -1017,20 +1203,31 @@ class UserDashboardWidgets {
                     children: [
                       Text(
                         title,
-                        style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: AppColors.userTextWhite),
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.userTextWhite,
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                       Text(
                         subtitle,
-                        style: const TextStyle(fontSize: 10.5, color: AppColors.userTextMuted),
+                        style: const TextStyle(
+                          fontSize: 10.5,
+                          color: AppColors.userTextMuted,
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ],
                   ),
                 ),
-                const Icon(Icons.open_in_new_rounded, size: 14, color: AppColors.userTextMuted),
+                const Icon(
+                  Icons.open_in_new_rounded,
+                  size: 14,
+                  color: AppColors.userTextMuted,
+                ),
               ],
             ),
             const SizedBox(height: 10),
@@ -1039,7 +1236,9 @@ class UserDashboardWidgets {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
-                  color: (badgeColor ?? AppColors.userLimeAccent).withValues(alpha: 0.15),
+                  color: (badgeColor ?? AppColors.userLimeAccent).withValues(
+                    alpha: 0.15,
+                  ),
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: Text(
@@ -1059,12 +1258,19 @@ class UserDashboardWidgets {
                 children: [
                   TextSpan(
                     text: statText,
-                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.userTextWhite),
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.userTextWhite,
+                    ),
                   ),
                   if (statTotal != null)
                     TextSpan(
                       text: ' $statTotal',
-                      style: const TextStyle(fontSize: 12, color: AppColors.userTextMuted),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.userTextMuted,
+                      ),
                     ),
                 ],
               ),
@@ -1079,7 +1285,9 @@ class UserDashboardWidgets {
                 child: LinearProgressIndicator(
                   value: progress,
                   backgroundColor: AppColors.userCardSubtle,
-                  valueColor: AlwaysStoppedAnimation<Color>(AppColors.userLimeAccent),
+                  valueColor: AlwaysStoppedAnimation<Color>(
+                    AppColors.userLimeAccent,
+                  ),
                   minHeight: 4,
                 ),
               ),
@@ -1090,9 +1298,6 @@ class UserDashboardWidgets {
     );
   }
 
-  // ===========================================================================
-  // 8. AKSI CEPAT / PINTASAN MENU (GAMBAR 1 & 2)
-  // ===========================================================================
   static Widget buildAksiCepatCard({
     required VoidCallback onPresensi,
     required VoidCallback onLogbook,
@@ -1114,10 +1319,17 @@ class UserDashboardWidgets {
         children: [
           const Text(
             'Aksi Cepat',
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.userTextWhite),
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+              color: AppColors.userTextWhite,
+            ),
           ),
           const SizedBox(height: 2),
-          const Text('pintasan menu', style: TextStyle(fontSize: 11, color: AppColors.userTextMuted)),
+          const Text(
+            'pintasan menu',
+            style: TextStyle(fontSize: 11, color: AppColors.userTextMuted),
+          ),
           const SizedBox(height: 12),
 
           _buildQuickActionItem(
@@ -1190,7 +1402,10 @@ class UserDashboardWidgets {
           children: [
             Container(
               padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(color: iconBg, borderRadius: BorderRadius.circular(8)),
+              decoration: BoxDecoration(
+                color: iconBg,
+                borderRadius: BorderRadius.circular(8),
+              ),
               child: Icon(icon, color: iconColor, size: 18),
             ),
             const SizedBox(width: 12),
@@ -1200,25 +1415,33 @@ class UserDashboardWidgets {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: AppColors.userTextWhite),
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.userTextWhite,
+                    ),
                   ),
                   Text(
                     desc,
-                    style: const TextStyle(fontSize: 10.5, color: AppColors.userTextMuted),
+                    style: const TextStyle(
+                      fontSize: 10.5,
+                      color: AppColors.userTextMuted,
+                    ),
                   ),
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.userTextMuted),
+            const Icon(
+              Icons.chevron_right_rounded,
+              size: 18,
+              color: AppColors.userTextMuted,
+            ),
           ],
         ),
       ),
     );
   }
 
-  // ===========================================================================
-  // 9. AKTIVITAS & NOTIFIKASI TERBARU (GAMBAR 1 & 2)
-  // ===========================================================================
   static Widget buildAktivitasNotifikasiCard({
     required List<Notifikasi> notifikasi,
     required VoidCallback onTapDetail,
@@ -1242,14 +1465,28 @@ class UserDashboardWidgets {
                 children: [
                   Text(
                     'Aktivitas & Notifikasi',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.userTextWhite),
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.userTextWhite,
+                    ),
                   ),
                   SizedBox(height: 2),
-                  Text('terbaru', style: TextStyle(fontSize: 11, color: AppColors.userTextMuted)),
+                  Text(
+                    'terbaru',
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: AppColors.userTextMuted,
+                    ),
+                  ),
                 ],
               ),
               IconButton(
-                icon: const Icon(Icons.open_in_new_rounded, size: 16, color: AppColors.userTextMuted),
+                icon: const Icon(
+                  Icons.open_in_new_rounded,
+                  size: 16,
+                  color: AppColors.userTextMuted,
+                ),
                 onPressed: onTapDetail,
                 constraints: const BoxConstraints(),
                 padding: EdgeInsets.zero,
@@ -1258,9 +1495,14 @@ class UserDashboardWidgets {
           ),
           const SizedBox(height: 12),
 
-          if (notifikasi.isEmpty) UserUi.kosong('Belum ada aktivitas.', icon: Icons.notifications_none_rounded),
+          if (notifikasi.isEmpty)
+            UserUi.kosong(
+              'Belum ada aktivitas.',
+              icon: Icons.notifications_none_rounded,
+            ),
           for (final (i, n) in notifikasi.take(3).indexed) ...[
-            if (i > 0) const Divider(height: 16, color: AppColors.userCardBorder),
+            if (i > 0)
+              const Divider(height: 16, color: AppColors.userCardBorder),
             _buildNotifItem(
               icon: ikonNotifikasi(n),
               iconColor: warnaNotifikasi(n.type),
@@ -1274,23 +1516,26 @@ class UserDashboardWidgets {
     );
   }
 
-  /// Warna ikon notifikasi menurut jenisnya (success/info/warning/danger dari web).
+  /// Notification icon colour by type (success, info, warning or danger, as on the web).
   static Color warnaNotifikasi(String type) => switch (type) {
-        'success' => AppColors.userLimeAccent,
-        'warning' => const Color(0xFFD97706),
-        'danger' || 'error' => const Color(0xFFDC2626),
-        _ => const Color(0xFF2563EB),
-      };
+    'success' => AppColors.userLimeAccent,
+    'warning' => const Color(0xFFD97706),
+    'danger' || 'error' => const Color(0xFFDC2626),
+    _ => const Color(0xFF2563EB),
+  };
 
   static IconData ikonNotifikasi(Notifikasi n) => switch (n.target) {
-        'absensi' => Icons.location_on_outlined,
-        'logbook' => Icons.edit_note_rounded,
-        'cuti' => Icons.calendar_month_outlined,
-        'aduan' => Icons.chat_bubble_outline_rounded,
-        'nilai' => Icons.star_outline_rounded,
-        'informasi' => Icons.campaign_outlined,
-        _ => n.type == 'success' ? Icons.check_circle_outline_rounded : Icons.info_outline_rounded,
-      };
+    'absensi' => Icons.location_on_outlined,
+    'logbook' => Icons.edit_note_rounded,
+    'cuti' => Icons.calendar_month_outlined,
+    'aduan' => Icons.chat_bubble_outline_rounded,
+    'nilai' => Icons.star_outline_rounded,
+    'informasi' => Icons.campaign_outlined,
+    _ =>
+      n.type == 'success'
+          ? Icons.check_circle_outline_rounded
+          : Icons.info_outline_rounded,
+  };
 
   static Widget _buildNotifItem({
     required IconData icon,
@@ -1314,12 +1559,20 @@ class UserDashboardWidgets {
             children: [
               Text(
                 title,
-                style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: AppColors.userTextWhite),
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.userTextWhite,
+                ),
               ),
               const SizedBox(height: 2),
               Text(
                 desc,
-                style: const TextStyle(fontSize: 11, color: AppColors.userTextMuted, height: 1.3),
+                style: const TextStyle(
+                  fontSize: 11,
+                  color: AppColors.userTextMuted,
+                  height: 1.3,
+                ),
               ),
               const SizedBox(height: 4),
               Text(
@@ -1333,17 +1586,21 @@ class UserDashboardWidgets {
     );
   }
 
-  // ===========================================================================
-  // 10. FLOATING CHATBOT BUTTON "TANYA KAMI" (GAMBAR 1 & 2)
-  // ===========================================================================
   static Widget buildFloatingChatbot({required VoidCallback onTap}) {
     return Container(
       decoration: BoxDecoration(
         color: const Color(0xFF00A2B9),
         borderRadius: BorderRadius.circular(30),
-        border: Border.all(color: const Color(0xFF00A2B9).withValues(alpha: 0.6), width: 1.2),
+        border: Border.all(
+          color: const Color(0xFF00A2B9).withValues(alpha: 0.6),
+          width: 1.2,
+        ),
         boxShadow: const [
-          BoxShadow(color: Color(0x3300A2B9), blurRadius: 10, offset: Offset(0, 3)),
+          BoxShadow(
+            color: Color(0x3300A2B9),
+            blurRadius: 10,
+            offset: Offset(0, 3),
+          ),
         ],
       ),
       child: Material(

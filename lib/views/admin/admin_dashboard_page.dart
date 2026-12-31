@@ -26,7 +26,7 @@ class AdminDashboardPage extends StatefulWidget {
 class _AdminDashboardPageState extends State<AdminDashboardPage> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
-  // Filter State Controller & Variabel Sesuai Image 1 (nilai '' = semua)
+  // Filter state ('' means all).
   final TextEditingController _searchController = TextEditingController();
   String _selectedJurusan = '';
   String _selectedUniversitas = '';
@@ -43,13 +43,24 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
   String? _error;
   bool _memuat = true;
 
-  // Pilihan dropdown dari referensi API (value, label)
-  List<(String, String)> _opsi(List<ItemRef>? data, String semua) => [('', semua), ...?data?.map((e) => ('${e.id}', e.nama))];
-  List<(String, String)> get _listJurusan => _opsi(_ref?.jurusan, 'Semua Jurusan');
-  List<(String, String)> get _listUniversitas => _opsi(_ref?.universitas, 'Semua Universitas');
+  List<(String, String)> _opsi(List<ItemRef>? data, String semua) => [
+    ('', semua),
+    ...?data?.map((e) => ('${e.id}', e.nama)),
+  ];
+  List<(String, String)> get _listJurusan =>
+      _opsi(_ref?.jurusan, 'Semua Jurusan');
+  List<(String, String)> get _listUniversitas =>
+      _opsi(_ref?.universitas, 'Semua Universitas');
   List<(String, String)> get _listDivisi => _opsi(_ref?.divisi, 'Semua Divisi');
-  final List<(String, String)> _listJenisKelamin = const [('', 'Semua Jenis Kelamin'), ('Laki-laki', 'Laki-laki'), ('Perempuan', 'Perempuan')];
-  List<(String, String)> get _listTahun => [('', 'Semua Tahun'), for (var t = DateTime.now().year + 1; t >= 2023; t--) ('$t', '$t')];
+  final List<(String, String)> _listJenisKelamin = const [
+    ('', 'Semua Jenis Kelamin'),
+    ('Laki-laki', 'Laki-laki'),
+    ('Perempuan', 'Perempuan'),
+  ];
+  List<(String, String)> get _listTahun => [
+    ('', 'Semua Tahun'),
+    for (var t = DateTime.now().year + 1; t >= 2023; t--) ('$t', '$t'),
+  ];
   final List<(String, String)> _listStatus = const [
     ('', 'Semua Status'),
     ('Sedang Magang', 'Aktif'),
@@ -59,16 +70,18 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
   ];
 
   Map<String, dynamic> get _filter => {
-        'search': _searchController.text.trim(),
-        'jurusan_id': _selectedJurusan,
-        'universitas_id': _selectedUniversitas,
-        'divisi_id': _selectedDivisi,
-        'jenis_kelamin': _selectedJenisKelamin,
-        'tahun': _selectedTahun,
-        'status': _selectedStatus,
-        if (_tanggalMasuk != null) 'tanggal_mulai': DateFormat('yyyy-MM-dd').format(_tanggalMasuk!),
-        if (_tanggalSelesai != null) 'tanggal_selesai': DateFormat('yyyy-MM-dd').format(_tanggalSelesai!),
-      };
+    'search': _searchController.text.trim(),
+    'jurusan_id': _selectedJurusan,
+    'universitas_id': _selectedUniversitas,
+    'divisi_id': _selectedDivisi,
+    'jenis_kelamin': _selectedJenisKelamin,
+    'tahun': _selectedTahun,
+    'status': _selectedStatus,
+    if (_tanggalMasuk != null)
+      'tanggal_mulai': DateFormat('yyyy-MM-dd').format(_tanggalMasuk!),
+    if (_tanggalSelesai != null)
+      'tanggal_selesai': DateFormat('yyyy-MM-dd').format(_tanggalSelesai!),
+  };
 
   @override
   void initState() {
@@ -175,7 +188,11 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (_memuat) const LinearProgressIndicator(color: AppColors.adminCyan, minHeight: 2),
+        if (_memuat)
+          const LinearProgressIndicator(
+            color: AppColors.adminCyan,
+            minHeight: 2,
+          ),
         if (d.angka('menunggu_verifikasi') > 0) ...[
           Container(
             width: double.infinity,
@@ -187,12 +204,20 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
             ),
             child: Row(
               children: [
-                const Icon(Icons.pending_actions_rounded, color: Color(0xFFD97706), size: 20),
+                const Icon(
+                  Icons.pending_actions_rounded,
+                  color: Color(0xFFD97706),
+                  size: 20,
+                ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     '${d.angka('menunggu_verifikasi')} pendaftaran menunggu verifikasi. Buka menu Data Mahasiswa untuk menerima atau menolak.',
-                    style: const TextStyle(fontSize: 12, color: Color(0xFF92400E), height: 1.35),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: Color(0xFF92400E),
+                      height: 1.35,
+                    ),
                   ),
                 ),
               ],
@@ -200,7 +225,6 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
           ),
           const SizedBox(height: 16),
         ],
-        // 4 Summary Stat Cards (Magang Hari Ini, Total Mahasiswa, Akan Datang, Divisi)
         AdminDashboardWidgets.buildStatCards(
           magangHariIni: d.angka('magang_hari_ini'),
           totalMahasiswa: d.angka('total_mahasiswa'),
@@ -210,11 +234,9 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
         ),
         const SizedBox(height: 16),
 
-        // Grafik 1: Jumlah Mahasiswa per Divisi (Image 2)
         AdminDashboardWidgets.buildDivisiBarChartCard(data: d.chartDivisi),
         const SizedBox(height: 16),
 
-        // Grafik 2: Status Magang (Donut Chart - Image 2)
         AdminDashboardWidgets.buildStatusDonutChartCard(
           aktif: d.angka('magang_hari_ini'),
           akanDatang: d.angka('akan_datang'),
@@ -222,8 +244,9 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
         ),
         const SizedBox(height: 16),
 
-        // Grafik 3: Sebaran Mahasiswa per Universitas (Image 3)
-        AdminDashboardWidgets.buildUniversitasBarChartCard(data: d.chartUniversitas),
+        AdminDashboardWidgets.buildUniversitasBarChartCard(
+          data: d.chartUniversitas,
+        ),
         const SizedBox(height: 24),
       ],
     );
@@ -237,29 +260,28 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
       endDrawer: AdminDashboardWidgets.buildDrawer(context),
       body: Column(
         children: [
-          // 1. Header Hijau Teal Monitoring Mahasiswa PKL
           AdminDashboardWidgets.buildHeader(
             context: context,
             onLogoutTap: _confirmLogout,
             scaffoldKey: _scaffoldKey,
           ),
 
-          // 2. Konten Utama Dashboard yang Dapat Di-scroll
           Expanded(
             child: RefreshIndicator(
               color: AppColors.adminCyan,
               onRefresh: _muat,
               child: SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 16.0),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16.0,
+                  vertical: 16.0,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Title Card: Dashboard Admin
                     AdminDashboardWidgets.buildTitleCard(),
                     const SizedBox(height: 14),
 
-                    // Filter Data Mahasiswa Card (Sesuai Image 1)
                     _buildFilterCard(),
                     const SizedBox(height: 16),
 
@@ -271,13 +293,9 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
           ),
         ],
       ),
-
     );
   }
 
-  // ==========================================
-  // KARTU FILTER DATA MAHASISWA (Sesuai Image 1)
-  // ==========================================
   Widget _buildFilterCard() {
     return Container(
       padding: const EdgeInsets.all(16),
@@ -289,7 +307,6 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header Kartu Filter dengan Toggle Expand
           InkWell(
             onTap: () => setState(() => _isFilterExpanded = !_isFilterExpanded),
             child: Row(
@@ -343,7 +360,6 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
             const Divider(color: Color(0xFFE2E8F0)),
             const SizedBox(height: 12),
 
-            // 1. Pencarian
             _buildFieldLabel('Pencarian'),
             TextField(
               controller: _searchController,
@@ -355,7 +371,6 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
             ),
             const SizedBox(height: 12),
 
-            // 2. Jurusan
             _buildFieldLabel('Jurusan'),
             _buildDropdown(
               value: _selectedJurusan,
@@ -364,7 +379,6 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
             ),
             const SizedBox(height: 12),
 
-            // 3. Universitas
             _buildFieldLabel('Universitas'),
             _buildDropdown(
               value: _selectedUniversitas,
@@ -373,7 +387,6 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
             ),
             const SizedBox(height: 12),
 
-            // 4. Divisi
             _buildFieldLabel('Divisi'),
             _buildDropdown(
               value: _selectedDivisi,
@@ -382,7 +395,6 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
             ),
             const SizedBox(height: 12),
 
-            // 5. Jenis Kelamin
             _buildFieldLabel('Jenis Kelamin'),
             _buildDropdown(
               value: _selectedJenisKelamin,
@@ -391,7 +403,6 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
             ),
             const SizedBox(height: 12),
 
-            // 6. Tanggal Masuk & Tanggal Selesai
             Row(
               children: [
                 Expanded(
@@ -402,7 +413,10 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                       InkWell(
                         onTap: () => _pickDate(isMasuk: true),
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 11),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 11,
+                          ),
                           decoration: BoxDecoration(
                             color: const Color(0xFFF8FAFC),
                             borderRadius: BorderRadius.circular(8),
@@ -415,10 +429,16 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                                 _formatDate(_tanggalMasuk),
                                 style: TextStyle(
                                   fontSize: 12,
-                                  color: _tanggalMasuk != null ? const Color(0xFF1E293B) : const Color(0xFF94A3B8),
+                                  color: _tanggalMasuk != null
+                                      ? const Color(0xFF1E293B)
+                                      : const Color(0xFF94A3B8),
                                 ),
                               ),
-                              const Icon(Icons.calendar_today_outlined, size: 14, color: Color(0xFF64748B)),
+                              const Icon(
+                                Icons.calendar_today_outlined,
+                                size: 14,
+                                color: Color(0xFF64748B),
+                              ),
                             ],
                           ),
                         ),
@@ -435,7 +455,10 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                       InkWell(
                         onTap: () => _pickDate(isMasuk: false),
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 11),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 11,
+                          ),
                           decoration: BoxDecoration(
                             color: const Color(0xFFF8FAFC),
                             borderRadius: BorderRadius.circular(8),
@@ -448,10 +471,16 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                                 _formatDate(_tanggalSelesai),
                                 style: TextStyle(
                                   fontSize: 12,
-                                  color: _tanggalSelesai != null ? const Color(0xFF1E293B) : const Color(0xFF94A3B8),
+                                  color: _tanggalSelesai != null
+                                      ? const Color(0xFF1E293B)
+                                      : const Color(0xFF94A3B8),
                                 ),
                               ),
-                              const Icon(Icons.calendar_today_outlined, size: 14, color: Color(0xFF64748B)),
+                              const Icon(
+                                Icons.calendar_today_outlined,
+                                size: 14,
+                                color: Color(0xFF64748B),
+                              ),
                             ],
                           ),
                         ),
@@ -463,7 +492,6 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
             ),
             const SizedBox(height: 12),
 
-            // 7. Tahun & Status Magang
             Row(
               children: [
                 Expanded(
@@ -474,7 +502,8 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                       _buildDropdown(
                         value: _selectedTahun,
                         items: _listTahun,
-                        onChanged: (val) => setState(() => _selectedTahun = val!),
+                        onChanged: (val) =>
+                            setState(() => _selectedTahun = val!),
                       ),
                     ],
                   ),
@@ -488,7 +517,8 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                       _buildDropdown(
                         value: _selectedStatus,
                         items: _listStatus,
-                        onChanged: (val) => setState(() => _selectedStatus = val!),
+                        onChanged: (val) =>
+                            setState(() => _selectedStatus = val!),
                       ),
                     ],
                   ),
@@ -497,31 +527,50 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
             ),
             const SizedBox(height: 18),
 
-            // Tombol Aksi: Reset & Terapkan Filter
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 OutlinedButton.icon(
                   onPressed: _resetFilter,
-                  icon: const Icon(Icons.refresh, size: 16, color: Color(0xFF64748B)),
-                  label: const Text('Reset', style: TextStyle(color: Color(0xFF64748B), fontSize: 12)),
+                  icon: const Icon(
+                    Icons.refresh,
+                    size: 16,
+                    color: Color(0xFF64748B),
+                  ),
+                  label: const Text(
+                    'Reset',
+                    style: TextStyle(color: Color(0xFF64748B), fontSize: 12),
+                  ),
                   style: OutlinedButton.styleFrom(
                     side: const BorderSide(color: Color(0xFFCBD5E1)),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 10),
                 ElevatedButton.icon(
                   onPressed: _applyFilter,
                   icon: const Icon(Icons.filter_alt, size: 16),
-                  label: const Text('Terapkan Filter', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                  label: const Text(
+                    'Terapkan Filter',
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                  ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.adminCyan,
                     foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
                     elevation: 0,
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 10,
+                    ),
                   ),
                 ),
               ],
@@ -576,7 +625,9 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
       fillColor: const Color(0xFFF8FAFC),
       hintText: hint,
       hintStyle: const TextStyle(fontSize: 12, color: Color(0xFF94A3B8)),
-      suffixIcon: suffixIcon != null ? Icon(suffixIcon, size: 18, color: const Color(0xFF64748B)) : null,
+      suffixIcon: suffixIcon != null
+          ? Icon(suffixIcon, size: 18, color: const Color(0xFF64748B))
+          : null,
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(8),

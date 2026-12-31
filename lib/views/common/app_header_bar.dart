@@ -7,25 +7,25 @@ import '../pembimbing/profil/pembimbing_profil_page.dart';
 import '../user/notifikasi/user_notifikasi_page.dart';
 import '../user/profil/user_profil_page.dart';
 
-/// Baris atas header yang sama untuk semua role (Peserta, Pembimbing, Admin, Super Admin):
-/// [kembali] · Logo PLN ··· Lonceng notifikasi · Avatar profil · Hamburger (menu samping).
-/// Tombol keluar ada di menu samping (drawer), bukan di header.
+/// Shared header row for every role (participant, supervisor, admin, super admin):
+/// optional back button, PLN logo, notification bell, profile avatar and the
+/// drawer menu button. Sign-out lives in the drawer, not in the header.
 class AppHeaderBar extends StatelessWidget {
   const AppHeaderBar({super.key, this.onBack});
 
-  /// Diisi = tampilkan tombol kembali di kiri logo.
+  /// When set, a back button is shown to the left of the logo.
   final VoidCallback? onBack;
 
   static const _warnaIkon = Color(0xFF1E293B);
 
-  /// Halaman profil sesuai role akun yang login.
+  /// Profile page for the signed-in role.
   static Widget? _halamanProfil() => switch (AuthService.currentUser?.roleKey) {
-        'peserta' => const UserProfilPage(),
-        'pembimbing' => const PembimbingProfilPage(),
-        'admin' => const AdminProfilePage(isAdmin: true),
-        'superadmin' => const AdminProfilePage(),
-        _ => null,
-      };
+    'peserta' => const UserProfilPage(),
+    'pembimbing' => const PembimbingProfilPage(),
+    'admin' => const AdminProfilePage(isAdmin: true),
+    'superadmin' => const AdminProfilePage(),
+    _ => null,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -50,14 +50,23 @@ class AppHeaderBar extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
           onTap: () {
             final halaman = _halamanProfil();
-            if (halaman != null) Navigator.push(context, MaterialPageRoute(builder: (_) => halaman));
+            if (halaman != null) {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => halaman),
+              );
+            }
           },
           child: CircleAvatar(
             radius: 15,
             backgroundColor: AppColors.adminCyan,
             child: Text(
               akun?.inisial ?? '?',
-              style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 11.5,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
         ),
@@ -72,7 +81,7 @@ class AppHeaderBar extends StatelessWidget {
   }
 }
 
-/// Header lengkap (latar putih) = [AppHeaderBar] + judul & deskripsi halaman di bawahnya.
+/// Full white header: [AppHeaderBar] followed by the page title and description.
 class AppHeader extends StatelessWidget {
   const AppHeader({super.key, this.onBack, this.judul, this.deskripsi});
 
@@ -96,11 +105,25 @@ class AppHeader extends StatelessWidget {
             AppHeaderBar(onBack: onBack),
             if (judul != null) ...[
               const SizedBox(height: 10),
-              Text(judul!, style: const TextStyle(color: AppColors.textDark, fontSize: 18, fontWeight: FontWeight.bold)),
+              Text(
+                judul!,
+                style: const TextStyle(
+                  color: AppColors.textDark,
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ],
             if (deskripsi != null) ...[
               const SizedBox(height: 3),
-              Text(deskripsi!, style: const TextStyle(color: AppColors.textGrey, fontSize: 12, height: 1.3)),
+              Text(
+                deskripsi!,
+                style: const TextStyle(
+                  color: AppColors.textGrey,
+                  fontSize: 12,
+                  height: 1.3,
+                ),
+              ),
             ],
           ],
         ),
@@ -109,19 +132,24 @@ class AppHeader extends StatelessWidget {
   }
 }
 
-/// Lonceng notifikasi + jumlah belum dibaca (semua role, data dari /api/notifikasi).
+/// Notification bell with the unread count (all roles, from /api/notifikasi).
 class TombolNotifikasi extends StatelessWidget {
   const TombolNotifikasi({super.key});
 
   @override
   Widget build(BuildContext context) {
-    if (NotifikasiService.belumDibaca.value == null) NotifikasiService.perbaruiJumlah();
+    if (NotifikasiService.belumDibaca.value == null) {
+      NotifikasiService.perbaruiJumlah();
+    }
     return ValueListenableBuilder<int?>(
       valueListenable: NotifikasiService.belumDibaca,
       builder: (context, jumlah, _) => InkWell(
         borderRadius: BorderRadius.circular(20),
         onTap: () async {
-          await Navigator.push(context, MaterialPageRoute(builder: (_) => const UserNotifikasiPage()));
+          await Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const UserNotifikasiPage()),
+          );
           NotifikasiService.perbaruiJumlah();
         },
         child: Container(
@@ -134,13 +162,20 @@ class TombolNotifikasi extends StatelessWidget {
           child: Stack(
             clipBehavior: Clip.none,
             children: [
-              const Icon(Icons.notifications_none_rounded, color: AppHeaderBar._warnaIkon, size: 19),
+              const Icon(
+                Icons.notifications_none_rounded,
+                color: AppHeaderBar._warnaIkon,
+                size: 19,
+              ),
               if ((jumlah ?? 0) > 0)
                 Positioned(
                   right: -6,
                   top: -6,
                   child: Container(
-                    constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
+                    constraints: const BoxConstraints(
+                      minWidth: 16,
+                      minHeight: 16,
+                    ),
                     padding: const EdgeInsets.symmetric(horizontal: 3),
                     decoration: BoxDecoration(
                       color: const Color(0xFFEF4444),
@@ -150,7 +185,11 @@ class TombolNotifikasi extends StatelessWidget {
                     child: Text(
                       jumlah! > 99 ? '99+' : '$jumlah',
                       textAlign: TextAlign.center,
-                      style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 9,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ),

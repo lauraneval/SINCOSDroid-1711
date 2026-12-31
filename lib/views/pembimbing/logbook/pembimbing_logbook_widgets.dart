@@ -1,11 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../common/app_header_bar.dart';
 
-/// Kumpulan widget modular untuk menu Logbook PKL dan Modal Tinjau & Validasi (Gambar 2 & 3).
+/// Widgets for the supervisor's logbook list and review dialog.
 class PembimbingLogbookWidgets {
-  // =========================================================================
-  // 1. APP BAR / HEADER DENGAN LOGO PLN & PROFIL KANG CIHUY
-  // =========================================================================
   static Widget buildHeader({
     required BuildContext context,
     required GlobalKey<ScaffoldState> scaffoldKey,
@@ -17,9 +14,7 @@ class PembimbingLogbookWidgets {
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
       decoration: const BoxDecoration(
         color: Colors.white,
-        border: Border(
-          bottom: BorderSide(color: Color(0xFFE2E8F0), width: 1),
-        ),
+        border: Border(bottom: BorderSide(color: Color(0xFFE2E8F0), width: 1)),
       ),
       child: SafeArea(
         bottom: false,
@@ -29,7 +24,6 @@ class PembimbingLogbookWidgets {
             AppHeaderBar(onBack: onBack),
             const SizedBox(height: 12),
 
-            // Judul & Subtitle Sesuai Gambar 2
             const Text(
               'Monitoring & Validasi Logbook Harian',
               style: TextStyle(
@@ -54,9 +48,6 @@ class PembimbingLogbookWidgets {
     );
   }
 
-  // =========================================================================
-  // 2. 3 KARTU STATISTIK (MENUNGGU VALIDASI, TELAH DISETUJUI, PERLU REVISI)
-  // =========================================================================
   static Widget buildStatCards({
     required int menungguValidasi,
     required int telahDisetujui,
@@ -160,9 +151,6 @@ class PembimbingLogbookWidgets {
     );
   }
 
-  // =========================================================================
-  // 3. CARD FILTER & PENCARIAN LOGBOOK (GAMBAR 2)
-  // =========================================================================
   static Widget buildFilterSection({
     required BuildContext context,
     required String selectedMahasiswa,
@@ -190,10 +178,13 @@ class PembimbingLogbookWidgets {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // 1. Pilih Mahasiswa
           const Text(
             'Pilih Mahasiswa',
-            style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFF334155)),
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF334155),
+            ),
           ),
           const SizedBox(height: 6),
           Container(
@@ -207,12 +198,19 @@ class PembimbingLogbookWidgets {
               child: DropdownButton<String>(
                 value: selectedMahasiswa,
                 isExpanded: true,
-                icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF64748B)),
+                icon: const Icon(
+                  Icons.keyboard_arrow_down_rounded,
+                  color: Color(0xFF64748B),
+                ),
                 style: const TextStyle(fontSize: 13, color: Color(0xFF1E293B)),
                 items: listMahasiswa.map((mhs) {
                   return DropdownMenuItem<String>(
                     value: mhs,
-                    child: Text(mhs, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    child: Text(
+                      mhs,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   );
                 }).toList(),
                 onChanged: onMahasiswaChanged,
@@ -221,10 +219,13 @@ class PembimbingLogbookWidgets {
           ),
           const SizedBox(height: 12),
 
-          // 2. Status Validasi
           const Text(
             'Status Validasi',
-            style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFF334155)),
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF334155),
+            ),
           ),
           const SizedBox(height: 6),
           Container(
@@ -238,13 +239,13 @@ class PembimbingLogbookWidgets {
               child: DropdownButton<String>(
                 value: selectedStatus,
                 isExpanded: true,
-                icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF64748B)),
+                icon: const Icon(
+                  Icons.keyboard_arrow_down_rounded,
+                  color: Color(0xFF64748B),
+                ),
                 style: const TextStyle(fontSize: 13, color: Color(0xFF1E293B)),
                 items: listStatus.map((st) {
-                  return DropdownMenuItem<String>(
-                    value: st,
-                    child: Text(st),
-                  );
+                  return DropdownMenuItem<String>(value: st, child: Text(st));
                 }).toList(),
                 onChanged: onStatusChanged,
               ),
@@ -252,10 +253,13 @@ class PembimbingLogbookWidgets {
           ),
           const SizedBox(height: 12),
 
-          // 3. Tanggal Kegiatan
           const Text(
             'Tanggal Kegiatan',
-            style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFF334155)),
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF334155),
+            ),
           ),
           const SizedBox(height: 6),
           InkWell(
@@ -282,27 +286,40 @@ class PembimbingLogbookWidgets {
                     tglStr,
                     style: TextStyle(
                       fontSize: 13,
-                      color: selectedDate != null ? const Color(0xFF1E293B) : const Color(0xFF94A3B8),
+                      color: selectedDate != null
+                          ? const Color(0xFF1E293B)
+                          : const Color(0xFF94A3B8),
                     ),
                   ),
                   const Spacer(),
                   if (selectedDate != null)
                     GestureDetector(
                       onTap: () => onDateChanged(null),
-                      child: const Icon(Icons.close, size: 16, color: Color(0xFF64748B)),
+                      child: const Icon(
+                        Icons.close,
+                        size: 16,
+                        color: Color(0xFF64748B),
+                      ),
                     )
                   else
-                    const Icon(Icons.calendar_month_rounded, size: 18, color: Color(0xFF00A2B9)),
+                    const Icon(
+                      Icons.calendar_month_rounded,
+                      size: 18,
+                      color: Color(0xFF00A2B9),
+                    ),
                 ],
               ),
             ),
           ),
           const SizedBox(height: 12),
 
-          // 4. Cari Kegiatan + Tombol Cari
           const Text(
             'Cari Kegiatan',
-            style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFF334155)),
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF334155),
+            ),
           ),
           const SizedBox(height: 6),
           Row(
@@ -313,8 +330,14 @@ class PembimbingLogbookWidgets {
                   style: const TextStyle(fontSize: 13),
                   decoration: InputDecoration(
                     hintText: 'Cari judul/aktivitas...',
-                    hintStyle: const TextStyle(fontSize: 12.5, color: Color(0xFF94A3B8)),
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+                    hintStyle: const TextStyle(
+                      fontSize: 12.5,
+                      color: Color(0xFF94A3B8),
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 11,
+                    ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
                       borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
@@ -334,12 +357,20 @@ class PembimbingLogbookWidgets {
               ElevatedButton.icon(
                 onPressed: onSearchTap,
                 icon: const Icon(Icons.search, size: 16),
-                label: const Text('Cari', style: TextStyle(fontWeight: FontWeight.bold)),
+                label: const Text(
+                  'Cari',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF00A2B9),
                   foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                   elevation: 0,
                 ),
               ),
@@ -350,9 +381,6 @@ class PembimbingLogbookWidgets {
     );
   }
 
-  // =========================================================================
-  // 4. KARTU ITEM LOGBOOK MAHASISWA (GAMBAR 2)
-  // =========================================================================
   static Widget buildLogbookCard({
     required BuildContext context,
     required Map<String, dynamic> item,
@@ -386,7 +414,6 @@ class PembimbingLogbookWidgets {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Baris Atas: Mahasiswa, NIM & Status Badge
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -434,10 +461,13 @@ class PembimbingLogbookWidgets {
             const Divider(color: Color(0xFFF1F5F9), height: 1),
             const SizedBox(height: 10),
 
-            // Waktu Kegiatan
             Row(
               children: [
-                const Icon(Icons.access_time_rounded, size: 14, color: Color(0xFF64748B)),
+                const Icon(
+                  Icons.access_time_rounded,
+                  size: 14,
+                  color: Color(0xFF64748B),
+                ),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
@@ -453,7 +483,6 @@ class PembimbingLogbookWidgets {
             ),
             const SizedBox(height: 8),
 
-            // Judul Kegiatan
             Text(
               judul,
               style: const TextStyle(
@@ -464,7 +493,6 @@ class PembimbingLogbookWidgets {
             ),
             const SizedBox(height: 4),
 
-            // Uraian Singkat Aktivitas
             Text(
               aktivitas,
               style: const TextStyle(
@@ -477,11 +505,13 @@ class PembimbingLogbookWidgets {
             ),
             const SizedBox(height: 10),
 
-            // Catatan Pembimbing
             if (catatan.isNotEmpty)
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 8,
+                ),
                 margin: const EdgeInsets.only(bottom: 10),
                 decoration: BoxDecoration(
                   color: const Color(0xFFF8FAFC),
@@ -491,7 +521,11 @@ class PembimbingLogbookWidgets {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.comment_outlined, size: 14, color: Color(0xFF64748B)),
+                    const Icon(
+                      Icons.comment_outlined,
+                      size: 14,
+                      color: Color(0xFF64748B),
+                    ),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
@@ -507,18 +541,25 @@ class PembimbingLogbookWidgets {
                 ),
               ),
 
-            // Tombol Aksi "👁 Tinjau"
             Align(
               alignment: Alignment.centerRight,
               child: ElevatedButton.icon(
                 onPressed: onTinjau,
                 icon: const Icon(Icons.visibility_outlined, size: 15),
-                label: const Text('Tinjau', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5)),
+                label: const Text(
+                  'Tinjau',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5),
+                ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF00A2B9),
                   foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                   elevation: 0,
                 ),
               ),
@@ -570,9 +611,6 @@ class PembimbingLogbookWidgets {
     );
   }
 
-  // =========================================================================
-  // 5. MODAL DIALOG / BOTTOM SHEET "TINJAU & VALIDASI LOGBOOK" (GAMBAR 3)
-  // =========================================================================
   static void showTinjauValidasiModal({
     required BuildContext context,
     required Map<String, dynamic> item,
@@ -582,16 +620,17 @@ class PembimbingLogbookWidgets {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (ctx) => _TinjauValidasiDialogContent(item: item, onSave: onSave),
+      builder: (ctx) =>
+          _TinjauValidasiDialogContent(item: item, onSave: onSave),
     );
   }
 }
 
-/// Widget Stateful untuk Modal Tinjau & Validasi Logbook Sesuai Gambar 3
+/// Logbook review and validation dialog.
 class _TinjauValidasiDialogContent extends StatefulWidget {
   final Map<String, dynamic> item;
 
-  /// Kirim keputusan ke server; null = berhasil, selain itu pesan error.
+  /// Sends the decision to the server. Returns null on success, or an error message.
   final Future<String?> Function(String status, String catatan) onSave;
 
   const _TinjauValidasiDialogContent({
@@ -600,15 +639,17 @@ class _TinjauValidasiDialogContent extends StatefulWidget {
   });
 
   @override
-  State<_TinjauValidasiDialogContent> createState() => _TinjauValidasiDialogContentState();
+  State<_TinjauValidasiDialogContent> createState() =>
+      _TinjauValidasiDialogContentState();
 }
 
-class _TinjauValidasiDialogContentState extends State<_TinjauValidasiDialogContent> {
+class _TinjauValidasiDialogContentState
+    extends State<_TinjauValidasiDialogContent> {
   late String _statusVerifikasi;
   late TextEditingController _catatanCtrl;
   bool _menyimpan = false;
 
-  // Pilihan keputusan sama dengan web pembimbing (approved / revision_required / rejected)
+  // Same decisions as the web: approved, revision_required or rejected.
   final List<String> _statusOptions = [
     'Disetujui (Approved)',
     'Perlu Revisi',
@@ -627,9 +668,7 @@ class _TinjauValidasiDialogContentState extends State<_TinjauValidasiDialogConte
       _statusVerifikasi = 'Disetujui (Approved)';
     }
 
-    _catatanCtrl = TextEditingController(
-      text: widget.item['catatan'] ?? '',
-    );
+    _catatanCtrl = TextEditingController(text: widget.item['catatan'] ?? '');
   }
 
   @override
@@ -641,16 +680,17 @@ class _TinjauValidasiDialogContentState extends State<_TinjauValidasiDialogConte
   @override
   Widget build(BuildContext context) {
     final item = widget.item;
-    final nama = item['nama'] ?? 'Rian Pratama';
-    final nim = item['nim'] ?? '2311102001';
-    final tglIso = item['tglIso'] ?? '2026-11-01';
-    final jamDetail = item['jamDetail'] ?? '08:00:00 - 16:00:00 WIB';
-    final judul = item['judul'] ?? 'Implementasi Modul Pemantauan Jaringan & Telemetry PLTU';
-    final uraian = item['aktivitas'] ?? 'Mempelajari arsitektur database operasional monitoring PLTU dan konfigurasi telemetry sensor suhu boiler.';
-    final output = item['output'] ?? 'Data telemetri berhasil terhubung dengan sistem visualisasi dashboard lokal.';
-    final kendala = item['kendala'] ?? 'Tidak ada kendala berarti selama kegiatan.';
-    final solusi = item['solusi'] ?? 'Melakukan koordinasi aktif bersama tim divisi.';
-    final rencana = item['rencana'] ?? 'Melanjutkan tindak lanjut kegiatan harian sesuai arahan pembimbing.';
+    final nama = item['nama'] ?? '-';
+    final nim = item['nim'] ?? '-';
+    final tglIso = item['tglIso'] ?? '-';
+    final jamDetail = item['jamDetail'] ?? '-';
+    final judul = item['judul'] ?? '-';
+    final uraian = item['aktivitas'] ?? '-';
+    final output = item['output'] ?? '-';
+    final kendala =
+        item['kendala'] ?? 'Tidak ada kendala berarti selama kegiatan.';
+    final solusi = item['solusi'] ?? '-';
+    final rencana = item['rencana'] ?? '-';
 
     return Container(
       constraints: BoxConstraints(
@@ -662,7 +702,6 @@ class _TinjauValidasiDialogContentState extends State<_TinjauValidasiDialogConte
       ),
       child: Column(
         children: [
-          // Header Modal: Judul "Tinjau & Validasi Logbook" & Tombol Close
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 16, 12, 12),
             child: Row(
@@ -686,332 +725,355 @@ class _TinjauValidasiDialogContentState extends State<_TinjauValidasiDialogConte
           ),
           const Divider(color: Color(0xFFE2E8F0), height: 1),
 
-          // Konten Scrollable
           Expanded(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(18),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                // Info Mahasiswa Box (Gambar 3)
-                Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF8FAFC),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFE2E8F0)),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                  Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF8FAFC),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: const Color(0xFFE2E8F0)),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                nama,
+                                style: const TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFF0F172A),
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                'NIM: $nim',
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: Color(0xFF64748B),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
                             Text(
-                              nama,
+                              tglIso,
                               style: const TextStyle(
-                                fontSize: 15,
+                                fontSize: 14,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF0F172A),
+                                color: Color(0xFF00A2B9),
                               ),
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              'NIM: $nim',
+                              jamDetail,
                               style: const TextStyle(
-                                fontSize: 12,
+                                fontSize: 11,
                                 color: Color(0xFF64748B),
                               ),
                             ),
                           ],
                         ),
-                      ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+
+                  const Text(
+                    'JUDUL AKTIVITAS',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF64748B),
+                      letterSpacing: 0.5,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    judul,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF0F172A),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+
+                  const Text(
+                    'URAIAN AKTIVITAS KERJA',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF64748B),
+                      letterSpacing: 0.5,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  _buildInfoBox(uraian),
+                  const SizedBox(height: 14),
+
+                  Column(
+                    children: [
                       Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            tglIso,
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF00A2B9),
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            jamDetail,
-                            style: const TextStyle(
+                          const Text(
+                            'HASIL KEGIATAN (OUTPUT)',
+                            style: TextStyle(
                               fontSize: 11,
+                              fontWeight: FontWeight.bold,
                               color: Color(0xFF64748B),
+                              letterSpacing: 0.5,
                             ),
                           ),
+                          const SizedBox(height: 4),
+                          _buildInfoBox(output),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'KENDALA & HAMBATAN',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF64748B),
+                              letterSpacing: 0.5,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          _buildInfoBox(kendala),
                         ],
                       ),
                     ],
                   ),
-                ),
-                const SizedBox(height: 16),
+                  const SizedBox(height: 14),
 
-                // JUDUL AKTIVITAS
-                const Text(
-                  'JUDUL AKTIVITAS',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF64748B),
-                    letterSpacing: 0.5,
+                  Column(
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'SOLUSI DITERAPKAN',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF64748B),
+                              letterSpacing: 0.5,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          _buildInfoBox(solusi),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'RENCANA SELANJUTNYA',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF64748B),
+                              letterSpacing: 0.5,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          _buildInfoBox(rencana),
+                        ],
+                      ),
+                    ],
                   ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  judul,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF0F172A),
-                  ),
-                ),
-                const SizedBox(height: 14),
+                  const SizedBox(height: 20),
 
-                // URAIAN AKTIVITAS KERJA
-                const Text(
-                  'URAIAN AKTIVITAS KERJA',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF64748B),
-                    letterSpacing: 0.5,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                _buildInfoBox(uraian),
-                const SizedBox(height: 14),
+                  Container(height: 1, color: const Color(0xFFCBD5E1)),
+                  const SizedBox(height: 16),
 
-                // Baris Grid 1: HASIL KEGIATAN & KENDALA
-                Column(
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'HASIL KEGIATAN (OUTPUT)',
+                  Row(
+                    children: const [
+                      Icon(
+                        Icons.person_outline_rounded,
+                        color: Color(0xFF00A2B9),
+                        size: 18,
+                      ),
+                      SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Keputusan Validasi Pembimbing',
                           style: TextStyle(
-                            fontSize: 11,
+                            fontSize: 14,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF64748B),
-                            letterSpacing: 0.5,
+                            color: Color(0xFF00A2B9),
                           ),
-                        ),
-                        const SizedBox(height: 4),
-                        _buildInfoBox(output),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'KENDALA & HAMBATAN',
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF64748B),
-                            letterSpacing: 0.5,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        _buildInfoBox(kendala),
-                      ],
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-
-                // Baris Grid 2: SOLUSI DITERAPKAN & RENCANA SELANJUTNYA
-                Column(
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'SOLUSI DITERAPKAN',
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF64748B),
-                            letterSpacing: 0.5,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        _buildInfoBox(solusi),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'RENCANA SELANJUTNYA',
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF64748B),
-                            letterSpacing: 0.5,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        _buildInfoBox(rencana),
-                      ],
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 20),
-
-                // Garis Pemisah Putus-putus
-                Container(
-                  height: 1,
-                  color: const Color(0xFFCBD5E1),
-                ),
-                const SizedBox(height: 16),
-
-                // Bagian Keputusan Validasi Pembimbing (Gambar 3)
-                Row(
-                  children: const [
-                    Icon(Icons.person_outline_rounded, color: Color(0xFF00A2B9), size: 18),
-                    SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'Keputusan Validasi Pembimbing',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF00A2B9),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
 
-                // Status Verifikasi *
-                const Text(
-                  'Status Verifikasi *',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF334155),
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  decoration: BoxDecoration(
-                    border: Border.all(color: const Color(0xFFCBD5E1)),
-                    borderRadius: BorderRadius.circular(10),
-                    color: Colors.white,
-                  ),
-                  child: DropdownButtonHideUnderline(
-                    child: DropdownButton<String>(
-                      value: _statusVerifikasi,
-                      isExpanded: true,
-                      icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF64748B)),
-                      items: _statusOptions.map((st) {
-                        return DropdownMenuItem<String>(
-                          value: st,
-                          child: Text(st, style: const TextStyle(fontSize: 13, color: Color(0xFF1E293B))),
-                        );
-                      }).toList(),
-                      onChanged: (val) {
-                        if (val != null) {
-                          setState(() => _statusVerifikasi = val);
-                        }
-                      },
+                  const Text(
+                    'Status Verifikasi *',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF334155),
                     ),
                   ),
-                ),
-                const SizedBox(height: 14),
-
-                // Catatan Review / Alasan Revisi
-                const Text(
-                  'Catatan Review / Alasan Revisi',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF334155),
-                  ),
-                ),
-                const SizedBox(height: 6),
-                TextField(
-                  controller: _catatanCtrl,
-                  maxLines: 3,
-                  style: const TextStyle(fontSize: 13),
-                  decoration: InputDecoration(
-                    contentPadding: const EdgeInsets.all(12),
-                    border: OutlineInputBorder(
+                  const SizedBox(height: 6),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    decoration: BoxDecoration(
+                      border: Border.all(color: const Color(0xFFCBD5E1)),
                       borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
+                      color: Colors.white,
                     ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: Color(0xFF00A2B9)),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 20),
-
-                // Tombol Aksi Simpan & Batal
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton(
-                        onPressed: () => Navigator.pop(context),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: const Color(0xFF64748B),
-                          side: const BorderSide(color: Color(0xFFCBD5E1)),
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    child: DropdownButtonHideUnderline(
+                      child: DropdownButton<String>(
+                        value: _statusVerifikasi,
+                        isExpanded: true,
+                        icon: const Icon(
+                          Icons.keyboard_arrow_down_rounded,
+                          color: Color(0xFF64748B),
                         ),
-                        child: const Text('Batal'),
+                        items: _statusOptions.map((st) {
+                          return DropdownMenuItem<String>(
+                            value: st,
+                            child: Text(
+                              st,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                color: Color(0xFF1E293B),
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                        onChanged: (val) {
+                          if (val != null) {
+                            setState(() => _statusVerifikasi = val);
+                          }
+                        },
                       ),
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      flex: 2,
-                      child: ElevatedButton(
-                        onPressed: _menyimpan
-                            ? null
-                            : () async {
-                                setState(() => _menyimpan = true);
-                                final error = await widget.onSave(_statusVerifikasi, _catatanCtrl.text.trim());
-                                if (!context.mounted) return;
-                                setState(() => _menyimpan = false);
-                                if (error == null) {
-                                  Navigator.pop(context);
-                                } else {
-                                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error), backgroundColor: const Color(0xFFDC2626)));
-                                }
-                              },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF00A2B9),
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                          elevation: 0,
-                        ),
-                        child: _menyimpan
-                            ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                            : const Text('Simpan Keputusan', style: TextStyle(fontWeight: FontWeight.bold)),
+                  ),
+                  const SizedBox(height: 14),
+
+                  const Text(
+                    'Catatan Review / Alasan Revisi',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF334155),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  TextField(
+                    controller: _catatanCtrl,
+                    maxLines: 3,
+                    style: const TextStyle(fontSize: 13),
+                    decoration: InputDecoration(
+                      contentPadding: const EdgeInsets.all(12),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        borderSide: const BorderSide(color: Color(0xFF00A2B9)),
                       ),
                     ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-              ],
+                  ),
+                  const SizedBox(height: 20),
+
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: () => Navigator.pop(context),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: const Color(0xFF64748B),
+                            side: const BorderSide(color: Color(0xFFCBD5E1)),
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                          child: const Text('Batal'),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        flex: 2,
+                        child: ElevatedButton(
+                          onPressed: _menyimpan
+                              ? null
+                              : () async {
+                                  setState(() => _menyimpan = true);
+                                  final error = await widget.onSave(
+                                    _statusVerifikasi,
+                                    _catatanCtrl.text.trim(),
+                                  );
+                                  if (!context.mounted) return;
+                                  setState(() => _menyimpan = false);
+                                  if (error == null) {
+                                    Navigator.pop(context);
+                                  } else {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(error),
+                                        backgroundColor: const Color(
+                                          0xFFDC2626,
+                                        ),
+                                      ),
+                                    );
+                                  }
+                                },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF00A2B9),
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            elevation: 0,
+                          ),
+                          child: _menyimpan
+                              ? const SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: Colors.white,
+                                  ),
+                                )
+                              : const Text(
+                                  'Simpan Keputusan',
+                                  style: TextStyle(fontWeight: FontWeight.bold),
+                                ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                ],
               ),
             ),
           ),

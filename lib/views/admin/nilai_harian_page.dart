@@ -9,7 +9,7 @@ import 'admin_dashboard_widgets.dart';
 import 'nilai_harian_widgets.dart';
 import 'sertifikat_penilaian_sheet.dart';
 
-/// Penilaian harian seluruh mahasiswa (API /admin/nilai): daftar, input draft / publikasi.
+/// Evaluations for all students (/admin/nilai): list, draft and publish.
 class NilaiHarianPage extends StatefulWidget {
   const NilaiHarianPage({super.key});
 
@@ -32,7 +32,8 @@ class _NilaiHarianPageState extends State<NilaiHarianPage> {
   List<String> get _listStatus => _statusFilter.keys.toList();
 
   ReferensiPembimbing? _ref;
-  List<String> get _listMahasiswa => _ref?.mahasiswa.map((m) => '${m.nama} - ${m.nim}').toList() ?? [];
+  List<String> get _listMahasiswa =>
+      _ref?.mahasiswa.map((m) => '${m.nama} - ${m.nim}').toList() ?? [];
 
   final List<Evaluasi> _dataNilai = [];
   bool _memuat = true;
@@ -54,7 +55,10 @@ class _NilaiHarianPageState extends State<NilaiHarianPage> {
     try {
       _ref ??= await PembimbingService.referensi(segarkan: true);
       final page = lanjut ? _page + 1 : 1;
-      final h = await PembimbingService.nilai(page: page, status: _statusFilter[_selectedStatus]);
+      final h = await PembimbingService.nilai(
+        page: page,
+        status: _statusFilter[_selectedStatus],
+      );
       if (!mounted) return;
       setState(() {
         if (!lanjut) _dataNilai.clear();
@@ -100,22 +104,27 @@ class _NilaiHarianPageState extends State<NilaiHarianPage> {
         );
       },
     );
-    // Batal = hapus filter bulan
+    // Cancelling clears the month filter.
     setState(() => _selectedBulan = picked);
   }
 
   Map<String, dynamic> _baris(Evaluasi e) => {
-        'id': e.id,
-        'nama': e.pemilik?.nama ?? '-',
-        'nim': e.pemilik?.nim ?? '-',
-        'tanggal': e.tanggal != null ? '${e.tanggal!.day.toString().padLeft(2, '0')}/${e.tanggal!.month.toString().padLeft(2, '0')}/${e.tanggal!.year}' : '-',
-        'penilai': e.evaluator?.nama ?? '-',
-        'skor': e.totalNilai,
-        'status': e.status == 'published' ? 'Dipublikasikan' : 'Draf / Belum Publikasi',
-        'catatan': (e.catatan ?? '').isEmpty ? '-' : e.catatan,
-      };
+    'id': e.id,
+    'nama': e.pemilik?.nama ?? '-',
+    'nim': e.pemilik?.nim ?? '-',
+    'tanggal': e.tanggal != null
+        ? '${e.tanggal!.day.toString().padLeft(2, '0')}/${e.tanggal!.month.toString().padLeft(2, '0')}/${e.tanggal!.year}'
+        : '-',
+    'penilai': e.evaluator?.nama ?? '-',
+    'skor': e.totalNilai,
+    'status': e.status == 'published'
+        ? 'Dipublikasikan'
+        : 'Draf / Belum Publikasi',
+    'catatan': (e.catatan ?? '').isEmpty ? '-' : e.catatan,
+  };
 
-  /// Simpan dari modal input → API (draft / publish). false = gagal (modal tetap terbuka).
+  /// Saves the input modal through the API (draft or publish). Returns false on
+  /// failure so the modal stays open.
   Future<bool> _simpan(Map<String, dynamic> data) async {
     final idx = _listMahasiswa.indexOf(data['mahasiswaTerpilih'] as String);
     if (idx < 0 || _ref == null) return false;
@@ -131,8 +140,12 @@ class _NilaiHarianPageState extends State<NilaiHarianPage> {
         mahasiswaId: _ref!.mahasiswa[idx].id,
         tanggal: data['tanggalEvaluasi'] as DateTime,
         skor: skor,
-        catatanPeserta: (data['catatan'] as String).isEmpty ? null : data['catatan'],
-        catatanInternal: (data['catatanInternal'] as String).isEmpty ? null : data['catatanInternal'],
+        catatanPeserta: (data['catatan'] as String).isEmpty
+            ? null
+            : data['catatan'],
+        catatanInternal: (data['catatanInternal'] as String).isEmpty
+            ? null
+            : data['catatanInternal'],
         publikasi: data['publikasi'] == true,
       );
       if (mounted) {
@@ -141,14 +154,19 @@ class _NilaiHarianPageState extends State<NilaiHarianPage> {
       }
       return true;
     } on ApiException catch (e) {
-      // Dialog agar pesan tidak tertutup modal input
+      // Use a dialog so the message is not hidden behind the input modal.
       if (mounted) {
         await showDialog(
           context: context,
           builder: (c) => AlertDialog(
             title: const Text('Gagal menyimpan nilai'),
             content: Text(e.message),
-            actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('OK'))],
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(c),
+                child: const Text('OK'),
+              ),
+            ],
           ),
         );
       }
@@ -158,7 +176,11 @@ class _NilaiHarianPageState extends State<NilaiHarianPage> {
 
   void _bukaModalInput() {
     if (_listMahasiswa.isEmpty) {
-      AdminUi.pesan(context, 'Belum ada data mahasiswa untuk dinilai.', error: true);
+      AdminUi.pesan(
+        context,
+        'Belum ada data mahasiswa untuk dinilai.',
+        error: true,
+      );
       return;
     }
     NilaiHarianWidgets.showInputNilaiModal(
@@ -174,54 +196,108 @@ class _NilaiHarianPageState extends State<NilaiHarianPage> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('Nilai ${item['nama']}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+        title: Text(
+          'Nilai ${item['nama']}',
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        ),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Tanggal: ${item['tanggal']} • Penilai: ${item['penilai']}', style: const TextStyle(fontSize: 12, color: Color(0xFF64748B))),
-              Text('Status: ${item['status']}', style: const TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+              Text(
+                'Tanggal: ${item['tanggal']} • Penilai: ${item['penilai']}',
+                style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+              ),
+              Text(
+                'Status: ${item['status']}',
+                style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+              ),
               const SizedBox(height: 10),
-              ...e.detail.map((d) => Padding(
-                    padding: const EdgeInsets.only(bottom: 6),
-                    child: Row(
-                      children: [
-                        Expanded(child: Text('${d.kriteria}${d.bobot != null ? ' (${d.bobot}%)' : ''}', style: const TextStyle(fontSize: 12.5))),
-                        Text(d.nilai.toStringAsFixed(0), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.adminCyan)),
-                      ],
-                    ),
-                  )),
+              ...e.detail.map(
+                (d) => Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          '${d.kriteria}${d.bobot != null ? ' (${d.bobot}%)' : ''}',
+                          style: const TextStyle(fontSize: 12.5),
+                        ),
+                      ),
+                      Text(
+                        d.nilai.toStringAsFixed(0),
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.adminCyan,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
               const Divider(),
               Row(
                 children: [
-                  const Expanded(child: Text('Nilai Akhir', style: TextStyle(fontWeight: FontWeight.bold))),
-                  Text(Fmt.skor(e.totalNilai), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.adminCyan)),
+                  const Expanded(
+                    child: Text(
+                      'Nilai Akhir',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                  Text(
+                    Fmt.skor(e.totalNilai),
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.adminCyan,
+                    ),
+                  ),
                 ],
               ),
               if ((e.catatan ?? '').isNotEmpty) ...[
                 const SizedBox(height: 10),
-                Text('Catatan untuk peserta: ${e.catatan}', style: const TextStyle(fontSize: 12)),
+                Text(
+                  'Catatan untuk peserta: ${e.catatan}',
+                  style: const TextStyle(fontSize: 12),
+                ),
               ],
               if ((e.catatanInternal ?? '').isNotEmpty) ...[
                 const SizedBox(height: 6),
-                Text('Catatan internal: ${e.catatanInternal}', style: const TextStyle(fontSize: 12, color: Color(0xFF92400E))),
+                Text(
+                  'Catatan internal: ${e.catatanInternal}',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: Color(0xFF92400E),
+                  ),
+                ),
               ],
             ],
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Tutup')),
-          // Sertifikat diterbitkan admin setelah penilaian akhir dipublikasikan (masukan PLTU)
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Tutup'),
+          ),
+          // Certificates are issued by the admin once the final evaluation is published.
           if (e.status == 'published' && e.pemilik != null)
             ElevatedButton.icon(
               onPressed: () {
                 Navigator.pop(ctx);
-                SertifikatPenilaianSheet.buka(context, mahasiswaId: e.pemilik!.id, nama: e.pemilik!.nama);
+                SertifikatPenilaianSheet.buka(
+                  context,
+                  mahasiswaId: e.pemilik!.id,
+                  nama: e.pemilik!.nama,
+                );
               },
               icon: const Icon(Icons.workspace_premium_rounded, size: 18),
               label: const Text('Sertifikat'),
-              style: ElevatedButton.styleFrom(backgroundColor: AppColors.adminCyan, foregroundColor: Colors.white),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.adminCyan,
+                foregroundColor: Colors.white,
+              ),
             ),
         ],
       ),
@@ -231,9 +307,20 @@ class _NilaiHarianPageState extends State<NilaiHarianPage> {
   List<Map<String, dynamic>> get _filteredItems {
     final q = _searchCtrl.text.trim().toLowerCase();
     return _dataNilai
-        .where((e) => _selectedBulan == null || (e.tanggal != null && e.tanggal!.year == _selectedBulan!.year && e.tanggal!.month == _selectedBulan!.month))
+        .where(
+          (e) =>
+              _selectedBulan == null ||
+              (e.tanggal != null &&
+                  e.tanggal!.year == _selectedBulan!.year &&
+                  e.tanggal!.month == _selectedBulan!.month),
+        )
         .map(_baris)
-        .where((item) => q.isEmpty || item['nama'].toString().toLowerCase().contains(q) || item['nim'].toString().toLowerCase().contains(q))
+        .where(
+          (item) =>
+              q.isEmpty ||
+              item['nama'].toString().toLowerCase().contains(q) ||
+              item['nim'].toString().toLowerCase().contains(q),
+        )
         .toList();
   }
 
@@ -244,21 +331,23 @@ class _NilaiHarianPageState extends State<NilaiHarianPage> {
     return Scaffold(
       key: _scaffoldKey,
       backgroundColor: AppColors.scaffoldBackground,
-      endDrawer: AdminDashboardWidgets.buildDrawer(context, currentRoute: 'nilai_harian'),
+      endDrawer: AdminDashboardWidgets.buildDrawer(
+        context,
+        currentRoute: 'nilai_harian',
+      ),
       body: Column(
         children: [
-          // 1. TOPBAR
           AdminDashboardWidgets.buildHeader(
             context: context,
             onLogoutTap: _confirmLogout,
             scaffoldKey: _scaffoldKey,
             title: 'Penilaian Akhir Magang',
-            subtitle: 'Input nilai evaluasi keseluruhan mahasiswa di akhir masa kontrak PKL',
+            subtitle:
+                'Input nilai evaluasi keseluruhan mahasiswa di akhir masa kontrak PKL',
             showBackButton: true,
             onBackTap: () => Navigator.pop(context),
           ),
 
-          // 2. KONTEN SCROLLABLE
           Expanded(
             child: RefreshIndicator(
               color: AppColors.adminCyan,
@@ -279,7 +368,8 @@ class _NilaiHarianPageState extends State<NilaiHarianPage> {
                       listStatus: _listStatus,
                       selectedBulan: _selectedBulan,
                       searchCtrl: _searchCtrl,
-                      onStatusChanged: (v) => setState(() => _selectedStatus = v ?? 'Semua Status'),
+                      onStatusChanged: (v) =>
+                          setState(() => _selectedStatus = v ?? 'Semua Status'),
                       onPickBulan: _pickBulan,
                       onApply: () {
                         FocusScope.of(context).unfocus();
@@ -289,7 +379,8 @@ class _NilaiHarianPageState extends State<NilaiHarianPage> {
                     const SizedBox(height: 20),
 
                     if (_memuat && _dataNilai.isEmpty) AdminUi.memuat(),
-                    if (_error != null && _dataNilai.isEmpty) AdminUi.gagal(_error!, _muat),
+                    if (_error != null && _dataNilai.isEmpty)
+                      AdminUi.gagal(_error!, _muat),
 
                     if (!_memuat || _dataNilai.isNotEmpty)
                       NilaiHarianWidgets.buildDaftarNilaiCard(
@@ -303,8 +394,12 @@ class _NilaiHarianPageState extends State<NilaiHarianPage> {
                         child: TextButton.icon(
                           onPressed: _memuat ? null : () => _muat(lanjut: true),
                           icon: const Icon(Icons.expand_more, size: 18),
-                          label: Text(_memuat ? 'Memuat...' : 'Muat lebih banyak'),
-                          style: TextButton.styleFrom(foregroundColor: AppColors.adminCyan),
+                          label: Text(
+                            _memuat ? 'Memuat...' : 'Muat lebih banyak',
+                          ),
+                          style: TextButton.styleFrom(
+                            foregroundColor: AppColors.adminCyan,
+                          ),
                         ),
                       ),
                     const SizedBox(height: 24),

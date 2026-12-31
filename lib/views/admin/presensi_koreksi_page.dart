@@ -8,8 +8,9 @@ import 'admin_common.dart';
 import 'admin_dashboard_widgets.dart';
 import 'presensi_koreksi_widgets.dart';
 
-/// Monitoring presensi seluruh mahasiswa (API /admin/absensi) + review pengajuan koreksi
-/// (web admin tidak mengubah presensi langsung; koreksi lewat pengajuan peserta).
+/// Attendance monitoring for all students (/admin/absensi) and review of correction
+/// requests. As on the web, admins never edit attendance directly; changes go
+/// through the participant's correction request.
 class PresensiKoreksiPage extends StatefulWidget {
   const PresensiKoreksiPage({super.key});
 
@@ -24,7 +25,7 @@ class _PresensiKoreksiPageState extends State<PresensiKoreksiPage> {
   String _selectedStatus = 'Semua Status';
   final _searchCtrl = TextEditingController();
 
-  // Label tampilan → status presensi API
+  // Display label to API attendance status.
   static const Map<String, List<String>?> _statusFilter = {
     'Semua Status': null,
     'Hadir Tepat': ['present'],
@@ -103,12 +104,12 @@ class _PresensiKoreksiPageState extends State<PresensiKoreksiPage> {
   }
 
   static String _label(String status) => switch (status) {
-        'present' => 'Hadir Tepat',
-        'late' => 'Terlambat',
-        'leave' || 'sick' => 'Izin / Sakit',
-        'absent' => 'Tidak Hadir',
-        _ => status,
-      };
+    'present' => 'Hadir Tepat',
+    'late' => 'Terlambat',
+    'leave' || 'sick' => 'Izin / Sakit',
+    'absent' => 'Tidak Hadir',
+    _ => status,
+  };
 
   Map<String, dynamic> _baris(Absensi a) {
     final jam = a.totalMenitKerja;
@@ -117,8 +118,12 @@ class _PresensiKoreksiPageState extends State<PresensiKoreksiPage> {
       'mahasiswaId': a.pemilik?.id,
       'nim': a.pemilik?.nim ?? '-',
       'nama': a.pemilik?.nama ?? '-',
-      'jamMasuk': a.checkInAt != null ? '${Fmt.jam(a.checkInAt!)} WIB' : '--:--',
-      'jamPulang': a.checkOutAt != null ? '${Fmt.jam(a.checkOutAt!)} WIB' : '--:--',
+      'jamMasuk': a.checkInAt != null
+          ? '${Fmt.jam(a.checkInAt!)} WIB'
+          : '--:--',
+      'jamPulang': a.checkOutAt != null
+          ? '${Fmt.jam(a.checkOutAt!)} WIB'
+          : '--:--',
       'buktiSelfie': a.selfieMasukUrl ?? '-',
       'status': _label(a.status),
       'keterlambatan': a.menitTerlambat > 0 ? '${a.menitTerlambat} menit' : '-',
@@ -128,17 +133,24 @@ class _PresensiKoreksiPageState extends State<PresensiKoreksiPage> {
     };
   }
 
-  /// Tombol "Koreksi" pada baris → pengajuan koreksi peserta tersebut (jika ada).
+  /// The row's "Koreksi" button opens that participant's correction request, if any.
   void _bukaModalKoreksi(Map<String, dynamic> item) {
-    final milik = _koreksiMenunggu.where((k) => k.pemilik?.id == item['mahasiswaId']).toList();
+    final milik = _koreksiMenunggu
+        .where((k) => k.pemilik?.id == item['mahasiswaId'])
+        .toList();
     if (milik.isEmpty) {
-      AdminUi.pesan(context, 'Tidak ada pengajuan koreksi menunggu dari ${item['nama']}. Koreksi presensi diajukan peserta melalui menu Presensi.');
+      AdminUi.pesan(
+        context,
+        'Tidak ada pengajuan koreksi menunggu dari ${item['nama']}. Koreksi presensi diajukan peserta melalui menu Presensi.',
+      );
       return;
     }
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(16))),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
       builder: (ctx) => SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
@@ -148,18 +160,29 @@ class _PresensiKoreksiPageState extends State<PresensiKoreksiPage> {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.edit_calendar_rounded, color: AppColors.adminCyan),
+                  const Icon(
+                    Icons.edit_calendar_rounded,
+                    color: AppColors.adminCyan,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text('Koreksi Presensi: ${item['nama']}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                    child: Text(
+                      'Koreksi Presensi: ${item['nama']}',
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ),
                 ],
               ),
               const SizedBox(height: 14),
-              ...milik.map((k) => AdminUi.kartuKoreksi(ctx, k, (setujui) {
-                    Navigator.pop(ctx);
-                    _reviewKoreksi(k, setujui);
-                  })),
+              ...milik.map(
+                (k) => AdminUi.kartuKoreksi(ctx, k, (setujui) {
+                  Navigator.pop(ctx);
+                  _reviewKoreksi(k, setujui);
+                }),
+              ),
             ],
           ),
         ),
@@ -175,7 +198,16 @@ class _PresensiKoreksiPageState extends State<PresensiKoreksiPage> {
       warna: setujui ? const Color(0xFF16A34A) : const Color(0xFFDC2626),
     );
     if (catatan == null || !mounted) return;
-    if (await AdminUi.jalankan(context, () => PembimbingService.reviewKoreksi(k.id, setujui: setujui, catatan: catatan))) _muat();
+    if (await AdminUi.jalankan(
+      context,
+      () => PembimbingService.reviewKoreksi(
+        k.id,
+        setujui: setujui,
+        catatan: catatan,
+      ),
+    )) {
+      _muat();
+    }
   }
 
   List<Map<String, dynamic>> get _filteredItems {
@@ -184,7 +216,12 @@ class _PresensiKoreksiPageState extends State<PresensiKoreksiPage> {
     return (_dataPresensi ?? [])
         .where((a) => status == null || status.contains(a.status))
         .map(_baris)
-        .where((item) => q.isEmpty || item['nama'].toString().toLowerCase().contains(q) || item['nim'].toString().toLowerCase().contains(q))
+        .where(
+          (item) =>
+              q.isEmpty ||
+              item['nama'].toString().toLowerCase().contains(q) ||
+              item['nim'].toString().toLowerCase().contains(q),
+        )
         .toList();
   }
 
@@ -198,21 +235,23 @@ class _PresensiKoreksiPageState extends State<PresensiKoreksiPage> {
     return Scaffold(
       key: _scaffoldKey,
       backgroundColor: AppColors.scaffoldBackground,
-      endDrawer: AdminDashboardWidgets.buildDrawer(context, currentRoute: 'presensi'),
+      endDrawer: AdminDashboardWidgets.buildDrawer(
+        context,
+        currentRoute: 'presensi',
+      ),
       body: Column(
         children: [
-          // 1. TopBar
           AdminDashboardWidgets.buildHeader(
             context: context,
             onLogoutTap: _confirmLogout,
             scaffoldKey: _scaffoldKey,
             title: 'Monitoring Presensi (Kehadiran)',
-            subtitle: 'Pantau kehadiran harian dan validasi pengajuan koreksi absensi mahasiswa',
+            subtitle:
+                'Pantau kehadiran harian dan validasi pengajuan koreksi absensi mahasiswa',
             showBackButton: true,
             onBackTap: () => Navigator.pop(context),
           ),
 
-          // 2. Konten Utama
           Expanded(
             child: RefreshIndicator(
               color: AppColors.adminCyan,
@@ -223,7 +262,6 @@ class _PresensiKoreksiPageState extends State<PresensiKoreksiPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Stat cards
                     PresensiKoreksiWidgets.buildStatCards(
                       hadirTepat: _stat('hadir'),
                       terlambat: _stat('terlambat'),
@@ -232,25 +270,35 @@ class _PresensiKoreksiPageState extends State<PresensiKoreksiPage> {
                     ),
                     const SizedBox(height: 16),
 
-                    // Pengajuan koreksi menunggu review (fitur web admin)
+                    // Correction requests awaiting review.
                     if (_koreksiMenunggu.isNotEmpty) ...[
                       Text(
                         'Pengajuan Koreksi Menunggu Review (${_koreksiMenunggu.length})',
-                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.textDark),
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.textDark,
+                        ),
                       ),
                       const SizedBox(height: 8),
-                      ..._koreksiMenunggu.map((k) => AdminUi.kartuKoreksi(context, k, (setujui) => _reviewKoreksi(k, setujui))),
+                      ..._koreksiMenunggu.map(
+                        (k) => AdminUi.kartuKoreksi(
+                          context,
+                          k,
+                          (setujui) => _reviewKoreksi(k, setujui),
+                        ),
+                      ),
                       const SizedBox(height: 10),
                     ],
 
-                    // Filter card
                     PresensiKoreksiWidgets.buildFilterCard(
                       selectedDate: _selectedDate,
                       selectedStatus: _selectedStatus,
                       listStatus: _listStatus,
                       searchCtrl: _searchCtrl,
                       onPickDate: _pickDate,
-                      onStatusChanged: (v) => setState(() => _selectedStatus = v ?? 'Semua Status'),
+                      onStatusChanged: (v) =>
+                          setState(() => _selectedStatus = v ?? 'Semua Status'),
                       onApply: () {
                         FocusScope.of(context).unfocus();
                         setState(() {});
@@ -258,10 +306,11 @@ class _PresensiKoreksiPageState extends State<PresensiKoreksiPage> {
                     ),
                     const SizedBox(height: 20),
 
-                    if (_dataPresensi == null && _error == null) AdminUi.memuat(),
-                    if (_error != null && _dataPresensi == null) AdminUi.gagal(_error!, _muat),
+                    if (_dataPresensi == null && _error == null)
+                      AdminUi.memuat(),
+                    if (_error != null && _dataPresensi == null)
+                      AdminUi.gagal(_error!, _muat),
 
-                    // Daftar kehadiran
                     if (_dataPresensi != null)
                       PresensiKoreksiWidgets.buildDaftarKehadiranCard(
                         context: context,
