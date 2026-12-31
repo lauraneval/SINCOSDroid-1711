@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../user/user_common.dart';
 
 class RegisterWidgets {
-  /// Header Atas: Tombol Back, Logo PLN Indonesia Power, dan Tombol "Masuk"
   static Widget buildHeaderBar(BuildContext context) {
     return Container(
       color: Colors.white,
@@ -16,13 +15,9 @@ class RegisterWidgets {
             constraints: const BoxConstraints(),
           ),
           const SizedBox(width: 8),
-          Image.asset(
-            'assets/logo-pln.png',
-            height: 28,
-            fit: BoxFit.contain,
-          ),
+          Image.asset('assets/logo-pln.png', height: 28, fit: BoxFit.contain),
           const Spacer(),
-          // Tombol "Tanya Kami" (chatbot FAQ publik, sama dengan widget chatbot di halaman pengajuan web)
+          // "Tanya Kami": the public FAQ chatbot, as on the web application page.
           InkWell(
             onTap: () => UserUi.tampilkanChatbot(context),
             borderRadius: BorderRadius.circular(16),
@@ -37,20 +32,31 @@ class RegisterWidgets {
                 children: [
                   Icon(Icons.smart_toy_outlined, color: Colors.white, size: 14),
                   SizedBox(width: 5),
-                  Text('Tanya Kami', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
+                  Text(
+                    'Tanya Kami',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ],
               ),
             ),
           ),
           const SizedBox(width: 8),
-          // Tombol responsif dengan FittedBox agar bebas overflow di semua ukuran layar HP
+          // FittedBox keeps the button from overflowing on narrow screens.
           Flexible(
             child: FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerRight,
               child: OutlinedButton.icon(
                 onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.login_rounded, size: 14, color: Color(0xFF00A2B9)),
+                icon: const Icon(
+                  Icons.login_rounded,
+                  size: 14,
+                  color: Color(0xFF00A2B9),
+                ),
                 label: const Text(
                   'Masuk',
                   style: TextStyle(
@@ -64,7 +70,10 @@ class RegisterWidgets {
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                   ),
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
                   minimumSize: Size.zero,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
@@ -76,17 +85,13 @@ class RegisterWidgets {
     );
   }
 
-  /// Banner Hero Gelap (Formulir Pendaftaran Magang Baru)
   static Widget buildHeroSection() {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 24.0),
       decoration: const BoxDecoration(
         gradient: LinearGradient(
-          colors: [
-            Color(0xFF0B253A),
-            Color(0xFF0F4765),
-          ],
+          colors: [Color(0xFF0B253A), Color(0xFF0F4765)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -94,7 +99,6 @@ class RegisterWidgets {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Badge Periode Aktif
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
@@ -120,7 +124,6 @@ class RegisterWidgets {
           ),
           const SizedBox(height: 14),
 
-          // Judul Utama
           const Text(
             'Formulir Pendaftaran Magang\nBaru',
             style: TextStyle(
@@ -132,7 +135,6 @@ class RegisterWidgets {
           ),
           const SizedBox(height: 10),
 
-          // Deskripsi
           Text(
             'Lengkapi data diri, latar belakang akademik, serta unggah berkas persyaratan resmi (CV, Proposal Magang, dan Surat Pengantar Kampus) untuk pengajuan praktik kerja di PLTU Adipala.',
             style: TextStyle(
@@ -146,7 +148,6 @@ class RegisterWidgets {
     );
   }
 
-  /// Header Setiap Section (Nomor, Icon Lingkaran, Judul & Subjudul)
   static Widget buildSectionHeader({
     required IconData icon,
     required String title,
@@ -158,7 +159,7 @@ class RegisterWidgets {
         Container(
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
-            color: const Color(0xFFE0F7FA), // Light Cyan
+            color: const Color(0xFFE0F7FA),
             shape: BoxShape.circle,
             border: Border.all(color: const Color(0xFFB2EBF2)),
           ),
@@ -193,7 +194,6 @@ class RegisterWidgets {
     );
   }
 
-  /// Label Input dengan Asterisk Merah untuk Field Wajib
   static Widget buildLabel(String text, {bool isRequired = false}) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 6.0),
@@ -221,7 +221,6 @@ class RegisterWidgets {
     );
   }
 
-  /// Teks Bantuan di Bawah Input
   static Widget buildHelperText(String text) {
     return Padding(
       padding: const EdgeInsets.only(top: 4.0, bottom: 2.0),
@@ -236,7 +235,6 @@ class RegisterWidgets {
     );
   }
 
-  /// Dekorasi Input Standar Mobile (Clean Bordered with Soft Background)
   static InputDecoration inputDecoration({
     required String hint,
     Widget? suffixWidget,
@@ -246,11 +244,9 @@ class RegisterWidgets {
       filled: true,
       fillColor: const Color(0xFFF8FAFC),
       hintText: hint,
-      hintStyle: const TextStyle(
-        color: Color(0xFF94A3B8),
-        fontSize: 13,
-      ),
-      suffixIcon: suffixWidget ??
+      hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
+      suffixIcon:
+          suffixWidget ??
           (suffixIcon != null
               ? Icon(suffixIcon, color: const Color(0xFF64748B), size: 20)
               : null),
@@ -270,7 +266,6 @@ class RegisterWidgets {
     );
   }
 
-  /// Kartu Upload Dokumen Persyaratan
   static Widget buildUploadCard({
     required String title,
     required String formats,
@@ -289,7 +284,9 @@ class RegisterWidgets {
           color: isUploaded ? const Color(0xFFF0FDF4) : const Color(0xFFF8FAFC),
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
-            color: isUploaded ? const Color(0xFF86EFAC) : const Color(0xFFCBD5E1),
+            color: isUploaded
+                ? const Color(0xFF86EFAC)
+                : const Color(0xFFCBD5E1),
             style: isUploaded ? BorderStyle.solid : BorderStyle.solid,
             width: 1.2,
           ),
@@ -299,12 +296,16 @@ class RegisterWidgets {
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: isUploaded ? const Color(0xFFDCFCE7) : const Color(0xFFE0F7FA),
+                color: isUploaded
+                    ? const Color(0xFFDCFCE7)
+                    : const Color(0xFFE0F7FA),
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 isUploaded ? Icons.check_circle_outline : icon,
-                color: isUploaded ? const Color(0xFF16A34A) : const Color(0xFF00A2B9),
+                color: isUploaded
+                    ? const Color(0xFF16A34A)
+                    : const Color(0xFF00A2B9),
                 size: 22,
               ),
             ),
@@ -334,8 +335,12 @@ class RegisterWidgets {
                     isUploaded ? 'File: $selectedFile' : formats,
                     style: TextStyle(
                       fontSize: 11,
-                      color: isUploaded ? const Color(0xFF16A34A) : const Color(0xFF64748B),
-                      fontWeight: isUploaded ? FontWeight.w600 : FontWeight.normal,
+                      color: isUploaded
+                          ? const Color(0xFF16A34A)
+                          : const Color(0xFF64748B),
+                      fontWeight: isUploaded
+                          ? FontWeight.w600
+                          : FontWeight.normal,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -346,7 +351,9 @@ class RegisterWidgets {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
-                color: isUploaded ? const Color(0xFF16A34A) : const Color(0xFF00A2B9),
+                color: isUploaded
+                    ? const Color(0xFF16A34A)
+                    : const Color(0xFF00A2B9),
                 borderRadius: BorderRadius.circular(6),
               ),
               child: Text(
@@ -364,7 +371,6 @@ class RegisterWidgets {
     );
   }
 
-  /// Kotak Informasi Akun Portal Magang (Aksen Kuning di Kiri)
   static Widget buildInfoBox() {
     return Container(
       width: double.infinity,
@@ -376,7 +382,6 @@ class RegisterWidgets {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Garis kuning tebal di sisi kiri sesuai gambar
             Container(
               width: 5,
               decoration: const BoxDecoration(

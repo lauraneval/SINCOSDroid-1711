@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../../constants/app_colors.dart';
 
 class TambahPesertaWidgets {
-  // 1. Widget Judul Bagian / Section Form
   static Widget buildSectionHeader(IconData icon, String title) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10),
@@ -23,7 +22,6 @@ class TambahPesertaWidgets {
     );
   }
 
-  // 2. Widget Cetakan Input Teks Reusable
   static Widget buildInputField({
     required String label,
     required String hint,
@@ -38,7 +36,11 @@ class TambahPesertaWidgets {
       children: [
         Text(
           label,
-          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textDark),
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.bold,
+            color: AppColors.textDark,
+          ),
         ),
         const SizedBox(height: 6),
         TextField(
@@ -50,20 +52,36 @@ class TambahPesertaWidgets {
           decoration: InputDecoration(
             hintText: hint,
             hintStyle: const TextStyle(fontSize: 12, color: AppColors.textGrey),
-            suffixIcon: suffixIcon != null ? Icon(suffixIcon, color: AppColors.adminCyan, size: 20) : null,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            suffixIcon: suffixIcon != null
+                ? Icon(suffixIcon, color: AppColors.adminCyan, size: 20)
+                : null,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 12,
+            ),
             filled: true,
             fillColor: Colors.white,
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: AppColors.cardBorder)),
-            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: AppColors.cardBorder)),
-            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: AppColors.adminCyan, width: 1.5)),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: const BorderSide(color: AppColors.cardBorder),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: const BorderSide(color: AppColors.cardBorder),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: const BorderSide(
+                color: AppColors.adminCyan,
+                width: 1.5,
+              ),
+            ),
           ),
         ),
       ],
     );
   }
 
-  // 3. Widget Cetakan Dropdown Reusable
   static Widget buildDropdownField({
     required String label,
     required String value,
@@ -75,29 +93,58 @@ class TambahPesertaWidgets {
       children: [
         Text(
           label,
-          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textDark),
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.bold,
+            color: AppColors.textDark,
+          ),
         ),
         const SizedBox(height: 6),
         DropdownButtonFormField<String>(
-          value: value,
-          icon: const Icon(Icons.keyboard_arrow_down, color: AppColors.textGrey),
+          key: ValueKey(value),
+          initialValue: value,
+          icon: const Icon(
+            Icons.keyboard_arrow_down,
+            color: AppColors.textGrey,
+          ),
           style: const TextStyle(fontSize: 13, color: AppColors.textDark),
           decoration: InputDecoration(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 12,
+            ),
             filled: true,
             fillColor: Colors.white,
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: AppColors.cardBorder)),
-            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: AppColors.cardBorder)),
-            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: AppColors.adminCyan, width: 1.5)),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: const BorderSide(color: AppColors.cardBorder),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: const BorderSide(color: AppColors.cardBorder),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: const BorderSide(
+                color: AppColors.adminCyan,
+                width: 1.5,
+              ),
+            ),
           ),
-          items: items.map((e) => DropdownMenuItem(value: e, child: Text(e, style: const TextStyle(fontSize: 13)))).toList(),
+          items: items
+              .map(
+                (e) => DropdownMenuItem(
+                  value: e,
+                  child: Text(e, style: const TextStyle(fontSize: 13)),
+                ),
+              )
+              .toList(),
           onChanged: onChanged,
         ),
       ],
     );
   }
 
-  // 4. Widget Kotak Upload Dokumen
   static Widget buildUploadBox({
     required String label,
     required String title,
@@ -107,7 +154,14 @@ class TambahPesertaWidgets {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textDark)),
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.bold,
+            color: AppColors.textDark,
+          ),
+        ),
         const SizedBox(height: 6),
         InkWell(
           onTap: onTap,
@@ -125,11 +179,28 @@ class TambahPesertaWidgets {
                 CircleAvatar(
                   radius: 16,
                   backgroundColor: AppColors.adminCyan,
-                  child: const Icon(Icons.arrow_upward, size: 16, color: Colors.white),
+                  child: const Icon(
+                    Icons.arrow_upward,
+                    size: 16,
+                    color: Colors.white,
+                  ),
                 ),
                 const SizedBox(height: 6),
-                Text(title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textDark)),
-                Text(subtitle, style: const TextStyle(fontSize: 10, color: AppColors.textGrey)),
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textDark,
+                  ),
+                ),
+                Text(
+                  subtitle,
+                  style: const TextStyle(
+                    fontSize: 10,
+                    color: AppColors.textGrey,
+                  ),
+                ),
               ],
             ),
           ),
@@ -138,7 +209,6 @@ class TambahPesertaWidgets {
     );
   }
 
-  // 5. Widget Kotak Pembuatan Akun Portal
   static Widget buildPortalAccountBox({
     required bool isChecked,
     required ValueChanged<bool?> onChecked,
@@ -169,32 +239,54 @@ class TambahPesertaWidgets {
               const Expanded(
                 child: Text(
                   'Buatkan akun portal peserta magang sekarang',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textDark),
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textDark,
+                  ),
                 ),
               ),
             ],
           ),
           if (isChecked) ...[
             const SizedBox(height: 12),
-            const Text('Password Awal Akun Peserta:', style: TextStyle(fontSize: 11, color: AppColors.textDark, fontWeight: FontWeight.w600)),
+            const Text(
+              'Password Awal Akun Peserta:',
+              style: TextStyle(
+                fontSize: 11,
+                color: AppColors.textDark,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
             const SizedBox(height: 6),
             TextField(
               controller: passwordCtrl,
               style: const TextStyle(fontSize: 13),
               decoration: InputDecoration(
-                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
                 filled: true,
                 fillColor: Colors.white,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: AppColors.cardBorder)),
-                enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: AppColors.cardBorder)),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: const BorderSide(color: AppColors.cardBorder),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: const BorderSide(color: AppColors.cardBorder),
+                ),
               ),
             ),
             const SizedBox(height: 6),
-            const Text('* Username otomatis menggunakan NIM.', style: TextStyle(fontSize: 10, color: AppColors.textGrey)),
+            const Text(
+              '* Username otomatis menggunakan NIM.',
+              style: TextStyle(fontSize: 10, color: AppColors.textGrey),
+            ),
           ],
         ],
       ),
     );
   }
 }
-

@@ -26,6 +26,12 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>SINCOS uses the camera to take an attendance selfie.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>SINCOS uses your location to verify that attendance is recorded inside the office area.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>SINCOS lets you attach photos and documents from your library to reports and requests.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

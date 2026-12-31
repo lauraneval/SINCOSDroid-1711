@@ -1,4 +1,4 @@
-package com.example.sincos
+package id.my.sincos
 
 import io.flutter.embedding.android.FlutterActivity
 

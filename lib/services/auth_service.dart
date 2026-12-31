@@ -3,12 +3,12 @@ import '../models/akun.dart';
 import 'api_client.dart';
 import 'peserta_service.dart';
 
-/// Login, penyimpanan token, dan data akun yang sedang login (semua role).
+/// Login, token storage, and the signed-in account (all roles).
 class AuthService {
   static const _tokenKey = 'sincos_token';
   static const _storage = FlutterSecureStorage();
 
-  /// Akun yang sedang login (null jika belum login / belum dimuat).
+  /// The signed-in account, or null when signed out or not loaded yet.
   static Akun? currentUser;
 
   static ApiClient get _api => ApiClient.instance;
@@ -21,13 +21,21 @@ class AuthService {
     return currentUser!;
   }
 
-  /// Login dengan email atau NIM/username. [ingatSaya] = token disimpan sehingga tidak perlu login ulang.
-  static Future<Akun> login(String login, String password, {bool ingatSaya = true}) async {
-    final response = await _api.post('/login', data: {
-      'email': login.trim(),
-      'password': password,
-      'device_name': 'sincos-mobile',
-    });
+  /// Signs in with an email or a NIM/username. When [ingatSaya] is true the
+  /// token is persisted so the user stays signed in.
+  static Future<Akun> login(
+    String login,
+    String password, {
+    bool ingatSaya = true,
+  }) async {
+    final response = await _api.post(
+      '/login',
+      data: {
+        'email': login.trim(),
+        'password': password,
+        'device_name': 'sincos-mobile',
+      },
+    );
 
     final token = response.body['token'] as String;
     _api.setToken(token);
@@ -40,7 +48,7 @@ class AuthService {
     return _simpanAkun(response);
   }
 
-  /// Dipanggil saat aplikasi dibuka. true = ada sesi tersimpan & akun berhasil dimuat.
+  /// Called on app start. Returns true when a stored session was restored.
   static Future<bool> restoreSession() async {
     final token = await _storage.read(key: _tokenKey);
     if (token == null) return false;
@@ -51,18 +59,19 @@ class AuthService {
       return true;
     } on ApiException catch (e) {
       if (e.statusCode == 401) await clearSession();
-      // Server tidak terjangkau: kembali ke login (role belum diketahui)
+      // Server unreachable: fall back to login (the role is still unknown).
       return false;
     }
   }
 
-  static Future<Akun> refreshUser() async => _simpanAkun(await _api.get('/user'));
+  static Future<Akun> refreshUser() async =>
+      _simpanAkun(await _api.get('/user'));
 
   static Future<void> logout() async {
     try {
       await _api.post('/logout');
     } on ApiException {
-      // Token mungkin sudah tidak berlaku; sesi lokal tetap dihapus
+      // The token may already be invalid; clear the local session regardless.
     }
     await clearSession();
   }
@@ -70,7 +79,8 @@ class AuthService {
   static Future<void> clearSession() async {
     _api.setToken(null);
     currentUser = null;
-    NotifikasiService.belumDibaca.value = null; // lonceng tidak membawa jumlah akun sebelumnya
+    NotifikasiService.belumDibaca.value =
+        null; // do not carry over the previous account's badge count
     await _storage.delete(key: _tokenKey);
   }
 }

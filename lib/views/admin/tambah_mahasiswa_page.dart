@@ -18,7 +18,6 @@ class TambahMahasiswaPage extends StatefulWidget {
 class _TambahMahasiswaPageState extends State<TambahMahasiswaPage> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
-  // Section 1: Biodata Pribadi Mahasiswa
   final _namaCtrl = TextEditingController();
   final _nimCtrl = TextEditingController();
   String? _selectedJenisKelamin;
@@ -27,7 +26,6 @@ class _TambahMahasiswaPageState extends State<TambahMahasiswaPage> {
   final _kontakDaruratCtrl = TextEditingController();
   final _noHpDaruratCtrl = TextEditingController();
 
-  // Section 2: Institusi Asal & Penempatan PLTU
   String? _selectedUniversitas;
   String? _selectedJurusan;
   String? _selectedDivisi;
@@ -35,7 +33,7 @@ class _TambahMahasiswaPageState extends State<TambahMahasiswaPage> {
   DateTime? _tglMulai;
   DateTime? _tglSelesai;
 
-  // Section 3: Dokumen Persyaratan (Opsional) — berkas asli dari pemilih file
+  // Optional supporting documents picked from the device.
   LampiranTerpilih? _berkasSurat;
   LampiranTerpilih? _berkasProposal;
   LampiranTerpilih? _berkasCv;
@@ -49,39 +47,66 @@ class _TambahMahasiswaPageState extends State<TambahMahasiswaPage> {
     'Perempuan',
   ];
 
-  // Pilihan dari referensi API; "+ Tambah baru..." = dibuat otomatis oleh server (opsi 'new' di web)
+  // Reference options. "+ Tambah baru..." lets the server create a new entry ('new' on the web).
   ReferensiAdmin? _ref;
   String? _univBaru;
   String? _jurusanBaru;
   String? _divisiBaru;
   bool _menyimpan = false;
 
-  List<String> _pilihan(String hint, List<ItemRef>? data, String? baru, {bool bisaBaru = true}) =>
-      [hint, ...?data?.where((e) => e.aktif).map((e) => e.nama), ?baru, if (bisaBaru) _tambahBaru];
+  List<String> _pilihan(
+    String hint,
+    List<ItemRef>? data,
+    String? baru, {
+    bool bisaBaru = true,
+  }) => [
+    hint,
+    ...?data?.where((e) => e.aktif).map((e) => e.nama),
+    ?baru,
+    if (bisaBaru) _tambahBaru,
+  ];
 
-  List<String> get _listUniversitas => _pilihan('Pilih Asal Kampus', _ref?.universitas, _univBaru);
-  List<String> get _listJurusan => _pilihan('Pilih Program Studi', _ref?.jurusan, _jurusanBaru);
-  List<String> get _listDivisi => _pilihan('Pilih Divisi Penempatan', _ref?.divisi, _divisiBaru);
-  List<String> get _listPembimbing => _pilihan('-- Pilih Pembimbing Lapangan --', _ref?.pembimbing, null, bisaBaru: false);
+  List<String> get _listUniversitas =>
+      _pilihan('Pilih Asal Kampus', _ref?.universitas, _univBaru);
+  List<String> get _listJurusan =>
+      _pilihan('Pilih Program Studi', _ref?.jurusan, _jurusanBaru);
+  List<String> get _listDivisi =>
+      _pilihan('Pilih Divisi Penempatan', _ref?.divisi, _divisiBaru);
+  List<String> get _listPembimbing => _pilihan(
+    '-- Pilih Pembimbing Lapangan --',
+    _ref?.pembimbing,
+    null,
+    bisaBaru: false,
+  );
 
   @override
   void initState() {
     super.initState();
-    AdminService.referensi(segarkan: true).then((r) {
-      if (mounted) setState(() => _ref = r);
-    }).catchError((e) {
-      if (mounted) AdminUi.pesan(context, 'Gagal memuat pilihan: $e', error: true);
-    });
+    AdminService.referensi(segarkan: true)
+        .then((r) {
+          if (mounted) setState(() => _ref = r);
+        })
+        .catchError((e) {
+          if (mounted) {
+            AdminUi.pesan(context, 'Gagal memuat pilihan: $e', error: true);
+          }
+        });
   }
 
-  /// Pilihan "+ Tambah baru..." → minta nama baru; null = batal.
-  Future<String?> _namaBaru(String jenis) =>
-      AdminUi.mintaTeks(context, judul: 'Tambah $jenis Baru', tombol: 'Gunakan', wajib: true);
+  /// Asks for a new name when "+ Tambah baru..." is chosen. Returns null if cancelled.
+  Future<String?> _namaBaru(String jenis) => AdminUi.mintaTeks(
+    context,
+    judul: 'Tambah $jenis Baru',
+    tombol: 'Gunakan',
+    wajib: true,
+  );
 
   Future<void> _pilihUniversitas(String? val) async {
     if (val == _tambahBaru) {
       final n = await _namaBaru('Universitas / Sekolah');
-      if (n != null && n.isNotEmpty) setState(() => _selectedUniversitas = _univBaru = n);
+      if (n != null && n.isNotEmpty) {
+        setState(() => _selectedUniversitas = _univBaru = n);
+      }
       return;
     }
     setState(() => _selectedUniversitas = val);
@@ -90,7 +115,9 @@ class _TambahMahasiswaPageState extends State<TambahMahasiswaPage> {
   Future<void> _pilihJurusan(String? val) async {
     if (val == _tambahBaru) {
       final n = await _namaBaru('Jurusan / Program Studi');
-      if (n != null && n.isNotEmpty) setState(() => _selectedJurusan = _jurusanBaru = n);
+      if (n != null && n.isNotEmpty) {
+        setState(() => _selectedJurusan = _jurusanBaru = n);
+      }
       return;
     }
     setState(() => _selectedJurusan = val);
@@ -99,13 +126,16 @@ class _TambahMahasiswaPageState extends State<TambahMahasiswaPage> {
   Future<void> _pilihDivisi(String? val) async {
     if (val == _tambahBaru) {
       final n = await _namaBaru('Divisi');
-      if (n != null && n.isNotEmpty) setState(() => _selectedDivisi = _divisiBaru = n);
+      if (n != null && n.isNotEmpty) {
+        setState(() => _selectedDivisi = _divisiBaru = n);
+      }
       return;
     }
     setState(() => _selectedDivisi = val);
   }
 
-  Future<LampiranTerpilih?> _pilihBerkas(List<String> ekstensi) => AdminUi.pilihBerkas(context, ekstensi: ekstensi, maksMb: 4);
+  Future<LampiranTerpilih?> _pilihBerkas(List<String> ekstensi) =>
+      AdminUi.pilihBerkas(context, ekstensi: ekstensi, maksMb: 4);
 
   @override
   void dispose() {
@@ -130,7 +160,9 @@ class _TambahMahasiswaPageState extends State<TambahMahasiswaPage> {
     final now = DateTime.now();
     final picked = await showDatePicker(
       context: context,
-      initialDate: isMulai ? (_tglMulai ?? now) : (_tglSelesai ?? (_tglMulai ?? now)),
+      initialDate: isMulai
+          ? (_tglMulai ?? now)
+          : (_tglSelesai ?? (_tglMulai ?? now)),
       firstDate: DateTime(2024),
       lastDate: DateTime(2030),
       builder: (context, child) {
@@ -158,7 +190,7 @@ class _TambahMahasiswaPageState extends State<TambahMahasiswaPage> {
     }
   }
 
-  /// Nama pilihan → id referensi; nama baru → 'new' (server membuat datanya).
+  /// Maps a selected name to its reference id, or 'new' for a new name (created by the server).
   String? _idDari(List<ItemRef>? data, String? nama, String? baru) {
     if (nama == null) return null;
     if (baru != null && nama == baru) return 'new';
@@ -168,15 +200,19 @@ class _TambahMahasiswaPageState extends State<TambahMahasiswaPage> {
 
   Future<void> _simpanData() async {
     String? wajib;
-    final pembimbing = _ref?.pembimbing.where((p) => p.nama == _selectedPembimbing).firstOrNull;
+    final pembimbing = _ref?.pembimbing
+        .where((p) => p.nama == _selectedPembimbing)
+        .firstOrNull;
     final univId = _idDari(_ref?.universitas, _selectedUniversitas, _univBaru);
     final jurusanId = _idDari(_ref?.jurusan, _selectedJurusan, _jurusanBaru);
     final divisiId = _idDari(_ref?.divisi, _selectedDivisi, _divisiBaru);
     if (_namaCtrl.text.trim().isEmpty || _nimCtrl.text.trim().isEmpty) {
       wajib = 'Harap lengkapi Nama Lengkap dan NIM/NISN mahasiswa!';
-    } else if (_selectedJenisKelamin == null || _selectedJenisKelamin == 'Pilih Jenis Kelamin') {
+    } else if (_selectedJenisKelamin == null ||
+        _selectedJenisKelamin == 'Pilih Jenis Kelamin') {
       wajib = 'Pilih jenis kelamin.';
-    } else if (_emailCtrl.text.trim().isEmpty || _teleponCtrl.text.trim().isEmpty) {
+    } else if (_emailCtrl.text.trim().isEmpty ||
+        _teleponCtrl.text.trim().isEmpty) {
       wajib = 'Email dan No. HP wajib diisi.';
     } else if (univId == null || jurusanId == null || divisiId == null) {
       wajib = 'Pilih asal kampus, jurusan, dan divisi penempatan.';
@@ -198,8 +234,12 @@ class _TambahMahasiswaPageState extends State<TambahMahasiswaPage> {
       ..jenisKelamin = _selectedJenisKelamin!
       ..email = _emailCtrl.text
       ..telepon = _teleponCtrl.text
-      ..kontakDaruratNama = _kontakDaruratCtrl.text.trim().isEmpty ? null : _kontakDaruratCtrl.text.trim()
-      ..kontakDaruratTelepon = _noHpDaruratCtrl.text.trim().isEmpty ? null : _noHpDaruratCtrl.text.trim()
+      ..kontakDaruratNama = _kontakDaruratCtrl.text.trim().isEmpty
+          ? null
+          : _kontakDaruratCtrl.text.trim()
+      ..kontakDaruratTelepon = _noHpDaruratCtrl.text.trim().isEmpty
+          ? null
+          : _noHpDaruratCtrl.text.trim()
       ..universitasId = univId!
       ..universitasBaru = univId == 'new' ? _univBaru : null
       ..jurusanId = jurusanId!
@@ -234,21 +274,23 @@ class _TambahMahasiswaPageState extends State<TambahMahasiswaPage> {
     return Scaffold(
       key: _scaffoldKey,
       backgroundColor: const Color(0xFFF8FAFC),
-      endDrawer: AdminDashboardWidgets.buildDrawer(context, currentRoute: 'data_mahasiswa'),
+      endDrawer: AdminDashboardWidgets.buildDrawer(
+        context,
+        currentRoute: 'data_mahasiswa',
+      ),
       body: Column(
         children: [
-          // 1. TOPBAR ADMIN TERPADU & KONSISTEN DENGAN LOGO PLN
           AdminDashboardWidgets.buildHeader(
             context: context,
             onLogoutTap: _confirmLogout,
             scaffoldKey: _scaffoldKey,
             title: 'Tambah Siswa Magang',
-            subtitle: 'Lengkapi seluruh informasi biodata, penempatan, dan dokumen persyaratan.',
+            subtitle:
+                'Lengkapi seluruh informasi biodata, penempatan, dan dokumen persyaratan.',
             showBackButton: true,
             onBackTap: () => Navigator.pop(context),
           ),
 
-          // 2. KONTEN FORMULIR DENGAN DESAIN PERSIS GAMBAR
           Expanded(
             child: SingleChildScrollView(
               padding: EdgeInsets.symmetric(
@@ -271,56 +313,65 @@ class _TambahMahasiswaPageState extends State<TambahMahasiswaPage> {
                         ),
                       ],
                     ),
-                    padding: EdgeInsets.all(MediaQuery.of(context).size.width < 500 ? 14 : 24),
+                    padding: EdgeInsets.all(
+                      MediaQuery.of(context).size.width < 500 ? 14 : 24,
+                    ),
                     child: LayoutBuilder(
                       builder: (context, constraints) {
                         final isWide = constraints.maxWidth > 650;
                         return Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            // Header: Tambah Peserta Magang
                             _buildHeaderCard(),
                             const SizedBox(height: 24),
 
-                            // SEKSI 1: 1. Biodata Pribadi Mahasiswa
                             _buildSectionTitle(
                               icon: Icons.person,
                               title: '1. Biodata Pribadi Mahasiswa',
                             ),
                             const SizedBox(height: 8),
-                            const Divider(color: Color(0xFFCBD5E1), thickness: 1),
+                            const Divider(
+                              color: Color(0xFFCBD5E1),
+                              thickness: 1,
+                            ),
                             const SizedBox(height: 16),
                             _buildSection1(isWide),
 
                             const SizedBox(height: 32),
 
-                            // SEKSI 2: 2. Institusi Asal & Penempatan PLTU
                             _buildSectionTitle(
                               icon: Icons.account_balance,
                               title: '2. Institusi Asal & Penempatan PLTU',
                             ),
                             const SizedBox(height: 8),
-                            const Divider(color: Color(0xFFCBD5E1), thickness: 1),
+                            const Divider(
+                              color: Color(0xFFCBD5E1),
+                              thickness: 1,
+                            ),
                             const SizedBox(height: 16),
                             _buildSection2(isWide),
 
                             const SizedBox(height: 32),
 
-                            // SEKSI 3: 3. Dokumen Persyaratan (Opsional)
                             _buildSectionTitle(
                               icon: Icons.description,
                               title: '3. Dokumen Persyaratan (Opsional)',
                             ),
                             const SizedBox(height: 8),
-                            const Divider(color: Color(0xFFCBD5E1), thickness: 1),
+                            const Divider(
+                              color: Color(0xFFCBD5E1),
+                              thickness: 1,
+                            ),
                             const SizedBox(height: 16),
                             _buildSection3(isWide),
 
                             const SizedBox(height: 28),
-                            const Divider(color: Color(0xFFE2E8F0), thickness: 1),
+                            const Divider(
+                              color: Color(0xFFE2E8F0),
+                              thickness: 1,
+                            ),
                             const SizedBox(height: 16),
 
-                            // FOOTER BUTTONS: Batal & Simpan Data Mahasiswa
                             _buildFooterButtons(),
                           ],
                         );
@@ -336,7 +387,6 @@ class _TambahMahasiswaPageState extends State<TambahMahasiswaPage> {
     );
   }
 
-  // Header Card: Avatar icon + Tambah Peserta Magang
   Widget _buildHeaderCard() {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -370,10 +420,7 @@ class _TambahMahasiswaPageState extends State<TambahMahasiswaPage> {
               SizedBox(height: 3),
               Text(
                 'Lengkapi seluruh informasi biodata, penempatan, dan dokumen persyaratan.',
-                style: TextStyle(
-                  fontSize: 12.5,
-                  color: Color(0xFF64748B),
-                ),
+                style: TextStyle(fontSize: 12.5, color: Color(0xFF64748B)),
               ),
             ],
           ),
@@ -382,7 +429,6 @@ class _TambahMahasiswaPageState extends State<TambahMahasiswaPage> {
     );
   }
 
-  // Section Title with Icon
   Widget _buildSectionTitle({required IconData icon, required String title}) {
     return Row(
       children: [
@@ -402,7 +448,6 @@ class _TambahMahasiswaPageState extends State<TambahMahasiswaPage> {
     );
   }
 
-  // Section 1: Biodata Pribadi Mahasiswa
   Widget _buildSection1(bool isWide) {
     if (isWide) {
       return Column(
@@ -441,7 +486,8 @@ class _TambahMahasiswaPageState extends State<TambahMahasiswaPage> {
                   value: _selectedJenisKelamin,
                   items: _listJenisKelamin,
                   isRequired: true,
-                  onChanged: (val) => setState(() => _selectedJenisKelamin = val),
+                  onChanged: (val) =>
+                      setState(() => _selectedJenisKelamin = val),
                 ),
               ),
               const SizedBox(width: 24),
@@ -561,7 +607,6 @@ class _TambahMahasiswaPageState extends State<TambahMahasiswaPage> {
     );
   }
 
-  // Section 2: Institusi Asal & Penempatan PLTU
   Widget _buildSection2(bool isWide) {
     if (isWide) {
       return Column(
@@ -705,7 +750,6 @@ class _TambahMahasiswaPageState extends State<TambahMahasiswaPage> {
     );
   }
 
-  // Section 3: Dokumen Persyaratan (Opsional)
   Widget _buildSection3(bool isWide) {
     final card1 = _buildUploadCard(
       label: 'Surat Pengantar Kampus',
@@ -715,7 +759,14 @@ class _TambahMahasiswaPageState extends State<TambahMahasiswaPage> {
       isCyanBg: false,
       hasFile: _fileSuratPengantar != null,
       onTap: () async {
-        final b = await _pilihBerkas(['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png']);
+        final b = await _pilihBerkas([
+          'pdf',
+          'doc',
+          'docx',
+          'jpg',
+          'jpeg',
+          'png',
+        ]);
         if (b != null) setState(() => _berkasSurat = b);
       },
     );
@@ -770,7 +821,6 @@ class _TambahMahasiswaPageState extends State<TambahMahasiswaPage> {
     );
   }
 
-  // Upload Card Component
   Widget _buildUploadCard({
     required String label,
     required IconData icon,
@@ -799,10 +849,14 @@ class _TambahMahasiswaPageState extends State<TambahMahasiswaPage> {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
             decoration: BoxDecoration(
-              color: isCyanBg ? const Color(0xFFF0FDFA) : const Color(0xFFF8FAFC),
+              color: isCyanBg
+                  ? const Color(0xFFF0FDFA)
+                  : const Color(0xFFF8FAFC),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: isCyanBg ? const Color(0xFF00A2B9) : const Color(0xFFE2E8F0),
+                color: isCyanBg
+                    ? const Color(0xFF00A2B9)
+                    : const Color(0xFFE2E8F0),
                 width: isCyanBg ? 1.4 : 1.0,
               ),
             ),
@@ -811,7 +865,9 @@ class _TambahMahasiswaPageState extends State<TambahMahasiswaPage> {
               children: [
                 Icon(
                   hasFile ? Icons.check_circle_rounded : icon,
-                  color: hasFile ? const Color(0xFF10B981) : const Color(0xFF00A2B9),
+                  color: hasFile
+                      ? const Color(0xFF10B981)
+                      : const Color(0xFF00A2B9),
                   size: 36,
                 ),
                 const SizedBox(height: 10),
@@ -821,7 +877,9 @@ class _TambahMahasiswaPageState extends State<TambahMahasiswaPage> {
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
-                    color: hasFile ? const Color(0xFF047857) : const Color(0xFF0F172A),
+                    color: hasFile
+                        ? const Color(0xFF047857)
+                        : const Color(0xFF0F172A),
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -841,7 +899,6 @@ class _TambahMahasiswaPageState extends State<TambahMahasiswaPage> {
     );
   }
 
-  // Underline Input Field (Presis style Image 1)
   Widget _buildUnderlineField({
     required String label,
     required String hint,
@@ -873,16 +930,10 @@ class _TambahMahasiswaPageState extends State<TambahMahasiswaPage> {
         TextField(
           controller: controller,
           keyboardType: keyboardType,
-          style: const TextStyle(
-            fontSize: 13.5,
-            color: Color(0xFF0F172A),
-          ),
+          style: const TextStyle(fontSize: 13.5, color: Color(0xFF0F172A)),
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: const TextStyle(
-              color: Color(0xFF94A3B8),
-              fontSize: 13,
-            ),
+            hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
             isDense: true,
             contentPadding: const EdgeInsets.symmetric(vertical: 8),
             enabledBorder: const UnderlineInputBorder(
@@ -897,7 +948,6 @@ class _TambahMahasiswaPageState extends State<TambahMahasiswaPage> {
     );
   }
 
-  // Dropdown Input Field (Presis style Image 1 & 2)
   Widget _buildDropdownField({
     required String label,
     required String hint,
@@ -906,7 +956,9 @@ class _TambahMahasiswaPageState extends State<TambahMahasiswaPage> {
     required ValueChanged<String?> onChanged,
     bool isRequired = false,
   }) {
-    final effectiveValue = (value != null && items.contains(value)) ? value : null;
+    final effectiveValue = (value != null && items.contains(value))
+        ? value
+        : null;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -946,7 +998,11 @@ class _TambahMahasiswaPageState extends State<TambahMahasiswaPage> {
                 hint,
                 style: const TextStyle(color: Color(0xFF64748B), fontSize: 13),
               ),
-              icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF64748B), size: 20),
+              icon: const Icon(
+                Icons.keyboard_arrow_down_rounded,
+                color: Color(0xFF64748B),
+                size: 20,
+              ),
               items: items.map((item) {
                 return DropdownMenuItem<String>(
                   value: item,
@@ -954,7 +1010,9 @@ class _TambahMahasiswaPageState extends State<TambahMahasiswaPage> {
                     item,
                     style: TextStyle(
                       fontSize: 13,
-                      color: item == hint ? const Color(0xFF64748B) : const Color(0xFF0F172A),
+                      color: item == hint
+                          ? const Color(0xFF64748B)
+                          : const Color(0xFF0F172A),
                     ),
                   ),
                 );
@@ -967,7 +1025,6 @@ class _TambahMahasiswaPageState extends State<TambahMahasiswaPage> {
     );
   }
 
-  // Date Picker Field (Presis style Image 2)
   Widget _buildDatePickerField({
     required String label,
     required String hint,
@@ -1010,7 +1067,9 @@ class _TambahMahasiswaPageState extends State<TambahMahasiswaPage> {
               date != null ? _formatDate(date) : hint,
               style: TextStyle(
                 fontSize: 13,
-                color: date != null ? const Color(0xFF0F172A) : const Color(0xFF94A3B8),
+                color: date != null
+                    ? const Color(0xFF0F172A)
+                    : const Color(0xFF94A3B8),
               ),
             ),
           ),
@@ -1019,7 +1078,6 @@ class _TambahMahasiswaPageState extends State<TambahMahasiswaPage> {
     );
   }
 
-  // Footer Buttons: Batal & Simpan Data Mahasiswa
   Widget _buildFooterButtons() {
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -1029,7 +1087,9 @@ class _TambahMahasiswaPageState extends State<TambahMahasiswaPage> {
           style: OutlinedButton.styleFrom(
             backgroundColor: Colors.white,
             side: const BorderSide(color: Color(0xFFCBD5E1)),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
           ),
           child: const Text(
@@ -1045,7 +1105,14 @@ class _TambahMahasiswaPageState extends State<TambahMahasiswaPage> {
         final saveButton = ElevatedButton.icon(
           onPressed: _menyimpan ? null : _simpanData,
           icon: _menyimpan
-              ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.white,
+                  ),
+                )
               : const Icon(Icons.save, size: 18),
           label: Text(
             _menyimpan ? 'Menyimpan...' : 'Simpan Data Mahasiswa',
@@ -1057,7 +1124,9 @@ class _TambahMahasiswaPageState extends State<TambahMahasiswaPage> {
             disabledForegroundColor: Colors.white,
             foregroundColor: Colors.white,
             elevation: 1,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
           ),
         );
@@ -1065,21 +1134,13 @@ class _TambahMahasiswaPageState extends State<TambahMahasiswaPage> {
         if (isSmall) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              saveButton,
-              const SizedBox(height: 10),
-              cancelButton,
-            ],
+            children: [saveButton, const SizedBox(height: 10), cancelButton],
           );
         }
 
         return Row(
           mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            cancelButton,
-            const SizedBox(width: 14),
-            saveButton,
-          ],
+          children: [cancelButton, const SizedBox(width: 14), saveButton],
         );
       },
     );

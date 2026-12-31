@@ -2,9 +2,6 @@ import 'package:flutter/material.dart';
 import '../../constants/app_colors.dart';
 
 class InfoPengumumanWidgets {
-  // ==========================================
-  // 1. CARD PENGATURAN PROFIL & RADIUS PRESENSI (Sesuai Image 3)
-  // ==========================================
   static Widget buildProfilRadiusCard({
     required TextEditingController namaUnitCtrl,
     required TextEditingController bidangCtrl,
@@ -17,7 +14,7 @@ class InfoPengumumanWidgets {
     required VoidCallback onPickJamMasuk,
     required VoidCallback onPickJamPulang,
     required VoidCallback onSavePengaturan,
-    // Website & media sosial (label, controller) — tampil di Info Perusahaan peserta
+    // Website and social media (label, controller), shown on the participant's company page.
     List<(String, TextEditingController)> tautan = const [],
   }) {
     return Container(
@@ -45,7 +42,11 @@ class InfoPengumumanWidgets {
                   color: AppColors.adminCyanLight,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(Icons.tune_rounded, color: AppColors.adminCyan, size: 20),
+                child: const Icon(
+                  Icons.tune_rounded,
+                  color: AppColors.adminCyan,
+                  size: 20,
+                ),
               ),
               const SizedBox(width: 10),
               const Expanded(
@@ -62,10 +63,7 @@ class InfoPengumumanWidgets {
                     ),
                     Text(
                       'Konfigurasi lokasi pusat perusahaan untuk fitur Geofencing.',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: Color(0xFF64748B),
-                      ),
+                      style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
                     ),
                   ],
                 ),
@@ -76,17 +74,19 @@ class InfoPengumumanWidgets {
           const Divider(color: Color(0xFFF1F5F9), height: 1),
           const SizedBox(height: 14),
 
-          // Nama Unit Perusahaan & Bidang Industri
           _buildUnderlineInput('Nama Unit Perusahaan', namaUnitCtrl),
           const SizedBox(height: 12),
           _buildUnderlineInput('Bidang Industri', bidangCtrl),
           const SizedBox(height: 12),
 
-          // Radius Presensi (Meter) & Latitude
           Row(
             children: [
               Expanded(
-                child: _buildUnderlineInput('Radius Presensi (Meter) *', radiusCtrl, keyboardType: TextInputType.number),
+                child: _buildUnderlineInput(
+                  'Radius Presensi (Meter) *',
+                  radiusCtrl,
+                  keyboardType: TextInputType.number,
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -96,33 +96,41 @@ class InfoPengumumanWidgets {
           ),
           const SizedBox(height: 12),
 
-          // Longitude
           _buildUnderlineInput('Longitude Pusat PLTU *', lngCtrl),
           const SizedBox(height: 12),
 
-          // Jam Masuk & Jam Pulang Kerja
           Row(
             children: [
               Expanded(
-                child: _buildTimeInput('Jam Masuk Kerja', jamMasuk, onPickJamMasuk),
+                child: _buildTimeInput(
+                  'Jam Masuk Kerja',
+                  jamMasuk,
+                  onPickJamMasuk,
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: _buildTimeInput('Jam Pulang Kerja', jamPulang, onPickJamPulang),
+                child: _buildTimeInput(
+                  'Jam Pulang Kerja',
+                  jamPulang,
+                  onPickJamPulang,
+                ),
               ),
             ],
           ),
           const SizedBox(height: 12),
 
-          // Alamat Lengkap Perusahaan
-          _buildUnderlineInput('Alamat Lengkap Perusahaan', alamatCtrl, maxLines: 2),
+          _buildUnderlineInput(
+            'Alamat Lengkap Perusahaan',
+            alamatCtrl,
+            maxLines: 2,
+          ),
           for (final (label, ctrl) in tautan) ...[
             const SizedBox(height: 12),
             _buildUnderlineInput(label, ctrl, keyboardType: TextInputType.url),
           ],
           const SizedBox(height: 18),
 
-          // Tombol Simpan Pengaturan
           Align(
             alignment: Alignment.centerRight,
             child: ElevatedButton.icon(
@@ -133,8 +141,13 @@ class InfoPengumumanWidgets {
                 backgroundColor: AppColors.adminCyan,
                 foregroundColor: Colors.white,
                 elevation: 0,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
               ),
             ),
           ),
@@ -143,9 +156,6 @@ class InfoPengumumanWidgets {
     );
   }
 
-  // ==========================================
-  // 2. DAFTAR INFORMASI & PENGUMUMAN (Sesuai Image 4)
-  // ==========================================
   static Widget buildDaftarPengumumanCard({
     required BuildContext context,
     required List<Map<String, dynamic>> items,
@@ -177,7 +187,11 @@ class InfoPengumumanWidgets {
                   color: AppColors.adminCyanLight,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(Icons.campaign_outlined, color: AppColors.adminCyan, size: 20),
+                child: const Icon(
+                  Icons.campaign_outlined,
+                  color: AppColors.adminCyan,
+                  size: 20,
+                ),
               ),
               const SizedBox(width: 10),
               const Expanded(
@@ -194,10 +208,7 @@ class InfoPengumumanWidgets {
                     ),
                     Text(
                       'Kelola pemberitahuan resmi untuk dashboard peserta magang.',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: Color(0xFF64748B),
-                      ),
+                      style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
                     ),
                   ],
                 ),
@@ -206,13 +217,21 @@ class InfoPengumumanWidgets {
               ElevatedButton.icon(
                 onPressed: onTambahTap,
                 icon: const Icon(Icons.add, size: 15),
-                label: const Text('Tambah Informasi', style: TextStyle(fontSize: 11.5)),
+                label: const Text(
+                  'Tambah Informasi',
+                  style: TextStyle(fontSize: 11.5),
+                ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.adminCyan,
                   foregroundColor: Colors.white,
                   elevation: 0,
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 8,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                 ),
               ),
             ],
@@ -223,7 +242,10 @@ class InfoPengumumanWidgets {
             Container(
               padding: const EdgeInsets.symmetric(vertical: 30),
               alignment: Alignment.center,
-              child: const Text('Belum ada informasi & pengumuman.', style: TextStyle(color: Color(0xFF64748B))),
+              child: const Text(
+                'Belum ada informasi & pengumuman.',
+                style: TextStyle(color: Color(0xFF64748B)),
+              ),
             )
           else
             ListView.separated(
@@ -264,11 +286,16 @@ class InfoPengumumanWidgets {
             runSpacing: 6,
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 3,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.adminCyanLight,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.adminCyan.withValues(alpha: 0.2)),
+                  border: Border.all(
+                    color: AppColors.adminCyan.withValues(alpha: 0.2),
+                  ),
                 ),
                 child: Text(
                   kategori,
@@ -281,18 +308,29 @@ class InfoPengumumanWidgets {
               ),
               Row(
                 children: [
-                  const Icon(Icons.calendar_today_outlined, size: 12, color: Color(0xFF64748B)),
+                  const Icon(
+                    Icons.calendar_today_outlined,
+                    size: 12,
+                    color: Color(0xFF64748B),
+                  ),
                   const SizedBox(width: 4),
                   Text(
-                    item['tanggal'] ?? '03/11/2026',
-                    style: const TextStyle(fontSize: 11, color: Color(0xFF64748B), fontWeight: FontWeight.bold),
+                    item['tanggal'] ?? '-',
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: Color(0xFF64748B),
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   const SizedBox(width: 8),
                   InkWell(
                     onTap: onHapus,
                     borderRadius: BorderRadius.circular(4),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
                       decoration: BoxDecoration(
                         color: const Color(0xFFFEE2E2),
                         borderRadius: BorderRadius.circular(6),
@@ -300,11 +338,19 @@ class InfoPengumumanWidgets {
                       ),
                       child: const Row(
                         children: [
-                          Icon(Icons.delete_outline_rounded, size: 13, color: Color(0xFFEF4444)),
+                          Icon(
+                            Icons.delete_outline_rounded,
+                            size: 13,
+                            color: Color(0xFFEF4444),
+                          ),
                           SizedBox(width: 3),
                           Text(
                             'Hapus',
-                            style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: Color(0xFFEF4444)),
+                            style: TextStyle(
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFFEF4444),
+                            ),
                           ),
                         ],
                       ),
@@ -339,13 +385,22 @@ class InfoPengumumanWidgets {
     );
   }
 
-  static Widget _buildUnderlineInput(String label, TextEditingController controller, {TextInputType? keyboardType, int maxLines = 1}) {
+  static Widget _buildUnderlineInput(
+    String label,
+    TextEditingController controller, {
+    TextInputType? keyboardType,
+    int maxLines = 1,
+  }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
-          style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFF334155)),
+          style: const TextStyle(
+            fontSize: 11.5,
+            fontWeight: FontWeight.bold,
+            color: Color(0xFF334155),
+          ),
         ),
         const SizedBox(height: 4),
         TextField(
@@ -356,15 +411,23 @@ class InfoPengumumanWidgets {
           decoration: const InputDecoration(
             isDense: true,
             contentPadding: EdgeInsets.symmetric(vertical: 8),
-            enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Color(0xFFCBD5E1))),
-            focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: AppColors.adminCyan, width: 1.5)),
+            enabledBorder: UnderlineInputBorder(
+              borderSide: BorderSide(color: Color(0xFFCBD5E1)),
+            ),
+            focusedBorder: UnderlineInputBorder(
+              borderSide: BorderSide(color: AppColors.adminCyan, width: 1.5),
+            ),
           ),
         ),
       ],
     );
   }
 
-  static Widget _buildTimeInput(String label, TimeOfDay time, VoidCallback onTap) {
+  static Widget _buildTimeInput(
+    String label,
+    TimeOfDay time,
+    VoidCallback onTap,
+  ) {
     final hour = time.hourOfPeriod.toString().padLeft(2, '0');
     final minute = time.minute.toString().padLeft(2, '0');
     final period = time.period == DayPeriod.am ? 'AM' : 'PM';
@@ -375,7 +438,11 @@ class InfoPengumumanWidgets {
       children: [
         Text(
           label,
-          style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFF334155)),
+          style: const TextStyle(
+            fontSize: 11.5,
+            fontWeight: FontWeight.bold,
+            color: Color(0xFF334155),
+          ),
         ),
         const SizedBox(height: 4),
         InkWell(
@@ -388,8 +455,18 @@ class InfoPengumumanWidgets {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(str, style: const TextStyle(fontSize: 13, color: Color(0xFF1E293B))),
-                const Icon(Icons.access_time_rounded, size: 16, color: Color(0xFF64748B)),
+                Text(
+                  str,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: Color(0xFF1E293B),
+                  ),
+                ),
+                const Icon(
+                  Icons.access_time_rounded,
+                  size: 16,
+                  color: Color(0xFF64748B),
+                ),
               ],
             ),
           ),
@@ -398,9 +475,6 @@ class InfoPengumumanWidgets {
     );
   }
 
-  // ==========================================
-  // 3. MODAL TAMBAH INFORMASI BARU
-  // ==========================================
   static void showTambahInformasiModal({
     required BuildContext context,
     required Function(Map<String, dynamic>) onSave,
@@ -413,8 +487,13 @@ class InfoPengumumanWidgets {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (context, setModalState) => Dialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 24,
+          ),
           backgroundColor: Colors.white,
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 480),
@@ -424,112 +503,155 @@ class InfoPengumumanWidgets {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(6),
-                      decoration: BoxDecoration(
-                        color: AppColors.adminCyanLight,
-                        borderRadius: BorderRadius.circular(6),
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(6),
+                        decoration: BoxDecoration(
+                          color: AppColors.adminCyanLight,
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: const Icon(
+                          Icons.campaign_outlined,
+                          color: AppColors.adminCyan,
+                          size: 20,
+                        ),
                       ),
-                      child: const Icon(Icons.campaign_outlined, color: AppColors.adminCyan, size: 20),
-                    ),
-                    const SizedBox(width: 10),
-                    const Expanded(
-                      child: Text(
-                        'Tambah Informasi / Pengumuman',
-                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Color(0xFF1E293B)),
+                      const SizedBox(width: 10),
+                      const Expanded(
+                        child: Text(
+                          'Tambah Informasi / Pengumuman',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF1E293B),
+                          ),
+                        ),
                       ),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.close, size: 20, color: Color(0xFF64748B)),
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(),
-                      onPressed: () => Navigator.pop(ctx),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-
-                const Text('Kategori Informasi *', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-                const SizedBox(height: 6),
-                DropdownButtonFormField<String>(
-                  initialValue: kategori,
-                  isExpanded: true,
-                  decoration: const InputDecoration(border: OutlineInputBorder(), contentPadding: EdgeInsets.all(10)),
-                  // Kategori sama dengan web (Pengumuman dikirim sebagai notifikasi ke semua peserta)
-                  items: ['Tata Tertib', 'Prosedur K3', 'Kontak Penting', 'Pengumuman', 'Umum', 'Dokumen & Panduan']
-                      .map((e) => DropdownMenuItem(value: e, child: Text(e)))
-                      .toList(),
-                  onChanged: (v) {
-                    if (v != null) setModalState(() => kategori = v);
-                  },
-                ),
-                const SizedBox(height: 12),
-
-                const Text('Judul Informasi *', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-                const SizedBox(height: 6),
-                TextField(
-                  controller: judulCtrl,
-                  decoration: const InputDecoration(
-                    hintText: 'Contoh: Tata Tertib Pelaksanaan PKL...',
-                    border: OutlineInputBorder(),
-                    contentPadding: EdgeInsets.all(10),
+                      IconButton(
+                        icon: const Icon(
+                          Icons.close,
+                          size: 20,
+                          color: Color(0xFF64748B),
+                        ),
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(),
+                        onPressed: () => Navigator.pop(ctx),
+                      ),
+                    ],
                   ),
-                ),
-                const SizedBox(height: 12),
+                  const SizedBox(height: 14),
 
-                const Text('Ringkasan Konten *', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-                const SizedBox(height: 6),
-                TextField(
-                  controller: ringkasanCtrl,
-                  maxLines: 3,
-                  decoration: const InputDecoration(
-                    hintText: 'Tuliskan rincian pengumuman...',
-                    border: OutlineInputBorder(),
-                    contentPadding: EdgeInsets.all(10),
+                  const Text(
+                    'Kategori Informasi *',
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
                   ),
-                ),
-                const SizedBox(height: 18),
+                  const SizedBox(height: 6),
+                  DropdownButtonFormField<String>(
+                    initialValue: kategori,
+                    isExpanded: true,
+                    decoration: const InputDecoration(
+                      border: OutlineInputBorder(),
+                      contentPadding: EdgeInsets.all(10),
+                    ),
+                    // Same categories as the web; announcements are also pushed as notifications to every participant.
+                    items:
+                        [
+                              'Tata Tertib',
+                              'Prosedur K3',
+                              'Kontak Penting',
+                              'Pengumuman',
+                              'Umum',
+                              'Dokumen & Panduan',
+                            ]
+                            .map(
+                              (e) => DropdownMenuItem(value: e, child: Text(e)),
+                            )
+                            .toList(),
+                    onChanged: (v) {
+                      if (v != null) setModalState(() => kategori = v);
+                    },
+                  ),
+                  const SizedBox(height: 12),
 
-                Wrap(
-                  alignment: WrapAlignment.end,
-                  spacing: 10,
-                  runSpacing: 8,
-                  children: [
-                    OutlinedButton(
-                      onPressed: () => Navigator.pop(ctx),
-                      style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                      ),
-                      child: const Text('Batal'),
+                  const Text(
+                    'Judul Informasi *',
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 6),
+                  TextField(
+                    controller: judulCtrl,
+                    decoration: const InputDecoration(
+                      hintText: 'Contoh: Tata Tertib Pelaksanaan PKL...',
+                      border: OutlineInputBorder(),
+                      contentPadding: EdgeInsets.all(10),
                     ),
-                    ElevatedButton(
-                      onPressed: () async {
-                        if (judulCtrl.text.trim().isEmpty || ringkasanCtrl.text.trim().isEmpty) return;
-                        // onSave boleh Future<bool>: modal ditutup bila tidak false
-                        final hasil = await onSave({
-                          'kategori': kategori,
-                          'judul': judulCtrl.text.trim(),
-                          'ringkasan': ringkasanCtrl.text.trim(),
-                        });
-                        if (hasil != false && ctx.mounted) Navigator.pop(ctx);
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.adminCyan,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                      ),
-                      child: const Text('Simpan Informasi'),
+                  ),
+                  const SizedBox(height: 12),
+
+                  const Text(
+                    'Ringkasan Konten *',
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 6),
+                  TextField(
+                    controller: ringkasanCtrl,
+                    maxLines: 3,
+                    decoration: const InputDecoration(
+                      hintText: 'Tuliskan rincian pengumuman...',
+                      border: OutlineInputBorder(),
+                      contentPadding: EdgeInsets.all(10),
                     ),
-                  ],
-                ),
-              ],
+                  ),
+                  const SizedBox(height: 18),
+
+                  Wrap(
+                    alignment: WrapAlignment.end,
+                    spacing: 10,
+                    runSpacing: 8,
+                    children: [
+                      OutlinedButton(
+                        onPressed: () => Navigator.pop(ctx),
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 10,
+                          ),
+                        ),
+                        child: const Text('Batal'),
+                      ),
+                      ElevatedButton(
+                        onPressed: () async {
+                          if (judulCtrl.text.trim().isEmpty ||
+                              ringkasanCtrl.text.trim().isEmpty) {
+                            return;
+                          }
+                          // onSave may return Future<bool>; the modal closes unless it returns false.
+                          final hasil = await onSave({
+                            'kategori': kategori,
+                            'judul': judulCtrl.text.trim(),
+                            'ringkasan': ringkasanCtrl.text.trim(),
+                          });
+                          if (hasil != false && ctx.mounted) Navigator.pop(ctx);
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.adminCyan,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 10,
+                          ),
+                        ),
+                        child: const Text('Simpan Informasi'),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         ),
       ),
-    ),
-  );
+    );
   }
 }

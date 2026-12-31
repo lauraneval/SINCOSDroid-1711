@@ -2,9 +2,6 @@ import 'package:flutter/material.dart';
 import '../../constants/app_colors.dart';
 
 class ChatbotFaqWidgets {
-  // ==========================================
-  // 1. STAT CARDS (4 Cards Sesuai Image 5)
-  // ==========================================
   static Widget buildStatCards({
     required int totalFaq,
     required int totalInteraksi,
@@ -131,10 +128,7 @@ class ChatbotFaqWidgets {
           ),
           Container(
             padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: bgColor,
-              shape: BoxShape.circle,
-            ),
+            decoration: BoxDecoration(color: bgColor, shape: BoxShape.circle),
             child: Icon(icon, color: iconColor, size: 20),
           ),
         ],
@@ -142,12 +136,7 @@ class ChatbotFaqWidgets {
     );
   }
 
-  // ==========================================
-  // 2. TOP 5 FAQ FREKUENSI REALTIME (Sesuai Image 5)
-  // ==========================================
-  static Widget buildTop5Card({
-    required List<Map<String, dynamic>> topItems,
-  }) {
+  static Widget buildTop5Card({required List<Map<String, dynamic>> topItems}) {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -167,7 +156,11 @@ class ChatbotFaqWidgets {
         children: [
           Row(
             children: [
-              const Icon(Icons.local_fire_department_rounded, color: Color(0xFFEF4444), size: 18),
+              const Icon(
+                Icons.local_fire_department_rounded,
+                color: Color(0xFFEF4444),
+                size: 18,
+              ),
               const SizedBox(width: 6),
               const Expanded(
                 child: Text(
@@ -189,7 +182,11 @@ class ChatbotFaqWidgets {
                 ),
                 child: const Text(
                   'Realtime',
-                  style: TextStyle(fontSize: 10, color: Color(0xFF64748B), fontWeight: FontWeight.w600),
+                  style: TextStyle(
+                    fontSize: 10,
+                    color: Color(0xFF64748B),
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ],
@@ -207,7 +204,10 @@ class ChatbotFaqWidgets {
               final isHot = (klikCount as int) > 0;
 
               return Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   color: const Color(0xFFF8FAFC),
                   borderRadius: BorderRadius.circular(10),
@@ -216,9 +216,14 @@ class ChatbotFaqWidgets {
                 child: Row(
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
-                        color: idx == 0 ? const Color(0xFFFEF3C7) : AppColors.adminCyanLight,
+                        color: idx == 0
+                            ? const Color(0xFFFEF3C7)
+                            : AppColors.adminCyanLight,
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
@@ -226,13 +231,18 @@ class ChatbotFaqWidgets {
                         style: TextStyle(
                           fontSize: 10.5,
                           fontWeight: FontWeight.bold,
-                          color: idx == 0 ? const Color(0xFFD97706) : AppColors.adminCyan,
+                          color: idx == 0
+                              ? const Color(0xFFD97706)
+                              : AppColors.adminCyan,
                         ),
                       ),
                     ),
                     const SizedBox(width: 6),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 5,
+                        vertical: 1.5,
+                      ),
                       decoration: BoxDecoration(
                         color: const Color(0xFFF1F5F9),
                         borderRadius: BorderRadius.circular(4),
@@ -262,9 +272,14 @@ class ChatbotFaqWidgets {
                     ),
                     const SizedBox(width: 8),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 7,
+                        vertical: 3,
+                      ),
                       decoration: BoxDecoration(
-                        color: isHot ? AppColors.adminCyan : const Color(0xFFE2E8F0),
+                        color: isHot
+                            ? AppColors.adminCyan
+                            : const Color(0xFFE2E8F0),
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Text(
@@ -286,9 +301,6 @@ class ChatbotFaqWidgets {
     );
   }
 
-  // ==========================================
-  // 3. DAFTAR PERTANYAAN FAQ CARD (Sesuai Image 5, 6, 7)
-  // ==========================================
   static Widget buildDaftarFaqCard({
     required BuildContext context,
     required List<Map<String, dynamic>> items,
@@ -321,7 +333,6 @@ class ChatbotFaqWidgets {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header Card
           Row(
             children: [
               Container(
@@ -330,7 +341,11 @@ class ChatbotFaqWidgets {
                   color: AppColors.adminCyanLight,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(Icons.smart_toy_outlined, color: AppColors.adminCyan, size: 20),
+                child: const Icon(
+                  Icons.smart_toy_outlined,
+                  color: AppColors.adminCyan,
+                  size: 20,
+                ),
               ),
               const SizedBox(width: 10),
               const Expanded(
@@ -347,7 +362,10 @@ class ChatbotFaqWidgets {
                     ),
                     Text(
                       'Pertanyaan berbasis menu yang ditampilkan pada quick reply chatbot.',
-                      style: TextStyle(fontSize: 10.5, color: Color(0xFF64748B)),
+                      style: TextStyle(
+                        fontSize: 10.5,
+                        color: Color(0xFF64748B),
+                      ),
                     ),
                   ],
                 ),
@@ -356,19 +374,23 @@ class ChatbotFaqWidgets {
           ),
           const SizedBox(height: 12),
 
-          // Tombol Tambah FAQ Baru (Full width, sangat rapi)
           SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
               onPressed: onTambahTap,
               icon: const Icon(Icons.add_rounded, size: 16),
-              label: const Text('Tambah FAQ Baru', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+              label: const Text(
+                'Tambah FAQ Baru',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+              ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.adminCyan,
                 foregroundColor: Colors.white,
                 elevation: 0,
                 padding: const EdgeInsets.symmetric(vertical: 10),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
               ),
             ),
           ),
@@ -376,20 +398,41 @@ class ChatbotFaqWidgets {
           const Divider(color: Color(0xFFF1F5F9), height: 1),
           const SizedBox(height: 14),
 
-          // Filter Section (Pencarian + Dropdown + Filter Button)
           TextField(
             controller: searchCtrl,
             style: const TextStyle(fontSize: 12.5),
             decoration: InputDecoration(
               hintText: 'Cari pertanyaan, kode...',
-              hintStyle: const TextStyle(fontSize: 12, color: Color(0xFF94A3B8)),
-              prefixIcon: const Icon(Icons.search, size: 18, color: Color(0xFF64748B)),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              hintStyle: const TextStyle(
+                fontSize: 12,
+                color: Color(0xFF94A3B8),
+              ),
+              prefixIcon: const Icon(
+                Icons.search,
+                size: 18,
+                color: Color(0xFF64748B),
+              ),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 10,
+              ),
               filled: true,
               fillColor: const Color(0xFFF8FAFC),
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: Color(0xFFCBD5E1))),
-              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: Color(0xFFCBD5E1))),
-              focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: AppColors.adminCyan, width: 1.5)),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: const BorderSide(
+                  color: AppColors.adminCyan,
+                  width: 1.5,
+                ),
+              ),
             ),
           ),
           const SizedBox(height: 10),
@@ -400,16 +443,35 @@ class ChatbotFaqWidgets {
                 child: DropdownButtonFormField<String>(
                   initialValue: selectedRole,
                   isExpanded: true,
-                  style: const TextStyle(fontSize: 12, color: Color(0xFF1E293B)),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: Color(0xFF1E293B),
+                  ),
                   decoration: InputDecoration(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 8,
+                    ),
                     filled: true,
                     fillColor: const Color(0xFFF8FAFC),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: Color(0xFFCBD5E1))),
-                    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: Color(0xFFCBD5E1))),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
+                    ),
                     isDense: true,
                   ),
-                  items: listRole.map((e) => DropdownMenuItem(value: e, child: Text(e, overflow: TextOverflow.ellipsis))).toList(),
+                  items: listRole
+                      .map(
+                        (e) => DropdownMenuItem(
+                          value: e,
+                          child: Text(e, overflow: TextOverflow.ellipsis),
+                        ),
+                      )
+                      .toList(),
                   onChanged: onRoleChanged,
                 ),
               ),
@@ -422,19 +484,26 @@ class ChatbotFaqWidgets {
                   backgroundColor: AppColors.adminCyan,
                   foregroundColor: Colors.white,
                   elevation: 0,
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                 ),
               ),
             ],
           ),
 
-          // FAQ List Items
           if (items.isEmpty)
             Container(
               padding: const EdgeInsets.symmetric(vertical: 30),
               alignment: Alignment.center,
-              child: const Text('Tidak ada FAQ yang cocok dengan filter.', style: TextStyle(color: Color(0xFF64748B))),
+              child: const Text(
+                'Tidak ada FAQ yang cocok dengan filter.',
+                style: TextStyle(color: Color(0xFF64748B)),
+              ),
             )
           else
             ListView.separated(
@@ -493,7 +562,11 @@ class ChatbotFaqWidgets {
             children: [
               Text(
                 '${index + 1}',
-                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF64748B)),
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF64748B),
+                ),
               ),
               const SizedBox(width: 8),
               Container(
@@ -503,7 +576,7 @@ class ChatbotFaqWidgets {
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
-                  item['kode'] ?? 'FAQ-00',
+                  item['kode'] ?? '-',
                   style: const TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
@@ -526,23 +599,24 @@ class ChatbotFaqWidgets {
           ),
           const SizedBox(height: 6),
 
-          // Jawaban Preview
           Padding(
             padding: const EdgeInsets.only(left: 20),
             child: Text(
               item['jawaban'] ?? '-',
-              style: const TextStyle(fontSize: 11.5, color: Color(0xFF475569), height: 1.35),
+              style: const TextStyle(
+                fontSize: 11.5,
+                color: Color(0xFF475569),
+                height: 1.35,
+              ),
             ),
           ),
           const SizedBox(height: 10),
 
-          // Badges: Kategori, Role, Klik, Status, Actions
           Wrap(
             spacing: 6,
             runSpacing: 6,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              // Kategori
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
@@ -550,10 +624,15 @@ class ChatbotFaqWidgets {
                   borderRadius: BorderRadius.circular(6),
                   border: Border.all(color: const Color(0xFFCBD5E1)),
                 ),
-                child: Text(kategori, style: const TextStyle(fontSize: 10.5, color: Color(0xFF475569))),
+                child: Text(
+                  kategori,
+                  style: const TextStyle(
+                    fontSize: 10.5,
+                    color: Color(0xFF475569),
+                  ),
+                ),
               ),
 
-              // Role
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
@@ -565,26 +644,39 @@ class ChatbotFaqWidgets {
                   children: [
                     Icon(roleIcon, size: 12, color: roleText),
                     const SizedBox(width: 4),
-                    Text(role, style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: roleText)),
+                    Text(
+                      role,
+                      style: TextStyle(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.bold,
+                        color: roleText,
+                      ),
+                    ),
                   ],
                 ),
               ),
 
-              // Klik
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                 decoration: BoxDecoration(
                   color: const Color(0xFFF1F5F9),
                   borderRadius: BorderRadius.circular(6),
                 ),
-                child: Text('${item['klik']}x', style: const TextStyle(fontSize: 10.5, color: Color(0xFF64748B))),
+                child: Text(
+                  '${item['klik']}x',
+                  style: const TextStyle(
+                    fontSize: 10.5,
+                    color: Color(0xFF64748B),
+                  ),
+                ),
               ),
 
-              // Status
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: isAktif ? const Color(0xFFECFDF5) : const Color(0xFFFEE2E2),
+                  color: isAktif
+                      ? const Color(0xFFECFDF5)
+                      : const Color(0xFFFEE2E2),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
@@ -592,15 +684,20 @@ class ChatbotFaqWidgets {
                   style: TextStyle(
                     fontSize: 10.5,
                     fontWeight: FontWeight.bold,
-                    color: isAktif ? const Color(0xFF10B981) : const Color(0xFFEF4444),
+                    color: isAktif
+                        ? const Color(0xFF10B981)
+                        : const Color(0xFFEF4444),
                   ),
                 ),
               ),
 
-              // Action Buttons: Edit & Hapus
               IconButton(
                 onPressed: onEdit,
-                icon: const Icon(Icons.edit_outlined, size: 16, color: AppColors.adminCyan),
+                icon: const Icon(
+                  Icons.edit_outlined,
+                  size: 16,
+                  color: AppColors.adminCyan,
+                ),
                 tooltip: 'Edit FAQ',
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(),
@@ -608,7 +705,11 @@ class ChatbotFaqWidgets {
               const SizedBox(width: 4),
               IconButton(
                 onPressed: onHapus,
-                icon: const Icon(Icons.delete_outline_rounded, size: 16, color: AppColors.dangerRed),
+                icon: const Icon(
+                  Icons.delete_outline_rounded,
+                  size: 16,
+                  color: AppColors.dangerRed,
+                ),
                 tooltip: 'Hapus FAQ',
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(),
@@ -620,28 +721,38 @@ class ChatbotFaqWidgets {
     );
   }
 
-  // ==========================================
-  // 4. MODAL FORM FAQ BARU / EDIT
-  // ==========================================
   static void showFaqFormModal({
     required BuildContext context,
     Map<String, dynamic>? item,
     required Function(Map<String, dynamic>) onSave,
   }) {
     final isEdit = item != null;
-    final kodeCtrl = TextEditingController(text: isEdit ? item['kode'] : 'FAQ-11');
-    final pertanyaanCtrl = TextEditingController(text: isEdit ? item['pertanyaan'] : '');
-    final jawabanCtrl = TextEditingController(text: isEdit ? item['jawaban'] : '');
+    final kodeCtrl = TextEditingController(
+      text: isEdit ? item['kode'] : 'FAQ-11',
+    );
+    final pertanyaanCtrl = TextEditingController(
+      text: isEdit ? item['pertanyaan'] : '',
+    );
+    final jawabanCtrl = TextEditingController(
+      text: isEdit ? item['jawaban'] : '',
+    );
     String kategori = isEdit ? (item['kategori'] ?? 'Umum') : 'Umum';
-    String role = isEdit ? (item['role'] ?? 'Guest & Student') : 'Guest & Student';
+    String role = isEdit
+        ? (item['role'] ?? 'Guest & Student')
+        : 'Guest & Student';
     String status = isEdit ? (item['status'] ?? 'Aktif') : 'Aktif';
 
     showDialog(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (context, setModalState) => Dialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 24,
+          ),
           backgroundColor: Colors.white,
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 480),
@@ -651,170 +762,284 @@ class ChatbotFaqWidgets {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(6),
-                      decoration: BoxDecoration(
-                        color: AppColors.adminCyanLight,
-                        borderRadius: BorderRadius.circular(6),
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(6),
+                        decoration: BoxDecoration(
+                          color: AppColors.adminCyanLight,
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: const Icon(
+                          Icons.smart_toy_outlined,
+                          color: AppColors.adminCyan,
+                          size: 20,
+                        ),
                       ),
-                      child: const Icon(Icons.smart_toy_outlined, color: AppColors.adminCyan, size: 20),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        isEdit ? 'Edit FAQ Chatbot' : 'Tambah FAQ Baru',
-                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Color(0xFF1E293B)),
-                      ),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.close, size: 20, color: Color(0xFF64748B)),
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(),
-                      onPressed: () => Navigator.pop(ctx),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-
-                Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text('Kode FAQ *', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-                          const SizedBox(height: 4),
-                          TextField(controller: kodeCtrl, decoration: const InputDecoration(border: OutlineInputBorder(), contentPadding: EdgeInsets.all(8))),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text('Kategori *', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-                          const SizedBox(height: 4),
-                          DropdownButtonFormField<String>(
-                            initialValue: kategori,
-                            isExpanded: true,
-                            decoration: const InputDecoration(border: OutlineInputBorder(), contentPadding: EdgeInsets.all(8)),
-                            items: {'Umum', 'Pendaftaran', 'Pelaksanaan', 'Aturan', 'Kontak', kategori}.map((e) => DropdownMenuItem(value: e, child: Text(e))).toList(),
-                            onChanged: (v) {
-                              if (v != null) setModalState(() => kategori = v);
-                            },
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          isEdit ? 'Edit FAQ Chatbot' : 'Tambah FAQ Baru',
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF1E293B),
                           ),
-                        ],
+                        ),
                       ),
+                      IconButton(
+                        icon: const Icon(
+                          Icons.close,
+                          size: 20,
+                          color: Color(0xFF64748B),
+                        ),
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(),
+                        onPressed: () => Navigator.pop(ctx),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Kode FAQ *',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            TextField(
+                              controller: kodeCtrl,
+                              decoration: const InputDecoration(
+                                border: OutlineInputBorder(),
+                                contentPadding: EdgeInsets.all(8),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Kategori *',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            DropdownButtonFormField<String>(
+                              initialValue: kategori,
+                              isExpanded: true,
+                              decoration: const InputDecoration(
+                                border: OutlineInputBorder(),
+                                contentPadding: EdgeInsets.all(8),
+                              ),
+                              items:
+                                  {
+                                        'Umum',
+                                        'Pendaftaran',
+                                        'Pelaksanaan',
+                                        'Aturan',
+                                        'Kontak',
+                                        kategori,
+                                      }
+                                      .map(
+                                        (e) => DropdownMenuItem(
+                                          value: e,
+                                          child: Text(e),
+                                        ),
+                                      )
+                                      .toList(),
+                              onChanged: (v) {
+                                if (v != null) {
+                                  setModalState(() => kategori = v);
+                                }
+                              },
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+
+                  const Text(
+                    'Pertanyaan FAQ *',
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 4),
+                  TextField(
+                    controller: pertanyaanCtrl,
+                    decoration: const InputDecoration(
+                      hintText: 'Tuliskan pertanyaan...',
+                      border: OutlineInputBorder(),
+                      contentPadding: EdgeInsets.all(10),
                     ),
-                  ],
-                ),
-                const SizedBox(height: 12),
+                  ),
+                  const SizedBox(height: 12),
 
-                const Text('Pertanyaan FAQ *', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-                const SizedBox(height: 4),
-                TextField(
-                  controller: pertanyaanCtrl,
-                  decoration: const InputDecoration(hintText: 'Tuliskan pertanyaan...', border: OutlineInputBorder(), contentPadding: EdgeInsets.all(10)),
-                ),
-                const SizedBox(height: 12),
+                  const Text(
+                    'Jawaban Respon Chatbot *',
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 4),
+                  TextField(
+                    controller: jawabanCtrl,
+                    maxLines: 3,
+                    decoration: const InputDecoration(
+                      hintText: 'Tuliskan jawaban yang akan ditampilkan bot...',
+                      border: OutlineInputBorder(),
+                      contentPadding: EdgeInsets.all(10),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
 
-                const Text('Jawaban Respon Chatbot *', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-                const SizedBox(height: 4),
-                TextField(
-                  controller: jawabanCtrl,
-                  maxLines: 3,
-                  decoration: const InputDecoration(hintText: 'Tuliskan jawaban yang akan ditampilkan bot...', border: OutlineInputBorder(), contentPadding: EdgeInsets.all(10)),
-                ),
-                const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Hak Akses Role',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            DropdownButtonFormField<String>(
+                              initialValue: role,
+                              isExpanded: true,
+                              decoration: const InputDecoration(
+                                border: OutlineInputBorder(),
+                                contentPadding: EdgeInsets.all(8),
+                              ),
+                              items:
+                                  [
+                                        'Guest & Student',
+                                        'Hanya Guest',
+                                        'Hanya Student',
+                                      ]
+                                      .map(
+                                        (e) => DropdownMenuItem(
+                                          value: e,
+                                          child: Text(
+                                            e,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                      )
+                                      .toList(),
+                              onChanged: (v) {
+                                if (v != null) setModalState(() => role = v);
+                              },
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Status FAQ',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            DropdownButtonFormField<String>(
+                              initialValue: status,
+                              isExpanded: true,
+                              decoration: const InputDecoration(
+                                border: OutlineInputBorder(),
+                                contentPadding: EdgeInsets.all(8),
+                              ),
+                              items: ['Aktif', 'Nonaktif']
+                                  .map(
+                                    (e) => DropdownMenuItem(
+                                      value: e,
+                                      child: Text(e),
+                                    ),
+                                  )
+                                  .toList(),
+                              onChanged: (v) {
+                                if (v != null) setModalState(() => status = v);
+                              },
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 18),
 
-                Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text('Hak Akses Role', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-                          const SizedBox(height: 4),
-                          DropdownButtonFormField<String>(
-                            initialValue: role,
-                            isExpanded: true,
-                            decoration: const InputDecoration(border: OutlineInputBorder(), contentPadding: EdgeInsets.all(8)),
-                            items: ['Guest & Student', 'Hanya Guest', 'Hanya Student'].map((e) => DropdownMenuItem(value: e, child: Text(e, overflow: TextOverflow.ellipsis))).toList(),
-                            onChanged: (v) {
-                              if (v != null) setModalState(() => role = v);
-                            },
+                  Wrap(
+                    alignment: WrapAlignment.end,
+                    spacing: 10,
+                    runSpacing: 8,
+                    children: [
+                      OutlinedButton(
+                        onPressed: () => Navigator.pop(ctx),
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 10,
                           ),
-                        ],
+                        ),
+                        child: const Text('Batal'),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text('Status FAQ', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-                          const SizedBox(height: 4),
-                          DropdownButtonFormField<String>(
-                            initialValue: status,
-                            isExpanded: true,
-                            decoration: const InputDecoration(border: OutlineInputBorder(), contentPadding: EdgeInsets.all(8)),
-                            items: ['Aktif', 'Nonaktif'].map((e) => DropdownMenuItem(value: e, child: Text(e))).toList(),
-                            onChanged: (v) {
-                              if (v != null) setModalState(() => status = v);
-                            },
+                      ElevatedButton(
+                        onPressed: () async {
+                          if (kodeCtrl.text.trim().isEmpty ||
+                              pertanyaanCtrl.text.trim().isEmpty ||
+                              jawabanCtrl.text.trim().isEmpty) {
+                            return;
+                          }
+                          // onSave may return Future<bool>; the modal closes unless it returns false.
+                          final hasil = await onSave({
+                            'kode': kodeCtrl.text.trim(),
+                            'kategori': kategori,
+                            'pertanyaan': pertanyaanCtrl.text.trim(),
+                            'jawaban': jawabanCtrl.text.trim(),
+                            'role': role,
+                            'status': status,
+                            'klik': isEdit ? item['klik'] : 0,
+                          });
+                          if (hasil != false && ctx.mounted) Navigator.pop(ctx);
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.adminCyan,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 10,
                           ),
-                        ],
+                        ),
+                        child: const Text('Simpan FAQ'),
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 18),
-
-                Wrap(
-                  alignment: WrapAlignment.end,
-                  spacing: 10,
-                  runSpacing: 8,
-                  children: [
-                    OutlinedButton(
-                      onPressed: () => Navigator.pop(ctx),
-                      style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                      ),
-                      child: const Text('Batal'),
-                    ),
-                    ElevatedButton(
-                      onPressed: () async {
-                        if (kodeCtrl.text.trim().isEmpty || pertanyaanCtrl.text.trim().isEmpty || jawabanCtrl.text.trim().isEmpty) return;
-                        // onSave boleh Future<bool>: modal ditutup bila tidak false
-                        final hasil = await onSave({
-                          'kode': kodeCtrl.text.trim(),
-                          'kategori': kategori,
-                          'pertanyaan': pertanyaanCtrl.text.trim(),
-                          'jawaban': jawabanCtrl.text.trim(),
-                          'role': role,
-                          'status': status,
-                          'klik': isEdit ? item['klik'] : 0,
-                        });
-                        if (hasil != false && ctx.mounted) Navigator.pop(ctx);
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.adminCyan,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                      ),
-                      child: const Text('Simpan FAQ'),
-                    ),
-                  ],
-                ),
-              ],
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         ),
       ),
-    ),
-  );
+    );
   }
 }

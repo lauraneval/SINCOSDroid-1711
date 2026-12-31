@@ -6,54 +6,95 @@ import '../../utils/formatters.dart';
 import '../../utils/lampiran.dart';
 import '../pembimbing/pembimbing_common.dart';
 
-/// Komponen bersama Portal Admin & Super Admin (warna sama dengan pembimbing: adminCyan).
+/// Shared components of the Admin and Super Admin portals.
 class AdminUi {
   static const Color utama = PembimbingUi.utama;
 
-  static void pesan(BuildContext context, String teks, {bool error = false}) => PembimbingUi.pesan(context, teks, error: error);
+  static void pesan(BuildContext context, String teks, {bool error = false}) =>
+      PembimbingUi.pesan(context, teks, error: error);
 
   static Future<void> bukaUrl(BuildContext context, String? url) async {
-    if (url == null) return pesan(context, 'Berkas belum tersedia.', error: true);
+    if (url == null) {
+      return pesan(context, 'Berkas belum tersedia.', error: true);
+    }
     await PembimbingUi.bukaUrl(context, url);
   }
 
   static Widget memuat() => PembimbingUi.memuat();
 
-  static Widget gagal(String teks, VoidCallback onCobaLagi) => PembimbingUi.gagal(teks, onCobaLagi);
+  static Widget gagal(String teks, VoidCallback onCobaLagi) =>
+      PembimbingUi.gagal(teks, onCobaLagi);
 
   static Widget kosong(String teks) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 16),
-        child: Column(
-          children: [
-            const Icon(Icons.inbox_outlined, size: 40, color: Color(0xFFCBD5E1)),
-            const SizedBox(height: 8),
-            Text(teks, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12.5, color: Color(0xFF64748B))),
-          ],
+    padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 16),
+    child: Column(
+      children: [
+        const Icon(Icons.inbox_outlined, size: 40, color: Color(0xFFCBD5E1)),
+        const SizedBox(height: 8),
+        Text(
+          teks,
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 12.5, color: Color(0xFF64748B)),
         ),
-      );
+      ],
+    ),
+  );
 
-  static void keluar(BuildContext context, {bool superAdmin = false}) => PembimbingUi.keluar(
+  static void keluar(BuildContext context, {bool superAdmin = false}) =>
+      PembimbingUi.keluar(
         context,
         pesanKonfirmasi: superAdmin
             ? 'Apakah Anda yakin ingin keluar dari Panel Super Admin?'
             : 'Apakah Anda yakin ingin keluar dari Panel Administrator PLTU?',
       );
 
-  static Future<String?> mintaTeks(BuildContext context, {required String judul, required String tombol, String? petunjuk, Color warna = utama, bool wajib = false}) =>
-      PembimbingUi.mintaCatatan(context, judul: judul, tombol: tombol, warna: warna, wajib: wajib);
+  static Future<String?> mintaTeks(
+    BuildContext context, {
+    required String judul,
+    required String tombol,
+    String? petunjuk,
+    Color warna = utama,
+    bool wajib = false,
+  }) => PembimbingUi.mintaCatatan(
+    context,
+    judul: judul,
+    tombol: tombol,
+    warna: warna,
+    wajib: wajib,
+  );
 
-  static Future<bool> konfirmasi(BuildContext context, {required String judul, required String isi, String tombol = 'Ya', Color warna = const Color(0xFFDC2626)}) async =>
+  static Future<bool> konfirmasi(
+    BuildContext context, {
+    required String judul,
+    required String isi,
+    String tombol = 'Ya',
+    Color warna = const Color(0xFFDC2626),
+  }) async =>
       await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-          title: Text(judul, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+          title: Text(
+            judul,
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          ),
           content: Text(isi, style: const TextStyle(fontSize: 13, height: 1.4)),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Batal', style: TextStyle(color: Color(0xFF64748B)))),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text(
+                'Batal',
+                style: TextStyle(color: Color(0xFF64748B)),
+              ),
+            ),
             ElevatedButton(
               onPressed: () => Navigator.pop(ctx, true),
-              style: ElevatedButton.styleFrom(backgroundColor: warna, foregroundColor: Colors.white),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: warna,
+                foregroundColor: Colors.white,
+              ),
               child: Text(tombol),
             ),
           ],
@@ -61,9 +102,18 @@ class AdminUi {
       ) ??
       false;
 
-  /// Jalankan aksi API dengan dialog loading; tampilkan pesan sukses/gagal. true = berhasil.
-  static Future<bool> jalankan(BuildContext context, Future<String> Function() aksi) async {
-    showDialog(context: context, barrierDismissible: false, builder: (_) => const Center(child: CircularProgressIndicator(color: utama)));
+  /// Runs an API action behind a loading dialog and shows the success or error
+  /// message. Returns true on success.
+  static Future<bool> jalankan(
+    BuildContext context,
+    Future<String> Function() aksi,
+  ) async {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) =>
+          const Center(child: CircularProgressIndicator(color: utama)),
+    );
     try {
       final msg = await aksi();
       if (context.mounted) {
@@ -80,34 +130,45 @@ class AdminUi {
     }
   }
 
-  /// Pilih berkas dengan batasan format & ukuran (pesan error lewat snackbar).
-  static Future<LampiranTerpilih?> pilihBerkas(BuildContext context, {List<String> ekstensi = const ['pdf'], int maksMb = 4}) =>
-      Lampiran.pilih(ekstensi: ekstensi, maksByte: maksMb * 1024 * 1024, onError: (m) => pesan(context, m, error: true));
+  /// Picks a file with format and size limits (errors are shown in a snackbar).
+  static Future<LampiranTerpilih?> pilihBerkas(
+    BuildContext context, {
+    List<String> ekstensi = const ['pdf'],
+    int maksMb = 4,
+  }) => Lampiran.pilih(
+    ekstensi: ekstensi,
+    maksByte: maksMb * 1024 * 1024,
+    onError: (m) => pesan(context, m, error: true),
+  );
 
   static String tanggal(DateTime? d) => d != null ? Fmt.tanggalPendek(d) : '-';
 
-  /// Status pengajuan web → label tampilan mobile.
+  /// Maps a web application status to its mobile display label.
   static String labelStatus(String status) => switch (status) {
-        'Sedang Magang' => 'Aktif',
-        'Akan Magang' => 'Akan Datang',
-        'Selesai Magang' => 'Selesai',
-        _ => status,
-      };
+    'Sedang Magang' => 'Aktif',
+    'Akan Magang' => 'Akan Datang',
+    'Selesai Magang' => 'Selesai',
+    _ => status,
+  };
 
   static Color warnaStatus(String status) => switch (status) {
-        'Sedang Magang' => const Color(0xFF10B981),
-        'Akan Magang' => const Color(0xFF0EA5E9),
-        'Selesai Magang' => const Color(0xFF64748B),
-        'Menunggu Verifikasi' => const Color(0xFFF59E0B),
-        'Ditolak' => const Color(0xFFEF4444),
-        _ => const Color(0xFF64748B),
-      };
+    'Sedang Magang' => const Color(0xFF10B981),
+    'Akan Magang' => const Color(0xFF0EA5E9),
+    'Selesai Magang' => const Color(0xFF64748B),
+    'Menunggu Verifikasi' => const Color(0xFFF59E0B),
+    'Ditolak' => const Color(0xFFEF4444),
+    _ => const Color(0xFF64748B),
+  };
 
-  static String _iso(DateTime? d) => d == null ? '' : '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+  static String _iso(DateTime? d) => d == null
+      ? ''
+      : '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
-  static String _berkas(String? url) => url == null ? 'Belum dilampirkan' : 'Sudah dilampirkan • ketuk untuk membuka';
+  static String _berkas(String? url) => url == null
+      ? 'Belum dilampirkan'
+      : 'Sudah dilampirkan • ketuk untuk membuka';
 
-  /// Pengajuan API → Map kunci yang dipakai halaman Data Mahasiswa / Detail / Edit (tampilan tidak diubah).
+  /// Maps an API application to the keys used by the student list, detail and edit pages.
   static Map<String, dynamic> mapPengajuan(Pengajuan p) {
     final m = p.mahasiswa;
     return {
@@ -142,11 +203,13 @@ class AdminUi {
     };
   }
 
-  /// Peserta (Super Admin) → Map kunci yang dipakai halaman peserta_magang/* teman.
+  /// Maps a Super Admin participant to the keys used by the peserta_magang pages.
   static Map<String, dynamic> mapPeserta(PesertaSA s) {
     final m = s.mahasiswa;
     final p = m.penempatan;
-    final durasi = (p?.tanggalMulai != null && p?.tanggalSelesai != null) ? p!.tanggalSelesai!.difference(p.tanggalMulai!).inDays + 1 : null;
+    final durasi = (p?.tanggalMulai != null && p?.tanggalSelesai != null)
+        ? p!.tanggalSelesai!.difference(p.tanggalMulai!).inDays + 1
+        : null;
     return {
       'id': m.id,
       'nama': m.nama.isEmpty ? '-' : m.nama,
@@ -155,10 +218,14 @@ class AdminUi {
       'prodi': m.jurusan ?? '-',
       'divisi': p?.divisi ?? '-',
       'pembimbing': p?.namaPembimbing ?? 'Belum Ditentukan',
-      'periode': p?.tanggalMulai != null ? '${tanggal(p!.tanggalMulai)} s/d ${tanggal(p.tanggalSelesai)}' : '-',
+      'periode': p?.tanggalMulai != null
+          ? '${tanggal(p!.tanggalMulai)} s/d ${tanggal(p.tanggalSelesai)}'
+          : '-',
       'durasi': durasi != null ? '$durasi Hari' : '-',
       'status': p?.status ?? '-',
-      'akunPortal': s.punyaAkun ? (s.akunAktif ? 'Aktif' : 'Nonaktif') : 'Belum Ada',
+      'akunPortal': s.punyaAkun
+          ? (s.akunAktif ? 'Aktif' : 'Nonaktif')
+          : 'Belum Ada',
       'punyaAkun': s.punyaAkun,
       'username': s.usernameAkun,
       'jenisKelamin': m.jenisKelamin ?? '-',
@@ -175,22 +242,28 @@ class AdminUi {
     };
   }
 
-  /// Hapus hanya untuk pengajuan yang belum berjalan; peserta sedang magang / alumni arsipnya dilindungi
-  /// (masukan PLTU). Server juga menolak bila sudah ada riwayat presensi/logbook/nilai.
-  static bool bolehDihapus(String? status) => status != 'Sedang Magang' && status != 'Selesai Magang';
+  /// Deletion is only allowed for applications that have not started: records of
+  /// active interns and alumni are protected. The server also refuses when any
+  /// attendance, logbook or evaluation history exists.
+  static bool bolehDihapus(String? status) =>
+      status != 'Sedang Magang' && status != 'Selesai Magang';
 
-  /// Warna badge status (latar, teks).
+  /// Badge colours (background, text) for a status.
   static (Color, Color) badgeStatus(String status) => switch (status) {
-        'Sedang Magang' => (const Color(0xFFDCFCE7), const Color(0xFF166534)),
-        'Akan Magang' => (const Color(0xFFE0F2FE), const Color(0xFF0369A1)),
-        'Selesai Magang' => (const Color(0xFFF1F5F9), const Color(0xFF475569)),
-        'Menunggu Verifikasi' => (const Color(0xFFFEF3C7), const Color(0xFF92400E)),
-        'Ditolak' => (const Color(0xFFFEE2E2), const Color(0xFF991B1B)),
-        _ => (const Color(0xFFF1F5F9), const Color(0xFF475569)),
-      };
+    'Sedang Magang' => (const Color(0xFFDCFCE7), const Color(0xFF166534)),
+    'Akan Magang' => (const Color(0xFFE0F2FE), const Color(0xFF0369A1)),
+    'Selesai Magang' => (const Color(0xFFF1F5F9), const Color(0xFF475569)),
+    'Menunggu Verifikasi' => (const Color(0xFFFEF3C7), const Color(0xFF92400E)),
+    'Ditolak' => (const Color(0xFFFEE2E2), const Color(0xFF991B1B)),
+    _ => (const Color(0xFFF1F5F9), const Color(0xFF475569)),
+  };
 
-  /// Kartu pengajuan koreksi presensi (Setujui / Tolak) — sama dengan halaman pembimbing.
-  static Widget kartuKoreksi(BuildContext context, KoreksiAbsensi k, void Function(bool setujui) onReview) {
+  /// Attendance correction card (approve / reject), shared with the supervisor portal.
+  static Widget kartuKoreksi(
+    BuildContext context,
+    KoreksiAbsensi k,
+    void Function(bool setujui) onReview,
+  ) {
     final jam = [
       if (k.jamMasuk != null) 'Masuk ${k.jamMasuk}',
       if (k.jamPulang != null) 'Pulang ${k.jamPulang}',
@@ -207,14 +280,28 @@ class AdminUi {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('${k.pemilik?.nama ?? '-'} (${k.pemilik?.nim ?? '-'})', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
+          Text(
+            '${k.pemilik?.nama ?? '-'} (${k.pemilik?.nim ?? '-'})',
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF0F172A),
+            ),
+          ),
           const SizedBox(height: 3),
           Text(
             '${k.tanggal != null ? Fmt.tanggalPanjang(k.tanggal!) : '-'} · ${k.jenisLabel}${jam.isNotEmpty ? ' · $jam' : ''}',
             style: const TextStyle(fontSize: 11.5, color: Color(0xFF64748B)),
           ),
           const SizedBox(height: 6),
-          Text(k.alasan, style: const TextStyle(fontSize: 12, color: Color(0xFF334155), height: 1.35)),
+          Text(
+            k.alasan,
+            style: const TextStyle(
+              fontSize: 12,
+              color: Color(0xFF334155),
+              height: 1.35,
+            ),
+          ),
           const SizedBox(height: 8),
           Row(
             children: [
@@ -228,13 +315,20 @@ class AdminUi {
               const Spacer(),
               OutlinedButton(
                 onPressed: () => onReview(false),
-                style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFFDC2626), side: const BorderSide(color: Color(0xFFFCA5A5))),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: const Color(0xFFDC2626),
+                  side: const BorderSide(color: Color(0xFFFCA5A5)),
+                ),
                 child: const Text('Tolak', style: TextStyle(fontSize: 12)),
               ),
               const SizedBox(width: 8),
               ElevatedButton(
                 onPressed: () => onReview(true),
-                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF16A34A), foregroundColor: Colors.white, elevation: 0),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF16A34A),
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                ),
                 child: const Text('Setujui', style: TextStyle(fontSize: 12)),
               ),
             ],
@@ -244,9 +338,25 @@ class AdminUi {
     );
   }
 
-  /// Pilihan dropdown "Semua ..." + item referensi; nilai = id (string) atau '' untuk semua.
-  static List<DropdownMenuItem<String>> itemRef(List<ItemRef> data, String semua) => [
-        DropdownMenuItem(value: '', child: Text(semua, style: const TextStyle(fontSize: 12.5))),
-        ...data.map((e) => DropdownMenuItem(value: '${e.id}', child: Text(e.nama, style: const TextStyle(fontSize: 12.5), overflow: TextOverflow.ellipsis))),
-      ];
+  /// "All ..." option followed by reference items. The value is the id as a
+  /// string, or `''` for all.
+  static List<DropdownMenuItem<String>> itemRef(
+    List<ItemRef> data,
+    String semua,
+  ) => [
+    DropdownMenuItem(
+      value: '',
+      child: Text(semua, style: const TextStyle(fontSize: 12.5)),
+    ),
+    ...data.map(
+      (e) => DropdownMenuItem(
+        value: '${e.id}',
+        child: Text(
+          e.nama,
+          style: const TextStyle(fontSize: 12.5),
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
+    ),
+  ];
 }

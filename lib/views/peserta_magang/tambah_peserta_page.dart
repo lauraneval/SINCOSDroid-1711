@@ -17,7 +17,6 @@ class TambahPesertaPage extends StatefulWidget {
 }
 
 class _TambahPesertaPageState extends State<TambahPesertaPage> {
-  // Controller Biodata Pribadi
   final _namaCtrl = TextEditingController();
   final _nimCtrl = TextEditingController();
   final _emailCtrl = TextEditingController();
@@ -25,7 +24,6 @@ class _TambahPesertaPageState extends State<TambahPesertaPage> {
   final _kontakDaruratCtrl = TextEditingController();
   final _hpDaruratCtrl = TextEditingController();
 
-  // Dropdown Values
   String _jenisKelamin = 'Laki-laki';
   String _asalKampus = _pilih;
   String _prodi = _pilih;
@@ -34,18 +32,23 @@ class _TambahPesertaPageState extends State<TambahPesertaPage> {
   String? _kampusBaru;
   String? _prodiBaru;
 
-  // Pilihan dari referensi API
   Map<String, dynamic> _ref = {};
   bool _menyimpan = false;
   LampiranTerpilih? _cv;
   LampiranTerpilih? _proposal;
   LampiranTerpilih? _surat;
 
-  List<String> _nama(String k) => [for (final e in (_ref[k] as List? ?? [])) (e as Map<String, dynamic>)['nama'] as String];
-  List<String> get _listKampus => {_pilih, ..._nama('universitas'), ?_kampusBaru, _tambahBaru}.toList();
-  List<String> get _listProdi => {_pilih, ..._nama('jurusan'), ?_prodiBaru, _tambahBaru}.toList();
+  List<String> _nama(String k) => [
+    for (final e in (_ref[k] as List? ?? []))
+      (e as Map<String, dynamic>)['nama'] as String,
+  ];
+  List<String> get _listKampus =>
+      {_pilih, ..._nama('universitas'), ?_kampusBaru, _tambahBaru}.toList();
+  List<String> get _listProdi =>
+      {_pilih, ..._nama('jurusan'), ?_prodiBaru, _tambahBaru}.toList();
   List<String> get _listDivisi => {_pilih, ..._nama('divisi')}.toList();
-  List<String> get _listPembimbing => {'Belum Ditentukan', ..._nama('pembimbing')}.toList();
+  List<String> get _listPembimbing =>
+      {'Belum Ditentukan', ..._nama('pembimbing')}.toList();
 
   String? _idDari(String k, String nama) {
     for (final e in (_ref[k] as List? ?? [])) {
@@ -54,26 +57,40 @@ class _TambahPesertaPageState extends State<TambahPesertaPage> {
     return null;
   }
 
-  static String _iso(DateTime d) => '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+  static String _iso(DateTime d) =>
+      '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
-  // Tanggal Magang (default: hari ini s/d 3 bulan)
+  // Internship period defaults to today plus three months.
   final _tglMulaiCtrl = TextEditingController(text: _iso(DateTime.now()));
-  final _tglSelesaiCtrl = TextEditingController(text: _iso(DateTime.now().add(const Duration(days: 90))));
+  final _tglSelesaiCtrl = TextEditingController(
+    text: _iso(DateTime.now().add(const Duration(days: 90))),
+  );
 
   @override
   void initState() {
     super.initState();
-    SuperAdminService.referensi().then((d) {
-      if (mounted) setState(() => _ref = d);
-    }).catchError((e) {
-      if (mounted) AdminUi.pesan(context, 'Gagal memuat pilihan: $e', error: true);
-    });
+    SuperAdminService.referensi()
+        .then((d) {
+          if (mounted) setState(() => _ref = d);
+        })
+        .catchError((e) {
+          if (mounted) {
+            AdminUi.pesan(context, 'Gagal memuat pilihan: $e', error: true);
+          }
+        });
   }
 
   Future<void> _pilihKampus(String? v) async {
     if (v == _tambahBaru) {
-      final n = await AdminUi.mintaTeks(context, judul: 'Kampus / Sekolah Baru', tombol: 'Gunakan', wajib: true);
-      if (n != null && n.isNotEmpty) setState(() => _asalKampus = _kampusBaru = n);
+      final n = await AdminUi.mintaTeks(
+        context,
+        judul: 'Kampus / Sekolah Baru',
+        tombol: 'Gunakan',
+        wajib: true,
+      );
+      if (n != null && n.isNotEmpty) {
+        setState(() => _asalKampus = _kampusBaru = n);
+      }
       return;
     }
     setState(() => _asalKampus = v!);
@@ -81,14 +98,22 @@ class _TambahPesertaPageState extends State<TambahPesertaPage> {
 
   Future<void> _pilihProdi(String? v) async {
     if (v == _tambahBaru) {
-      final n = await AdminUi.mintaTeks(context, judul: 'Jurusan / Program Studi Baru', tombol: 'Gunakan', wajib: true);
+      final n = await AdminUi.mintaTeks(
+        context,
+        judul: 'Jurusan / Program Studi Baru',
+        tombol: 'Gunakan',
+        wajib: true,
+      );
       if (n != null && n.isNotEmpty) setState(() => _prodi = _prodiBaru = n);
       return;
     }
     setState(() => _prodi = v!);
   }
 
-  Future<void> _pilihBerkas(List<String> ekstensi, void Function(LampiranTerpilih) simpan) async {
+  Future<void> _pilihBerkas(
+    List<String> ekstensi,
+    void Function(LampiranTerpilih) simpan,
+  ) async {
     final b = await AdminUi.pilihBerkas(context, ekstensi: ekstensi, maksMb: 5);
     if (b != null) setState(() => simpan(b));
   }
@@ -102,13 +127,18 @@ class _TambahPesertaPageState extends State<TambahPesertaPage> {
     final mulai = DateTime.tryParse(_tglMulaiCtrl.text);
     final selesai = DateTime.tryParse(_tglSelesaiCtrl.text);
     String? salah;
-    if (_namaCtrl.text.trim().isEmpty || _nimCtrl.text.trim().isEmpty || _emailCtrl.text.trim().isEmpty || _hpCtrl.text.trim().isEmpty) {
+    if (_namaCtrl.text.trim().isEmpty ||
+        _nimCtrl.text.trim().isEmpty ||
+        _emailCtrl.text.trim().isEmpty ||
+        _hpCtrl.text.trim().isEmpty) {
       salah = 'Nama, NIM, email, dan No. HP wajib diisi.';
     } else if (univ == null || jurusan == null || divisi == null) {
       salah = 'Pilih asal kampus, jurusan, dan divisi penempatan.';
     } else if (mulai == null || selesai == null || selesai.isBefore(mulai)) {
       salah = 'Periksa tanggal mulai & selesai magang.';
-    } else if (_buatAkunPortal && _passwordPortalCtrl.text.isNotEmpty && _passwordPortalCtrl.text.length < 6) {
+    } else if (_buatAkunPortal &&
+        _passwordPortalCtrl.text.isNotEmpty &&
+        _passwordPortalCtrl.text.length < 6) {
       salah = 'Password akun portal minimal 6 karakter.';
     }
     if (salah != null) {
@@ -122,8 +152,12 @@ class _TambahPesertaPageState extends State<TambahPesertaPage> {
       ..jenisKelamin = _jenisKelamin
       ..email = _emailCtrl.text
       ..telepon = _hpCtrl.text
-      ..kontakDaruratNama = _kontakDaruratCtrl.text.trim().isEmpty ? null : _kontakDaruratCtrl.text.trim()
-      ..kontakDaruratTelepon = _hpDaruratCtrl.text.trim().isEmpty ? null : _hpDaruratCtrl.text.trim()
+      ..kontakDaruratNama = _kontakDaruratCtrl.text.trim().isEmpty
+          ? null
+          : _kontakDaruratCtrl.text.trim()
+      ..kontakDaruratTelepon = _hpDaruratCtrl.text.trim().isEmpty
+          ? null
+          : _hpDaruratCtrl.text.trim()
       ..universitasId = univ!
       ..universitasBaru = kampusBaru ? _kampusBaru : null
       ..jurusanId = jurusan!
@@ -151,7 +185,6 @@ class _TambahPesertaPageState extends State<TambahPesertaPage> {
     }
   }
 
-  // Akun Portal
   bool _buatAkunPortal = true;
   final _passwordPortalCtrl = TextEditingController(text: 'mhs123');
 
@@ -177,7 +210,10 @@ class _TambahPesertaPageState extends State<TambahPesertaPage> {
       lastDate: DateTime(2030),
     );
     if (picked != null) {
-      setState(() => ctrl.text = "${picked.year}-${picked.month.toString().padLeft(2, '0')}-${picked.day.toString().padLeft(2, '0')}");
+      setState(
+        () => ctrl.text =
+            "${picked.year}-${picked.month.toString().padLeft(2, '0')}-${picked.day.toString().padLeft(2, '0')}",
+      );
     }
   }
 
@@ -186,7 +222,6 @@ class _TambahPesertaPageState extends State<TambahPesertaPage> {
     return Scaffold(
       backgroundColor: AppColors.scaffoldBackground,
 
-      // AppBar Mobile
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
@@ -196,22 +231,18 @@ class _TambahPesertaPageState extends State<TambahPesertaPage> {
         ),
         title: Row(
           children: [
-            Image.asset(
-              'assets/logo-pln.png',
-              height: 24,
-              fit: BoxFit.contain,
-            ),
+            Image.asset('assets/logo-pln.png', height: 24, fit: BoxFit.contain),
             const SizedBox(width: 8),
-            Container(
-              height: 18,
-              width: 1,
-              color: const Color(0xFFCBD5E1),
-            ),
+            Container(height: 18, width: 1, color: const Color(0xFFCBD5E1)),
             const SizedBox(width: 8),
             const Expanded(
               child: Text(
                 'Tambah Peserta Baru',
-                style: TextStyle(color: AppColors.textDark, fontSize: 16, fontWeight: FontWeight.bold),
+                style: TextStyle(
+                  color: AppColors.textDark,
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -220,28 +251,47 @@ class _TambahPesertaPageState extends State<TambahPesertaPage> {
         ),
       ),
 
-      // Form Utama yang Bisa Di-scroll
       body: SingleChildScrollView(
         physics: const BouncingScrollPhysics(),
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Header Info Tambah Peserta
             Container(
               padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.cardBorder)),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AppColors.cardBorder),
+              ),
               child: const Row(
                 children: [
-                  CircleAvatar(radius: 20, backgroundColor: AppColors.adminCyanLight, child: Icon(Icons.school, color: AppColors.adminCyan)),
+                  CircleAvatar(
+                    radius: 20,
+                    backgroundColor: AppColors.adminCyanLight,
+                    child: Icon(Icons.school, color: AppColors.adminCyan),
+                  ),
                   SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Tambah Peserta Magang Baru', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.textDark)),
+                        Text(
+                          'Tambah Peserta Magang Baru',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.textDark,
+                          ),
+                        ),
                         SizedBox(height: 2),
-                        Text('Lengkapi biodata, penempatan divisi, dan berkas persyaratan.', style: TextStyle(fontSize: 11, color: AppColors.textGrey)),
+                        Text(
+                          'Lengkapi biodata, penempatan divisi, dan berkas persyaratan.',
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: AppColors.textGrey,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -250,57 +300,167 @@ class _TambahPesertaPageState extends State<TambahPesertaPage> {
             ),
             const SizedBox(height: 16),
 
-            // 1. BIODATA PRIBADI
-            TambahPesertaWidgets.buildSectionHeader(Icons.person, '1. Biodata Pribadi'),
-            TambahPesertaWidgets.buildInputField(label: 'Nama Lengkap *', hint: 'Contoh: Muhammad Farhan', controller: _namaCtrl),
+            TambahPesertaWidgets.buildSectionHeader(
+              Icons.person,
+              '1. Biodata Pribadi',
+            ),
+            TambahPesertaWidgets.buildInputField(
+              label: 'Nama Lengkap *',
+              hint: 'Contoh: Muhammad Farhan',
+              controller: _namaCtrl,
+            ),
             const SizedBox(height: 10),
-            TambahPesertaWidgets.buildInputField(label: 'NIM / NISN *', hint: 'Contoh: 2311102045', controller: _nimCtrl, keyboardType: TextInputType.number),
+            TambahPesertaWidgets.buildInputField(
+              label: 'NIM / NISN *',
+              hint: 'Contoh: 2311102045',
+              controller: _nimCtrl,
+              keyboardType: TextInputType.number,
+            ),
             const SizedBox(height: 10),
-            TambahPesertaWidgets.buildDropdownField(label: 'Jenis Kelamin *', value: _jenisKelamin, items: const ['Laki-laki', 'Perempuan'], onChanged: (v) => setState(() => _jenisKelamin = v!)),
+            TambahPesertaWidgets.buildDropdownField(
+              label: 'Jenis Kelamin *',
+              value: _jenisKelamin,
+              items: const ['Laki-laki', 'Perempuan'],
+              onChanged: (v) => setState(() => _jenisKelamin = v!),
+            ),
             const SizedBox(height: 10),
-            TambahPesertaWidgets.buildInputField(label: 'Alamat Email *', hint: 'mhs@email.com', controller: _emailCtrl, keyboardType: TextInputType.emailAddress),
+            TambahPesertaWidgets.buildInputField(
+              label: 'Alamat Email *',
+              hint: 'mhs@email.com',
+              controller: _emailCtrl,
+              keyboardType: TextInputType.emailAddress,
+            ),
             const SizedBox(height: 10),
-            TambahPesertaWidgets.buildInputField(label: 'No. HP / WhatsApp *', hint: 'Contoh: 081234567890', controller: _hpCtrl, keyboardType: TextInputType.phone),
+            TambahPesertaWidgets.buildInputField(
+              label: 'No. HP / WhatsApp *',
+              hint: 'Contoh: 081234567890',
+              controller: _hpCtrl,
+              keyboardType: TextInputType.phone,
+            ),
             const SizedBox(height: 10),
-            TambahPesertaWidgets.buildInputField(label: 'Kontak Darurat (Orang Tua / Wali)', hint: 'Contoh: Joko Widodo (Ayah)', controller: _kontakDaruratCtrl),
+            TambahPesertaWidgets.buildInputField(
+              label: 'Kontak Darurat (Orang Tua / Wali)',
+              hint: 'Contoh: Joko Widodo (Ayah)',
+              controller: _kontakDaruratCtrl,
+            ),
             const SizedBox(height: 10),
-            TambahPesertaWidgets.buildInputField(label: 'No. HP Kontak Darurat', hint: 'Contoh: 081987654321', controller: _hpDaruratCtrl, keyboardType: TextInputType.phone),
+            TambahPesertaWidgets.buildInputField(
+              label: 'No. HP Kontak Darurat',
+              hint: 'Contoh: 081987654321',
+              controller: _hpDaruratCtrl,
+              keyboardType: TextInputType.phone,
+            ),
             const SizedBox(height: 20),
 
-            // 2. INSTITUSI & PENEMPATAN PLTU
-            TambahPesertaWidgets.buildSectionHeader(Icons.account_balance, '2. Institusi & Penempatan PLTU'),
-            TambahPesertaWidgets.buildDropdownField(label: 'Asal Kampus / Sekolah *', value: _asalKampus, items: _listKampus, onChanged: _pilihKampus),
+            TambahPesertaWidgets.buildSectionHeader(
+              Icons.account_balance,
+              '2. Institusi & Penempatan PLTU',
+            ),
+            TambahPesertaWidgets.buildDropdownField(
+              label: 'Asal Kampus / Sekolah *',
+              value: _asalKampus,
+              items: _listKampus,
+              onChanged: _pilihKampus,
+            ),
             const SizedBox(height: 10),
-            TambahPesertaWidgets.buildDropdownField(label: 'Jurusan / Program Studi *', value: _prodi, items: _listProdi, onChanged: _pilihProdi),
+            TambahPesertaWidgets.buildDropdownField(
+              label: 'Jurusan / Program Studi *',
+              value: _prodi,
+              items: _listProdi,
+              onChanged: _pilihProdi,
+            ),
             const SizedBox(height: 10),
-            TambahPesertaWidgets.buildDropdownField(label: 'Divisi Penempatan *', value: _divisi, items: _listDivisi, onChanged: (v) => setState(() => _divisi = v!)),
+            TambahPesertaWidgets.buildDropdownField(
+              label: 'Divisi Penempatan *',
+              value: _divisi,
+              items: _listDivisi,
+              onChanged: (v) => setState(() => _divisi = v!),
+            ),
             const SizedBox(height: 10),
-            TambahPesertaWidgets.buildDropdownField(label: 'Pembimbing Lapangan', value: _pembimbing, items: _listPembimbing, onChanged: (v) => setState(() => _pembimbing = v!)),
+            TambahPesertaWidgets.buildDropdownField(
+              label: 'Pembimbing Lapangan',
+              value: _pembimbing,
+              items: _listPembimbing,
+              onChanged: (v) => setState(() => _pembimbing = v!),
+            ),
             const SizedBox(height: 10),
             Row(
               children: [
-                Expanded(child: TambahPesertaWidgets.buildInputField(label: 'Tanggal Mulai *', hint: 'YYYY-MM-DD', controller: _tglMulaiCtrl, readOnly: true, suffixIcon: Icons.calendar_month, onTap: () => _pilihTanggal(_tglMulaiCtrl))),
+                Expanded(
+                  child: TambahPesertaWidgets.buildInputField(
+                    label: 'Tanggal Mulai *',
+                    hint: 'YYYY-MM-DD',
+                    controller: _tglMulaiCtrl,
+                    readOnly: true,
+                    suffixIcon: Icons.calendar_month,
+                    onTap: () => _pilihTanggal(_tglMulaiCtrl),
+                  ),
+                ),
                 const SizedBox(width: 10),
-                Expanded(child: TambahPesertaWidgets.buildInputField(label: 'Tanggal Selesai *', hint: 'YYYY-MM-DD', controller: _tglSelesaiCtrl, readOnly: true, suffixIcon: Icons.calendar_month, onTap: () => _pilihTanggal(_tglSelesaiCtrl))),
+                Expanded(
+                  child: TambahPesertaWidgets.buildInputField(
+                    label: 'Tanggal Selesai *',
+                    hint: 'YYYY-MM-DD',
+                    controller: _tglSelesaiCtrl,
+                    readOnly: true,
+                    suffixIcon: Icons.calendar_month,
+                    onTap: () => _pilihTanggal(_tglSelesaiCtrl),
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 20),
 
-            // 3. DOKUMEN PERSYARATAN (OPSIONAL)
-            TambahPesertaWidgets.buildSectionHeader(Icons.note_add_outlined, '3. Dokumen Persyaratan (Opsional)'),
+            TambahPesertaWidgets.buildSectionHeader(
+              Icons.note_add_outlined,
+              '3. Dokumen Persyaratan (Opsional)',
+            ),
             Row(
               children: [
-                Expanded(child: TambahPesertaWidgets.buildUploadBox(label: 'Curriculum Vitae (CV)', title: _cv?.nama ?? 'Upload CV', subtitle: 'PDF, DOCX (Maks 5MB)', onTap: () => _pilihBerkas(['pdf', 'doc', 'docx'], (b) => _cv = b))),
+                Expanded(
+                  child: TambahPesertaWidgets.buildUploadBox(
+                    label: 'Curriculum Vitae (CV)',
+                    title: _cv?.nama ?? 'Upload CV',
+                    subtitle: 'PDF, DOCX (Maks 5MB)',
+                    onTap: () =>
+                        _pilihBerkas(['pdf', 'doc', 'docx'], (b) => _cv = b),
+                  ),
+                ),
                 const SizedBox(width: 10),
-                Expanded(child: TambahPesertaWidgets.buildUploadBox(label: 'Proposal Magang', title: _proposal?.nama ?? 'Upload Proposal', subtitle: 'PDF, DOCX (Maks 5MB)', onTap: () => _pilihBerkas(['pdf', 'doc', 'docx'], (b) => _proposal = b))),
+                Expanded(
+                  child: TambahPesertaWidgets.buildUploadBox(
+                    label: 'Proposal Magang',
+                    title: _proposal?.nama ?? 'Upload Proposal',
+                    subtitle: 'PDF, DOCX (Maks 5MB)',
+                    onTap: () => _pilihBerkas([
+                      'pdf',
+                      'doc',
+                      'docx',
+                    ], (b) => _proposal = b),
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 10),
-            TambahPesertaWidgets.buildUploadBox(label: 'Surat Pengantar Kampus / Permohonan', title: _surat?.nama ?? 'Upload Surat Pengantar', subtitle: 'PDF, DOCX, JPG (Maks 5MB)', onTap: () => _pilihBerkas(['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png'], (b) => _surat = b)),
+            TambahPesertaWidgets.buildUploadBox(
+              label: 'Surat Pengantar Kampus / Permohonan',
+              title: _surat?.nama ?? 'Upload Surat Pengantar',
+              subtitle: 'PDF, DOCX, JPG (Maks 5MB)',
+              onTap: () => _pilihBerkas([
+                'pdf',
+                'doc',
+                'docx',
+                'jpg',
+                'jpeg',
+                'png',
+              ], (b) => _surat = b),
+            ),
             const SizedBox(height: 20),
 
-            // 4. AKUN PORTAL PESERTA
-            TambahPesertaWidgets.buildSectionHeader(Icons.vpn_key_outlined, '4. Akun Portal Peserta'),
+            TambahPesertaWidgets.buildSectionHeader(
+              Icons.vpn_key_outlined,
+              '4. Akun Portal Peserta',
+            ),
             TambahPesertaWidgets.buildPortalAccountBox(
               isChecked: _buatAkunPortal,
               onChecked: (v) => setState(() => _buatAkunPortal = v ?? false),
@@ -308,7 +468,6 @@ class _TambahPesertaPageState extends State<TambahPesertaPage> {
             ),
             const SizedBox(height: 24),
 
-            // TOMBOL AKSI: BATAL & SIMPAN
             Row(
               children: [
                 Expanded(
@@ -318,10 +477,18 @@ class _TambahPesertaPageState extends State<TambahPesertaPage> {
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       side: const BorderSide(color: AppColors.cardBorder),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
                       backgroundColor: Colors.white,
                     ),
-                    child: const Text('Batal', style: TextStyle(color: AppColors.textDark, fontWeight: FontWeight.bold)),
+                    child: const Text(
+                      'Batal',
+                      style: TextStyle(
+                        color: AppColors.textDark,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -330,11 +497,19 @@ class _TambahPesertaPageState extends State<TambahPesertaPage> {
                   child: ElevatedButton.icon(
                     onPressed: _menyimpan ? null : _simpan,
                     icon: const Icon(Icons.save, size: 18, color: Colors.white),
-                    label: Text(_menyimpan ? 'Menyimpan...' : 'Simpan Peserta Magang', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                    label: Text(
+                      _menyimpan ? 'Menyimpan...' : 'Simpan Peserta Magang',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.adminCyan,
                       padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
                     ),
                   ),
                 ),
@@ -347,4 +522,3 @@ class _TambahPesertaPageState extends State<TambahPesertaPage> {
     );
   }
 }
-

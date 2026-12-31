@@ -1,11 +1,15 @@
-DateTime? parseWaktu(dynamic value) => value is String ? DateTime.tryParse(value) : null;
+DateTime? parseWaktu(dynamic value) =>
+    value is String ? DateTime.tryParse(value) : null;
 
-/// "Y-m-d" dari API → DateTime lokal tanpa jam.
-DateTime? parseTanggal(dynamic value) => value is String ? DateTime.tryParse(value) : null;
+/// Parses a `Y-m-d` date from the API into a local [DateTime] without time.
+DateTime? parseTanggal(dynamic value) =>
+    value is String ? DateTime.tryParse(value) : null;
 
-double? parseAngka(dynamic value) => value is num ? value.toDouble() : double.tryParse('${value ?? ''}');
+double? parseAngka(dynamic value) =>
+    value is num ? value.toDouble() : double.tryParse('${value ?? ''}');
 
-/// Akun yang login (semua role). [roleKey]: peserta | admin | superadmin | pembimbing.
+/// The signed-in account (any role). [roleKey] is one of
+/// `peserta`, `admin`, `superadmin` or `pembimbing`.
 class Akun {
   final int id;
   final String nama;
@@ -17,7 +21,7 @@ class Akun {
   final String? divisi;
   final DateTime? lastLoginAt;
 
-  /// Hanya terisi untuk peserta.
+  /// Only set for participants.
   final Mahasiswa? mahasiswa;
 
   Akun({
@@ -36,12 +40,20 @@ class Akun {
   bool get isPeserta => roleKey == 'peserta';
 
   String get inisial {
-    final bagian = nama.trim().split(RegExp(r'\s+')).where((s) => s.isNotEmpty).toList();
+    final bagian = nama
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((s) => s.isNotEmpty)
+        .toList();
     if (bagian.isEmpty) return '?';
-    return (bagian.first[0] + (bagian.length > 1 ? bagian[1][0] : '')).toUpperCase();
+    return (bagian.first[0] + (bagian.length > 1 ? bagian[1][0] : ''))
+        .toUpperCase();
   }
 
-  factory Akun.fromJson(Map<String, dynamic> user, Map<String, dynamic>? mahasiswa) {
+  factory Akun.fromJson(
+    Map<String, dynamic> user,
+    Map<String, dynamic>? mahasiswa,
+  ) {
     return Akun(
       id: user['id'] as int,
       nama: user['nama_lengkap'] as String? ?? '',
@@ -64,15 +76,21 @@ class Penempatan {
   final DateTime? tanggalSelesai;
   final String? status;
 
-  Penempatan({this.divisi, this.namaPembimbing, this.tanggalMulai, this.tanggalSelesai, this.status});
+  Penempatan({
+    this.divisi,
+    this.namaPembimbing,
+    this.tanggalMulai,
+    this.tanggalSelesai,
+    this.status,
+  });
 
   factory Penempatan.fromJson(Map<String, dynamic> json) => Penempatan(
-        divisi: json['divisi'] as String?,
-        namaPembimbing: json['nama_pembimbing'] as String?,
-        tanggalMulai: parseTanggal(json['tanggal_mulai']),
-        tanggalSelesai: parseTanggal(json['tanggal_selesai']),
-        status: json['status'] as String?,
-      );
+    divisi: json['divisi'] as String?,
+    namaPembimbing: json['nama_pembimbing'] as String?,
+    tanggalMulai: parseTanggal(json['tanggal_mulai']),
+    tanggalSelesai: parseTanggal(json['tanggal_selesai']),
+    status: json['status'] as String?,
+  );
 }
 
 class Mahasiswa {
@@ -88,7 +106,8 @@ class Mahasiswa {
   final String? jurusan;
   final Penempatan? penempatan;
 
-  /// Masa magang selesai (alumni): hanya bisa melihat arsip, fitur pengajuan dikunci.
+  /// The internship period has ended (alumni): archives are read-only and
+  /// new submissions are locked.
   final bool alumni;
   final String? statusMagang;
 
@@ -108,31 +127,31 @@ class Mahasiswa {
     this.statusMagang,
   });
 
-  /// "Nama (0812...)" — sama dengan isian otomatis kontak darurat di web.
+  /// `Name (0812...)`, matching the auto-filled emergency contact on the web.
   String? get kontakDarurat => (kontakDaruratTelepon ?? '').isEmpty
       ? null
       : '${kontakDaruratNama ?? ''} ($kontakDaruratTelepon)'.trim();
 
   factory Mahasiswa.fromJson(Map<String, dynamic> json) => Mahasiswa(
-        id: json['id'] as int,
-        nim: json['nim'] as String? ?? '',
-        nama: json['nama_lengkap'] as String? ?? '',
-        jenisKelamin: json['jenis_kelamin'] as String?,
-        email: json['email'] as String?,
-        noTelepon: json['no_telepon'] as String?,
-        kontakDaruratNama: json['emergency_contact_name'] as String?,
-        kontakDaruratTelepon: json['emergency_contact_phone'] as String?,
-        universitas: json['universitas'] as String?,
-        jurusan: json['jurusan'] as String?,
-        penempatan: json['penempatan'] is Map<String, dynamic>
-            ? Penempatan.fromJson(json['penempatan'] as Map<String, dynamic>)
-            : null,
-        alumni: json['is_alumni'] as bool? ?? false,
-        statusMagang: json['status_magang_label'] as String?,
-      );
+    id: json['id'] as int,
+    nim: json['nim'] as String? ?? '',
+    nama: json['nama_lengkap'] as String? ?? '',
+    jenisKelamin: json['jenis_kelamin'] as String?,
+    email: json['email'] as String?,
+    noTelepon: json['no_telepon'] as String?,
+    kontakDaruratNama: json['emergency_contact_name'] as String?,
+    kontakDaruratTelepon: json['emergency_contact_phone'] as String?,
+    universitas: json['universitas'] as String?,
+    jurusan: json['jurusan'] as String?,
+    penempatan: json['penempatan'] is Map<String, dynamic>
+        ? Penempatan.fromJson(json['penempatan'] as Map<String, dynamic>)
+        : null,
+    alumni: json['is_alumni'] as bool? ?? false,
+    statusMagang: json['status_magang_label'] as String?,
+  );
 }
 
-/// Ringkasan user (reviewer, penulis komentar, evaluator).
+/// Compact user summary (reviewer, comment author, evaluator).
 class UserRingkas {
   final int id;
   final String nama;
@@ -141,11 +160,15 @@ class UserRingkas {
   UserRingkas({required this.id, required this.nama, this.role});
 
   static UserRingkas? dari(dynamic json) => json is Map<String, dynamic>
-      ? UserRingkas(id: json['id'] as int, nama: json['nama_lengkap'] as String? ?? '-', role: json['role'] as String?)
+      ? UserRingkas(
+          id: json['id'] as int,
+          nama: json['nama_lengkap'] as String? ?? '-',
+          role: json['role'] as String?,
+        )
       : null;
 }
 
-/// Pilihan dropdown dari API (value + label).
+/// Dropdown option from the API (value and label).
 class Opsi {
   final String value;
   final String label;

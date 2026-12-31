@@ -3,17 +3,18 @@ import 'package:intl/intl.dart';
 import '../utils/lampiran.dart';
 import 'api_client.dart';
 
-// Pengajuan magang baru oleh calon peserta (tanpa login) — endpoint publik /api/pendaftaran
-// (alur sama dengan formulir web /pengajuan-magang; lihat api.ini di repo web).
+// Public internship application for prospective participants (no login),
+// via /api/pendaftaran. Mirrors the web form at /pengajuan-magang.
 
-/// Pilihan dropdown (universitas / jurusan / divisi).
+/// Dropdown option (university, major or division).
 class OpsiPendaftaran {
   final int id;
   final String nama;
 
   OpsiPendaftaran(this.id, this.nama);
 
-  factory OpsiPendaftaran.fromJson(Map<String, dynamic> j) => OpsiPendaftaran(j['id'] as int, j['nama'] as String? ?? '');
+  factory OpsiPendaftaran.fromJson(Map<String, dynamic> j) =>
+      OpsiPendaftaran(j['id'] as int, j['nama'] as String? ?? '');
 }
 
 class ReferensiPendaftaran {
@@ -21,12 +22,18 @@ class ReferensiPendaftaran {
   final List<OpsiPendaftaran> jurusan;
   final List<OpsiPendaftaran> divisi;
 
-  ReferensiPendaftaran({required this.universitas, required this.jurusan, required this.divisi});
+  ReferensiPendaftaran({
+    required this.universitas,
+    required this.jurusan,
+    required this.divisi,
+  });
 
-  static List<OpsiPendaftaran> _daftar(dynamic v) =>
-      ((v as List?) ?? []).map((e) => OpsiPendaftaran.fromJson(e as Map<String, dynamic>)).toList();
+  static List<OpsiPendaftaran> _daftar(dynamic v) => ((v as List?) ?? [])
+      .map((e) => OpsiPendaftaran.fromJson(e as Map<String, dynamic>))
+      .toList();
 
-  factory ReferensiPendaftaran.fromJson(Map<String, dynamic> j) => ReferensiPendaftaran(
+  factory ReferensiPendaftaran.fromJson(Map<String, dynamic> j) =>
+      ReferensiPendaftaran(
         universitas: _daftar(j['universitas']),
         jurusan: _daftar(j['jurusan']),
         divisi: _daftar(j['divisi']),
@@ -37,9 +44,12 @@ class PendaftaranService {
   static ApiClient get _api => ApiClient.instance;
 
   static Future<ReferensiPendaftaran> referensi() async =>
-      ReferensiPendaftaran.fromJson((await _api.get('/pendaftaran/referensi')).data as Map<String, dynamic>);
+      ReferensiPendaftaran.fromJson(
+        (await _api.get('/pendaftaran/referensi')).data as Map<String, dynamic>,
+      );
 
-  /// Cari id dari nama (tidak peka huruf besar). null = nama baru → dikirim sebagai "new".
+  /// Finds an id by name, case-insensitively. Returns null for a new name,
+  /// which is then submitted as `"new"`.
   static int? cariId(List<OpsiPendaftaran> daftar, String nama) {
     final kunci = nama.trim().toLowerCase();
     for (final o in daftar) {
@@ -48,7 +58,8 @@ class PendaftaranService {
     return null;
   }
 
-  /// Kirim pengajuan. Mengembalikan pesan sukses dari server. Error validasi → ApiException (errors per kolom).
+  /// Submits the application and returns the server's success message.
+  /// Validation errors surface as an [ApiException] with per-field errors.
   static Future<String> kirim({
     required String namaLengkap,
     required String nim,
@@ -68,24 +79,28 @@ class PendaftaranService {
     required LampiranTerpilih suratPermohonan,
   }) async {
     final tgl = DateFormat('yyyy-MM-dd');
-    final response = await _api.post('/pendaftaran', data: FormData.fromMap({
-      'nama_lengkap': namaLengkap.trim(),
-      'nim': nim.trim(),
-      'jenis_kelamin': jenisKelamin,
-      'email': email.trim(),
-      'no_telepon': noTelepon.trim(),
-      'emergency_contact_name': kontakDaruratNama?.trim() ?? '',
-      'emergency_contact_phone': kontakDaruratTelepon?.trim() ?? '',
-      'universitas_id': universitasId?.toString() ?? 'new',
-      if (universitasId == null) 'nama_universitas_baru': namaUniversitas.trim(),
-      'jurusan_id': jurusanId?.toString() ?? 'new',
-      if (jurusanId == null) 'nama_jurusan_baru': namaJurusan.trim(),
-      'tanggal_mulai': tgl.format(tanggalMulai),
-      'tanggal_selesai': tgl.format(tanggalSelesai),
-      'cv': await cv.toMultipart(),
-      'proposal': await proposal.toMultipart(),
-      'surat_permohonan': await suratPermohonan.toMultipart(),
-    }));
+    final response = await _api.post(
+      '/pendaftaran',
+      data: FormData.fromMap({
+        'nama_lengkap': namaLengkap.trim(),
+        'nim': nim.trim(),
+        'jenis_kelamin': jenisKelamin,
+        'email': email.trim(),
+        'no_telepon': noTelepon.trim(),
+        'emergency_contact_name': kontakDaruratNama?.trim() ?? '',
+        'emergency_contact_phone': kontakDaruratTelepon?.trim() ?? '',
+        'universitas_id': universitasId?.toString() ?? 'new',
+        if (universitasId == null)
+          'nama_universitas_baru': namaUniversitas.trim(),
+        'jurusan_id': jurusanId?.toString() ?? 'new',
+        if (jurusanId == null) 'nama_jurusan_baru': namaJurusan.trim(),
+        'tanggal_mulai': tgl.format(tanggalMulai),
+        'tanggal_selesai': tgl.format(tanggalSelesai),
+        'cv': await cv.toMultipart(),
+        'proposal': await proposal.toMultipart(),
+        'surat_permohonan': await suratPermohonan.toMultipart(),
+      }),
+    );
     return response.message ?? 'Pengajuan magang berhasil dikirim.';
   }
 }

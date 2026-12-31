@@ -8,8 +8,8 @@ import '../dashboard/pembimbing_dashboard_widgets.dart';
 import '../pembimbing_common.dart';
 import 'pembimbing_cuti_izin_widgets.dart';
 
-/// Halaman Monitoring & Persetujuan Cuti / Izin untuk Pembimbing Lapangan (Gambar 4).
-/// Data dari API /pembimbing/cuti; persetujuan otomatis menandai presensi hari kerja (sama dengan web).
+/// Leave and permission review for the supervisor's students (/pembimbing/cuti).
+/// Approval marks attendance for the affected working days, as on the web.
 class PembimbingCutiIzinPage extends StatefulWidget {
   const PembimbingCutiIzinPage({super.key});
 
@@ -25,7 +25,10 @@ class _PembimbingCutiIzinPageState extends State<PembimbingCutiIzinPage> {
   String _selectedJenis = '-- Semua Jenis --';
 
   List<MhsRingkas> _bimbingan = [];
-  List<String> get _listMahasiswa => ['-- Semua Mahasiswa --', ..._bimbingan.map((m) => '${m.nama} (${m.nim})')];
+  List<String> get _listMahasiswa => [
+    '-- Semua Mahasiswa --',
+    ..._bimbingan.map((m) => '${m.nama} (${m.nim})'),
+  ];
 
   static const Map<String, String?> _statusFilter = {
     '-- Semua Status --': null,
@@ -36,7 +39,7 @@ class _PembimbingCutiIzinPageState extends State<PembimbingCutiIzinPage> {
   };
   List<String> get _listStatus => _statusFilter.keys.toList();
 
-  // Jenis sama dengan pilihan cuti di web
+  // Same leave types as the web.
   static const Map<String, String?> _jenisFilter = {
     '-- Semua Jenis --': null,
     'Cuti Pribadi': 'personal_leave',
@@ -84,7 +87,7 @@ class _PembimbingCutiIzinPageState extends State<PembimbingCutiIzinPage> {
 
   void _confirmLogout() => PembimbingUi.keluar(context);
 
-  // Statistik kartu dari server (seluruh bimbingan, sama dengan web)
+  // Card statistics from the server (all supervised students, as on the web).
   int get _countReview => (_meta['pending'] as num?)?.toInt() ?? 0;
   int get _countDisetujui => (_meta['approved'] as num?)?.toInt() ?? 0;
   int get _countDitolak => (_meta['rejected'] as num?)?.toInt() ?? 0;
@@ -93,7 +96,10 @@ class _PembimbingCutiIzinPageState extends State<PembimbingCutiIzinPage> {
 
   void _bukaModalTinjau(Map<String, dynamic> item) {
     if (item['statusKey'] != 'submitted') {
-      PembimbingUi.pesan(context, 'Pengajuan ini sudah berstatus "${item['status']}".');
+      PembimbingUi.pesan(
+        context,
+        'Pengajuan ini sudah berstatus "${item['status']}".',
+      );
       return;
     }
     PembimbingCutiIzinWidgets.showTinjauCutiModal(
@@ -101,11 +107,19 @@ class _PembimbingCutiIzinPageState extends State<PembimbingCutiIzinPage> {
       item: item,
       onSave: (newStatus, newCatatan) async {
         if (newStatus != 'Disetujui' && newStatus != 'Ditolak') {
-          PembimbingUi.pesan(context, 'Pilih Disetujui atau Ditolak terlebih dahulu.', error: true);
+          PembimbingUi.pesan(
+            context,
+            'Pilih Disetujui atau Ditolak terlebih dahulu.',
+            error: true,
+          );
           return;
         }
         try {
-          final pesan = await PembimbingService.reviewCuti(item['id'] as int, setujui: newStatus == 'Disetujui', catatan: newCatatan);
+          final pesan = await PembimbingService.reviewCuti(
+            item['id'] as int,
+            setujui: newStatus == 'Disetujui',
+            catatan: newCatatan,
+          );
           if (!mounted) return;
           PembimbingUi.pesan(context, pesan);
           _muat();
@@ -130,7 +144,6 @@ class _PembimbingCutiIzinPageState extends State<PembimbingCutiIzinPage> {
       ),
       body: Column(
         children: [
-          // 1. Header PLN & Profil Kang Cihuy
           PembimbingCutiIzinWidgets.buildHeader(
             context: context,
             scaffoldKey: _scaffoldKey,
@@ -139,82 +152,89 @@ class _PembimbingCutiIzinPageState extends State<PembimbingCutiIzinPage> {
             role: AuthService.currentUser?.role ?? 'Pembimbing Lapangan',
           ),
 
-          // 2. Konten Scrollable
           Expanded(
             child: RefreshIndicator(
               color: PembimbingUi.utama,
               onRefresh: _muat,
               child: ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              children: [
-                // 3 Kartu Statistik (Menunggu 00, Disetujui 00, Ditolak 00)
-                PembimbingCutiIzinWidgets.buildStatCards(
-                  menungguReview: _countReview,
-                  disetujui: _countDisetujui,
-                  ditolak: _countDitolak,
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 14,
                 ),
-                const SizedBox(height: 16),
+                children: [
+                  PembimbingCutiIzinWidgets.buildStatCards(
+                    menungguReview: _countReview,
+                    disetujui: _countDisetujui,
+                    ditolak: _countDitolak,
+                  ),
+                  const SizedBox(height: 16),
 
-                // Card Filter (Pilih Mahasiswa, Status Permohonan, Jenis Izin/Cuti)
-                PembimbingCutiIzinWidgets.buildFilterSection(
-                  context: context,
-                  selectedMahasiswa: _selectedMahasiswa,
-                  listMahasiswa: _listMahasiswa,
-                  selectedStatus: _selectedStatus,
-                  listStatus: _listStatus,
-                  selectedJenis: _selectedJenis,
-                  listJenis: _listJenis,
-                  onMahasiswaChanged: (val) {
-                    setState(() => _selectedMahasiswa = val ?? '-- Semua Mahasiswa --');
-                    _muat();
-                  },
-                  onStatusChanged: (val) {
-                    setState(() => _selectedStatus = val ?? '-- Semua Status --');
-                    _muat();
-                  },
-                  onJenisChanged: (val) {
-                    setState(() => _selectedJenis = val ?? '-- Semua Jenis --');
-                    _muat();
-                  },
-                ),
-                const SizedBox(height: 16),
+                  PembimbingCutiIzinWidgets.buildFilterSection(
+                    context: context,
+                    selectedMahasiswa: _selectedMahasiswa,
+                    listMahasiswa: _listMahasiswa,
+                    selectedStatus: _selectedStatus,
+                    listStatus: _listStatus,
+                    selectedJenis: _selectedJenis,
+                    listJenis: _listJenis,
+                    onMahasiswaChanged: (val) {
+                      setState(
+                        () =>
+                            _selectedMahasiswa = val ?? '-- Semua Mahasiswa --',
+                      );
+                      _muat();
+                    },
+                    onStatusChanged: (val) {
+                      setState(
+                        () => _selectedStatus = val ?? '-- Semua Status --',
+                      );
+                      _muat();
+                    },
+                    onJenisChanged: (val) {
+                      setState(
+                        () => _selectedJenis = val ?? '-- Semua Jenis --',
+                      );
+                      _muat();
+                    },
+                  ),
+                  const SizedBox(height: 16),
 
-                // Header Bagian Daftar
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Expanded(
-                      child: Text(
-                        'Daftar Pengajuan Cuti & Izin',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF0F172A),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Expanded(
+                        child: Text(
+                          'Daftar Pengajuan Cuti & Izin',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF0F172A),
+                          ),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
 
-                // Tampilan Empty State Sesuai Gambar 4 atau List Kartu Cuti
-                if (_dataCuti == null)
-                  (_error != null ? PembimbingUi.gagal(_error!, _muat) : PembimbingUi.memuat())
-                else if (listTampil.isEmpty)
-                  PembimbingCutiIzinWidgets.buildEmptyState()
-                else
-                  ...listTampil.map((item) {
-                    return PembimbingCutiIzinWidgets.buildCutiCard(
-                      context: context,
-                      item: item,
-                      onTinjau: () => _bukaModalTinjau(item),
-                    );
-                  }),
+                  if (_dataCuti == null)
+                    (_error != null
+                        ? PembimbingUi.gagal(_error!, _muat)
+                        : PembimbingUi.memuat())
+                  else if (listTampil.isEmpty)
+                    PembimbingCutiIzinWidgets.buildEmptyState()
+                  else
+                    ...listTampil.map((item) {
+                      return PembimbingCutiIzinWidgets.buildCutiCard(
+                        context: context,
+                        item: item,
+                        onTinjau: () => _bukaModalTinjau(item),
+                      );
+                    }),
 
-                const SizedBox(height: 20),
-              ],
-            ),
+                  const SizedBox(height: 20),
+                ],
+              ),
             ),
           ),
         ],

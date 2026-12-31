@@ -9,13 +9,8 @@ import '../user_common.dart';
 import 'user_aduan_detail_page.dart';
 import 'user_aduan_widgets.dart';
 
-/// ============================================================================
-/// FILE: user_aduan_page.dart
-/// FOLDER: lib/views/user/aduan/
-/// DESKRIPSI:
-/// Halaman Aduan Masalah & Kendala Peserta Magang (Gambar 4 & Gambar 5).
-/// Data dari API /peserta/aduan; ketuk aduan untuk melihat & membalas tanggapan petugas.
-/// ============================================================================
+/// Participant complaints (/peserta/aduan). Tap a complaint to read and reply
+/// to staff responses.
 
 class UserAduanPage extends StatefulWidget {
   const UserAduanPage({super.key});
@@ -38,7 +33,9 @@ class _UserAduanPageState extends State<UserAduanPage> {
   void initState() {
     super.initState();
     _scroll.addListener(() {
-      if (_scroll.position.pixels > _scroll.position.maxScrollExtent - 300) _muatBerikutnya();
+      if (_scroll.position.pixels > _scroll.position.maxScrollExtent - 300) {
+        _muatBerikutnya();
+      }
     });
     _muatBerikutnya();
   }
@@ -89,7 +86,10 @@ class _UserAduanPageState extends State<UserAduanPage> {
   }
 
   Future<void> _bukaDetail(Aduan aduan) async {
-    await Navigator.push(context, MaterialPageRoute(builder: (_) => UserAduanDetailPage(id: aduan.id)));
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => UserAduanDetailPage(id: aduan.id)),
+    );
     if (mounted) _muatUlang();
   }
 
@@ -105,7 +105,6 @@ class _UserAduanPageState extends State<UserAduanPage> {
       ),
       body: Column(
         children: [
-          // 1. Topbar Header PLN & Profil
           UserAduanWidgets.buildHeader(
             context: context,
             scaffoldKey: _scaffoldKey,
@@ -113,7 +112,6 @@ class _UserAduanPageState extends State<UserAduanPage> {
             nama: AuthService.currentUser?.nama ?? '',
           ),
 
-          // 2. Konten Scrollable
           Expanded(
             child: RefreshIndicator(
               color: AppColors.userLimeAccent,
@@ -124,14 +122,12 @@ class _UserAduanPageState extends State<UserAduanPage> {
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.all(16),
                 children: [
-                  // Header Action Box & Tombol "+ Buat Aduan Baru" (Gambar 4)
                   if (UserUi.alumni) UserUi.bannerAlumni('Pengajuan aduan'),
                   UserAduanWidgets.buildActionHeader(
                     onBuatAduan: UserUi.alumni ? null : _bukaModalAduan,
                   ),
                   const SizedBox(height: 16),
 
-                  // List Data atau Empty State (Gambar 4)
                   if (_daftarAduan.isEmpty && _error != null)
                     UserUi.gagal(_error!, _muatUlang)
                   else if (_daftarAduan.isEmpty && !_memuat)

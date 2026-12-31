@@ -8,13 +8,8 @@ import '../dashboard/user_dashboard_widgets.dart';
 import '../user_common.dart';
 import 'user_cuti_izin_widgets.dart';
 
-/// ============================================================================
-/// FILE: user_cuti_izin_page.dart
-/// FOLDER: lib/views/user/cuti_izin/
-/// DESKRIPSI:
-/// Halaman Pengajuan Cuti & Izin Peserta Magang (Gambar 1, 2, dan 3).
-/// Data dari API /peserta/cuti; pengajuan berstatus "Menunggu Review" dapat dibatalkan.
-/// ============================================================================
+/// Leave and permission requests (/peserta/cuti). Requests still awaiting
+/// review can be cancelled.
 
 class UserCutiIzinPage extends StatefulWidget {
   const UserCutiIzinPage({super.key});
@@ -30,7 +25,7 @@ class _UserCutiIzinPageState extends State<UserCutiIzinPage> {
   String _selectedKategori = 'Semua Kategori';
   String _selectedStatus = 'Semua Status';
 
-  // Label → nilai di server
+  // Label to server value.
   static const Map<String, String?> _kategori = {
     'Semua Kategori': null,
     'Cuti Kepentingan Pribadi / Keluarga': 'personal_leave',
@@ -67,7 +62,8 @@ class _UserCutiIzinPageState extends State<UserCutiIzinPage> {
 
   Future<void> _muat() async {
     try {
-      // Riwayat cuti peserta tidak banyak: ambil sekaligus agar ringkasan & filter akurat
+      // A participant has few leave records, so fetch them all at once to keep the
+      // summary and filters accurate.
       final halaman = await CutiService.daftar(perPage: 50);
       if (mounted) {
         setState(() {
@@ -86,7 +82,9 @@ class _UserCutiIzinPageState extends State<UserCutiIzinPage> {
     final status = _status[_selectedStatus];
 
     return (_daftarCuti ?? []).where((item) {
-      if (query.isNotEmpty && !item.alasan.toLowerCase().contains(query) && !item.jenisLabel.toLowerCase().contains(query)) {
+      if (query.isNotEmpty &&
+          !item.alasan.toLowerCase().contains(query) &&
+          !item.jenisLabel.toLowerCase().contains(query)) {
         return false;
       }
       if (jenis != null && item.jenis != jenis) return false;
@@ -106,7 +104,8 @@ class _UserCutiIzinPageState extends State<UserCutiIzinPage> {
     final ya = await UserUi.konfirmasi(
       context,
       judul: 'Batalkan pengajuan?',
-      isi: 'Pengajuan ${cuti.jenisLabel} akan dibatalkan dan tidak diproses pembimbing.',
+      isi:
+          'Pengajuan ${cuti.jenisLabel} akan dibatalkan dan tidak diproses pembimbing.',
       ya: 'Batalkan',
     );
     if (!ya) return;
@@ -135,7 +134,6 @@ class _UserCutiIzinPageState extends State<UserCutiIzinPage> {
       ),
       body: Column(
         children: [
-          // 1. Topbar Header PLN & Profil
           UserCutiIzinWidgets.buildHeader(
             context: context,
             scaffoldKey: _scaffoldKey,
@@ -143,7 +141,6 @@ class _UserCutiIzinPageState extends State<UserCutiIzinPage> {
             nama: AuthService.currentUser?.nama ?? '',
           ),
 
-          // 2. Konten Scrollable
           Expanded(
             child: RefreshIndicator(
               color: AppColors.userLimeAccent,
@@ -153,22 +150,28 @@ class _UserCutiIzinPageState extends State<UserCutiIzinPage> {
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.all(16),
                 children: [
-                  // Header Action Box & Tombol "+ Ajukan Izin Baru" (Gambar 1)
-                  if (UserUi.alumni) UserUi.bannerAlumni('Pengajuan ketidakhadiran'),
+                  if (UserUi.alumni)
+                    UserUi.bannerAlumni('Pengajuan ketidakhadiran'),
                   UserCutiIzinWidgets.buildActionHeader(
                     onAjukan: UserUi.alumni ? null : _bukaModalPengajuan,
                   ),
                   const SizedBox(height: 14),
 
-                  // 3 Kartu Ringkasan (Gambar 1)
                   UserCutiIzinWidgets.buildSummaryCards(
                     total: semua.length,
-                    menunggu: semua.where((e) => e.status == 'submitted' || e.status == 'under_review').length,
-                    disetujui: semua.where((e) => e.status == 'approved').length,
+                    menunggu: semua
+                        .where(
+                          (e) =>
+                              e.status == 'submitted' ||
+                              e.status == 'under_review',
+                        )
+                        .length,
+                    disetujui: semua
+                        .where((e) => e.status == 'approved')
+                        .length,
                   ),
                   const SizedBox(height: 14),
 
-                  // Filter Section: Cari, Kategori, Status (Gambar 1)
                   UserCutiIzinWidgets.buildFilterSection(
                     searchCtrl: _searchCtrl,
                     onSearchChanged: (_) => setState(() {}),
@@ -185,9 +188,10 @@ class _UserCutiIzinPageState extends State<UserCutiIzinPage> {
                   ),
                   const SizedBox(height: 16),
 
-                  // List Data atau Empty State (Gambar 1)
                   if (_daftarCuti == null)
-                    _error != null ? UserUi.gagal(_error!, _muat) : UserUi.memuat()
+                    _error != null
+                        ? UserUi.gagal(_error!, _muat)
+                        : UserUi.memuat()
                   else if (listTampil.isEmpty)
                     UserCutiIzinWidgets.buildEmptyState(
                       onAjukan: UserUi.alumni ? null : _bukaModalPengajuan,

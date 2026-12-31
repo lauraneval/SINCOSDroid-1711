@@ -1,11 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../common/app_header_bar.dart';
 
-/// Kumpulan widget modular untuk menu Cuti & Izin Bimbingan (Gambar 4).
+/// Widgets for the supervisor's leave and permission pages.
 class PembimbingCutiIzinWidgets {
-  // =========================================================================
-  // 1. APP BAR / HEADER DENGAN LOGO PLN & PROFIL KANG CIHUY
-  // =========================================================================
   static Widget buildHeader({
     required BuildContext context,
     required GlobalKey<ScaffoldState> scaffoldKey,
@@ -17,9 +14,7 @@ class PembimbingCutiIzinWidgets {
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
       decoration: const BoxDecoration(
         color: Colors.white,
-        border: Border(
-          bottom: BorderSide(color: Color(0xFFE2E8F0), width: 1),
-        ),
+        border: Border(bottom: BorderSide(color: Color(0xFFE2E8F0), width: 1)),
       ),
       child: SafeArea(
         bottom: false,
@@ -29,7 +24,6 @@ class PembimbingCutiIzinWidgets {
             AppHeaderBar(onBack: onBack),
             const SizedBox(height: 12),
 
-            // Judul & Subtitle Sesuai Gambar 4
             const Text(
               'Ketidakhadiran Bimbingan',
               style: TextStyle(
@@ -54,9 +48,6 @@ class PembimbingCutiIzinWidgets {
     );
   }
 
-  // =========================================================================
-  // 2. 3 KARTU STATISTIK (MENUNGGU REVIEW, DISETUJUI, DITOLAK)
-  // =========================================================================
   static Widget buildStatCards({
     required int menungguReview,
     required int disetujui,
@@ -160,9 +151,6 @@ class PembimbingCutiIzinWidgets {
     );
   }
 
-  // =========================================================================
-  // 3. CARD FILTER PENGAJUAN CUTI & IZIN (GAMBAR 4)
-  // =========================================================================
   static Widget buildFilterSection({
     required BuildContext context,
     required String selectedMahasiswa,
@@ -185,10 +173,13 @@ class PembimbingCutiIzinWidgets {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // 1. Pilih Mahasiswa
           const Text(
             'Pilih Mahasiswa',
-            style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFF334155)),
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF334155),
+            ),
           ),
           const SizedBox(height: 6),
           Container(
@@ -202,12 +193,19 @@ class PembimbingCutiIzinWidgets {
               child: DropdownButton<String>(
                 value: selectedMahasiswa,
                 isExpanded: true,
-                icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF64748B)),
+                icon: const Icon(
+                  Icons.keyboard_arrow_down_rounded,
+                  color: Color(0xFF64748B),
+                ),
                 style: const TextStyle(fontSize: 13, color: Color(0xFF1E293B)),
                 items: listMahasiswa.map((mhs) {
                   return DropdownMenuItem<String>(
                     value: mhs,
-                    child: Text(mhs, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    child: Text(
+                      mhs,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   );
                 }).toList(),
                 onChanged: onMahasiswaChanged,
@@ -216,10 +214,13 @@ class PembimbingCutiIzinWidgets {
           ),
           const SizedBox(height: 12),
 
-          // 2. Status Permohonan
           const Text(
             'Status Permohonan',
-            style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFF334155)),
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF334155),
+            ),
           ),
           const SizedBox(height: 6),
           Container(
@@ -233,13 +234,13 @@ class PembimbingCutiIzinWidgets {
               child: DropdownButton<String>(
                 value: selectedStatus,
                 isExpanded: true,
-                icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF64748B)),
+                icon: const Icon(
+                  Icons.keyboard_arrow_down_rounded,
+                  color: Color(0xFF64748B),
+                ),
                 style: const TextStyle(fontSize: 13, color: Color(0xFF1E293B)),
                 items: listStatus.map((st) {
-                  return DropdownMenuItem<String>(
-                    value: st,
-                    child: Text(st),
-                  );
+                  return DropdownMenuItem<String>(value: st, child: Text(st));
                 }).toList(),
                 onChanged: onStatusChanged,
               ),
@@ -247,10 +248,13 @@ class PembimbingCutiIzinWidgets {
           ),
           const SizedBox(height: 12),
 
-          // 3. Jenis Izin / Cuti
           const Text(
             'Jenis Izin / Cuti',
-            style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFF334155)),
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF334155),
+            ),
           ),
           const SizedBox(height: 6),
           Container(
@@ -264,13 +268,13 @@ class PembimbingCutiIzinWidgets {
               child: DropdownButton<String>(
                 value: selectedJenis,
                 isExpanded: true,
-                icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF64748B)),
+                icon: const Icon(
+                  Icons.keyboard_arrow_down_rounded,
+                  color: Color(0xFF64748B),
+                ),
                 style: const TextStyle(fontSize: 13, color: Color(0xFF1E293B)),
                 items: listJenis.map((jn) {
-                  return DropdownMenuItem<String>(
-                    value: jn,
-                    child: Text(jn),
-                  );
+                  return DropdownMenuItem<String>(value: jn, child: Text(jn));
                 }).toList(),
                 onChanged: onJenisChanged,
               ),
@@ -281,9 +285,6 @@ class PembimbingCutiIzinWidgets {
     );
   }
 
-  // =========================================================================
-  // 4. EMPTY STATE SESUAI GAMBAR 4 (KALENDER DENGAN SILANG)
-  // =========================================================================
   static Widget buildEmptyState() {
     return Container(
       width: double.infinity,
@@ -323,9 +324,6 @@ class PembimbingCutiIzinWidgets {
     );
   }
 
-  // =========================================================================
-  // 5. KARTU PENGAJUAN CUTI / IZIN MAHASISWA (JIKA TERSEDIA DATA)
-  // =========================================================================
   static Widget buildCutiCard({
     required BuildContext context,
     required Map<String, dynamic> item,
@@ -406,7 +404,10 @@ class PembimbingCutiIzinWidgets {
             Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFFE0F7FA),
                     borderRadius: BorderRadius.circular(6),
@@ -451,12 +452,20 @@ class PembimbingCutiIzinWidgets {
               child: ElevatedButton.icon(
                 onPressed: onTinjau,
                 icon: const Icon(Icons.rate_review_outlined, size: 14),
-                label: const Text('Tindak Lanjut', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                label: const Text(
+                  'Tindak Lanjut',
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF00A2B9),
                   foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 7,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                   elevation: 0,
                 ),
               ),
@@ -500,9 +509,6 @@ class PembimbingCutiIzinWidgets {
     );
   }
 
-  // =========================================================================
-  // 6. MODAL VERIFIKASI / PERSETUJUAN CUTI & IZIN
-  // =========================================================================
   static void showTinjauCutiModal({
     required BuildContext context,
     required Map<String, dynamic> item,
@@ -536,7 +542,11 @@ class PembimbingCutiIzinWidgets {
                     children: [
                       const Text(
                         'Verifikasi Permohonan Cuti & Izin',
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF0F172A),
+                        ),
                       ),
                       const Spacer(),
                       IconButton(
@@ -548,18 +558,39 @@ class PembimbingCutiIzinWidgets {
                   const Divider(color: Color(0xFFE2E8F0)),
                   const SizedBox(height: 10),
 
-                  Text('Mahasiswa: ${item['nama']} (${item['nim']})',
-                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
+                  Text(
+                    'Mahasiswa: ${item['nama']} (${item['nim']})',
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                   const SizedBox(height: 4),
-                  Text('Jenis: ${item['jenis']} | Periode: ${item['periode']}',
-                      style: const TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+                  Text(
+                    'Jenis: ${item['jenis']} | Periode: ${item['periode']}',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: Color(0xFF64748B),
+                    ),
+                  ),
                   const SizedBox(height: 6),
-                  Text('Alasan: ${item['alasan']}',
-                      style: const TextStyle(fontSize: 12.5, color: Color(0xFF334155))),
+                  Text(
+                    'Alasan: ${item['alasan']}',
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      color: Color(0xFF334155),
+                    ),
+                  ),
                   const SizedBox(height: 14),
 
-                  const Text('Keputusan Pembimbing *',
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF334155))),
+                  const Text(
+                    'Keputusan Pembimbing *',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF334155),
+                    ),
+                  ),
                   const SizedBox(height: 6),
                   Row(
                     children: [
@@ -568,11 +599,15 @@ class PembimbingCutiIzinWidgets {
                         selected: statusDipilih == 'Disetujui',
                         selectedColor: const Color(0xFFE6F4EA),
                         labelStyle: TextStyle(
-                          color: statusDipilih == 'Disetujui' ? const Color(0xFF0F9D58) : const Color(0xFF64748B),
+                          color: statusDipilih == 'Disetujui'
+                              ? const Color(0xFF0F9D58)
+                              : const Color(0xFF64748B),
                           fontWeight: FontWeight.bold,
                         ),
                         onSelected: (val) {
-                          if (val) setModalState(() => statusDipilih = 'Disetujui');
+                          if (val) {
+                            setModalState(() => statusDipilih = 'Disetujui');
+                          }
                         },
                       ),
                       const SizedBox(width: 8),
@@ -581,19 +616,29 @@ class PembimbingCutiIzinWidgets {
                         selected: statusDipilih == 'Ditolak',
                         selectedColor: const Color(0xFFFEE2E2),
                         labelStyle: TextStyle(
-                          color: statusDipilih == 'Ditolak' ? const Color(0xFFEF4444) : const Color(0xFF64748B),
+                          color: statusDipilih == 'Ditolak'
+                              ? const Color(0xFFEF4444)
+                              : const Color(0xFF64748B),
                           fontWeight: FontWeight.bold,
                         ),
                         onSelected: (val) {
-                          if (val) setModalState(() => statusDipilih = 'Ditolak');
+                          if (val) {
+                            setModalState(() => statusDipilih = 'Ditolak');
+                          }
                         },
                       ),
                     ],
                   ),
                   const SizedBox(height: 12),
 
-                  const Text('Catatan Pembimbing',
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF334155))),
+                  const Text(
+                    'Catatan Pembimbing',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF334155),
+                    ),
+                  ),
                   const SizedBox(height: 6),
                   TextField(
                     controller: catatanCtrl,
@@ -601,8 +646,13 @@ class PembimbingCutiIzinWidgets {
                     style: const TextStyle(fontSize: 13),
                     decoration: InputDecoration(
                       hintText: 'Tuliskan catatan atau instruksi tambahan...',
-                      hintStyle: const TextStyle(fontSize: 12, color: Color(0xFF94A3B8)),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                      hintStyle: const TextStyle(
+                        fontSize: 12,
+                        color: Color(0xFF94A3B8),
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -618,9 +668,14 @@ class PembimbingCutiIzinWidgets {
                         backgroundColor: const Color(0xFF00A2B9),
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 12),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
                       ),
-                      child: const Text('Simpan Keputusan', style: TextStyle(fontWeight: FontWeight.bold)),
+                      child: const Text(
+                        'Simpan Keputusan',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
                     ),
                   ),
                 ],

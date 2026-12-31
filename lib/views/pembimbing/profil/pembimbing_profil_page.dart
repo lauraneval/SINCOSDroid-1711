@@ -7,13 +7,9 @@ import '../dashboard/pembimbing_dashboard_widgets.dart';
 import '../pembimbing_common.dart';
 import 'pembimbing_profil_widgets.dart';
 
-/// ============================================================================
-/// FILE: pembimbing_profil_page.dart
-/// DESKRIPSI:
-/// Halaman "Profil & Pengaturan Akun" untuk Pembimbing Lapangan (Gambar 4).
-/// Data dari API /pembimbing/profil. Username tidak dapat diubah (sama dengan web);
-/// ganti password wajib memasukkan password saat ini.
-/// ============================================================================
+/// Supervisor profile and account settings (/pembimbing/profil). As on the web,
+/// the username cannot be changed and a password change requires the current
+/// password.
 
 class PembimbingProfilPage extends StatefulWidget {
   const PembimbingProfilPage({super.key});
@@ -88,10 +84,12 @@ class _PembimbingProfilPageState extends State<PembimbingProfilPage> {
       return;
     }
 
-    // Validasi ubah password jika diisi
+    // Validate the password change only when one is entered.
     if (_passwordBaruCtrl.text.isNotEmpty) {
       if (_passwordLamaCtrl.text.isEmpty) {
-        _tampilkanSnackBar('Harap masukkan password saat ini untuk verifikasi.');
+        _tampilkanSnackBar(
+          'Harap masukkan password saat ini untuk verifikasi.',
+        );
         return;
       }
       if (_passwordBaruCtrl.text.length < 6) {
@@ -158,7 +156,6 @@ class _PembimbingProfilPageState extends State<PembimbingProfilPage> {
       ),
       body: Column(
         children: [
-          // Header Top Bar
           PembimbingProfilWidgets.buildHeader(
             context: context,
             scaffoldKey: _scaffoldKey,
@@ -167,15 +164,15 @@ class _PembimbingProfilPageState extends State<PembimbingProfilPage> {
             role: p?.role ?? 'Pembimbing',
           ),
 
-          // Konten Scrollable (Identitas Profil & Form Pengaturan Akun)
           Expanded(
             child: p == null
-                ? (_error != null ? PembimbingUi.gagal(_error!, _muat) : PembimbingUi.memuat())
+                ? (_error != null
+                      ? PembimbingUi.gagal(_error!, _muat)
+                      : PembimbingUi.memuat())
                 : SingleChildScrollView(
                     padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
                     child: Column(
                       children: [
-                        // 1. Kartu Identitas Akun (Sesuai Kartu Kiri Gambar 4)
                         PembimbingProfilWidgets.buildIdentitasCard(
                           nama: p.nama,
                           email: p.email,
@@ -186,7 +183,6 @@ class _PembimbingProfilPageState extends State<PembimbingProfilPage> {
                         ),
                         const SizedBox(height: 16),
 
-                        // 2. Kartu Form Perbarui Data Akun & Sandi (Sesuai Kartu Kanan Gambar 4)
                         PembimbingProfilWidgets.buildFormCard(
                           namaCtrl: _namaCtrl,
                           usernameCtrl: _usernameCtrl,
@@ -200,7 +196,9 @@ class _PembimbingProfilPageState extends State<PembimbingProfilPage> {
                         if (_menyimpan)
                           const Padding(
                             padding: EdgeInsets.only(top: 8),
-                            child: LinearProgressIndicator(color: PembimbingUi.utama),
+                            child: LinearProgressIndicator(
+                              color: PembimbingUi.utama,
+                            ),
                           ),
                       ],
                     ),

@@ -22,7 +22,7 @@ class _LoginPageState extends State<LoginPage> {
   @override
   void initState() {
     super.initState();
-    // Semua tombol "Keluar" kembali ke halaman ini: akhiri sesi di server jika token masih ada
+    // Every sign-out returns here; end the server session if a token is still stored.
     if (ApiClient.instance.hasToken) AuthService.logout();
   }
 
@@ -37,7 +37,11 @@ class _LoginPageState extends State<LoginPage> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(content: Text(message), backgroundColor: color, behavior: SnackBarBehavior.floating),
+        SnackBar(
+          content: Text(message),
+          backgroundColor: color,
+          behavior: SnackBarBehavior.floating,
+        ),
       );
   }
 
@@ -46,14 +50,21 @@ class _LoginPageState extends State<LoginPage> {
     final inputPassword = _passwordController.text;
 
     if (inputUser.isEmpty || inputPassword.isEmpty) {
-      _showMessage('Harap masukkan Email/NIM dan Password', Colors.orangeAccent);
+      _showMessage(
+        'Harap masukkan Email/NIM dan Password',
+        Colors.orangeAccent,
+      );
       return;
     }
 
     FocusScope.of(context).unfocus();
     setState(() => _loading = true);
     try {
-      final akun = await AuthService.login(inputUser, inputPassword, ingatSaya: _rememberMe);
+      final akun = await AuthService.login(
+        inputUser,
+        inputPassword,
+        ingatSaya: _rememberMe,
+      );
       if (!mounted) return;
       Navigator.pushReplacement(
         context,
@@ -85,7 +96,13 @@ class _LoginPageState extends State<LoginPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Tutup', style: TextStyle(color: Color(0xFF00A2B9), fontWeight: FontWeight.bold)),
+            child: const Text(
+              'Tutup',
+              style: TextStyle(
+                color: Color(0xFF00A2B9),
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ),
         ],
       ),
@@ -102,7 +119,6 @@ class _LoginPageState extends State<LoginPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Header Atas: Logo PLN Indonesia Power & Tombol Tanya Kami
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -111,7 +127,6 @@ class _LoginPageState extends State<LoginPage> {
                     height: 42,
                     fit: BoxFit.contain,
                   ),
-                  // Tombol Tanya Kami (sesuai tombol robot di web)
                   InkWell(
                     onTap: () => LoginWidgets.showTanyaKamiBottomSheet(context),
                     borderRadius: BorderRadius.circular(20),
@@ -125,7 +140,9 @@ class _LoginPageState extends State<LoginPage> {
                         borderRadius: BorderRadius.circular(20),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFF00A2B9).withValues(alpha: 0.3),
+                            color: const Color(
+                              0xFF00A2B9,
+                            ).withValues(alpha: 0.3),
                             blurRadius: 6,
                             offset: const Offset(0, 2),
                           ),
@@ -162,11 +179,9 @@ class _LoginPageState extends State<LoginPage> {
               ),
               const SizedBox(height: 20),
 
-              // Banner Hero (Monitoring Mahasiswa Magang/PKL & UBP Adipala)
               LoginWidgets.buildHeroBanner(context),
               const SizedBox(height: 24),
 
-              // Judul & Subjudul persis desain web
               const Text(
                 'Masuk ke Sistem',
                 style: TextStyle(
@@ -178,14 +193,10 @@ class _LoginPageState extends State<LoginPage> {
               const SizedBox(height: 6),
               const Text(
                 'Gunakan email atau NIM untuk mengakses portal',
-                style: TextStyle(
-                  color: Color(0xFF64748B),
-                  fontSize: 13,
-                ),
+                style: TextStyle(color: Color(0xFF64748B), fontSize: 13),
               ),
               const SizedBox(height: 24),
 
-              // Input Email atau NIM
               LoginWidgets.buildLabel('Email atau NIM'),
               TextField(
                 controller: _emailController,
@@ -200,7 +211,6 @@ class _LoginPageState extends State<LoginPage> {
               ),
               const SizedBox(height: 16),
 
-              // Input Password
               LoginWidgets.buildLabel('Password'),
               TextField(
                 controller: _passwordController,
@@ -220,15 +230,13 @@ class _LoginPageState extends State<LoginPage> {
                       color: const Color(0xFF64748B),
                       size: 20,
                     ),
-                    onPressed: () => setState(
-                      () => _obscurePassword = !_obscurePassword,
-                    ),
+                    onPressed: () =>
+                        setState(() => _obscurePassword = !_obscurePassword),
                   ),
                 ),
               ),
               const SizedBox(height: 14),
 
-              // Opsi: Ingat Saya & Lupa Kata Sandi
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -246,7 +254,8 @@ class _LoginPageState extends State<LoginPage> {
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(4),
                             ),
-                            onChanged: (val) => setState(() => _rememberMe = val ?? false),
+                            onChanged: (val) =>
+                                setState(() => _rememberMe = val ?? false),
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -280,7 +289,6 @@ class _LoginPageState extends State<LoginPage> {
               ),
               const SizedBox(height: 24),
 
-              // Tombol Masuk ke Dashboard (Cyan #00A2B9)
               SizedBox(
                 width: double.infinity,
                 height: 48,
@@ -289,7 +297,9 @@ class _LoginPageState extends State<LoginPage> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF00A2B9),
                     foregroundColor: Colors.white,
-                    disabledBackgroundColor: const Color(0xFF00A2B9).withValues(alpha: 0.6),
+                    disabledBackgroundColor: const Color(
+                      0xFF00A2B9,
+                    ).withValues(alpha: 0.6),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
                     ),
@@ -299,7 +309,10 @@ class _LoginPageState extends State<LoginPage> {
                       ? const SizedBox(
                           width: 22,
                           height: 22,
-                          child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.5,
+                            color: Colors.white,
+                          ),
                         )
                       : const Row(
                           mainAxisAlignment: MainAxisAlignment.center,
@@ -319,11 +332,11 @@ class _LoginPageState extends State<LoginPage> {
               ),
               const SizedBox(height: 24),
 
-              // Divider "Belum terdaftar sebagai peserta?"
-              LoginWidgets.buildDividerWithText('Belum terdaftar sebagai peserta?'),
+              LoginWidgets.buildDividerWithText(
+                'Belum terdaftar sebagai peserta?',
+              ),
               const SizedBox(height: 20),
 
-              // Tombol Ajukan Magang Baru (Outlined Button)
               SizedBox(
                 width: double.infinity,
                 height: 48,

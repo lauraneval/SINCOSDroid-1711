@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:file_picker/file_picker.dart';
 
-/// Berkas lampiran yang sudah dipilih & lolos cek format/ukuran.
+/// A picked attachment that passed the format and size checks.
 class LampiranTerpilih {
   final PlatformFile file;
   final int ukuran;
@@ -12,22 +12,29 @@ class LampiranTerpilih {
 
   String get ukuranTeks => Lampiran.formatUkuran(ukuran);
 
-  /// readAsBytes: berkas dari penyimpanan Android bisa berupa content:// tanpa path lokal
-  Future<MultipartFile> toMultipart() async => MultipartFile.fromBytes(await file.readAsBytes(), filename: file.name);
+  // Read the bytes instead of the path: Android storage may return a content:// URI without a local file.
+  Future<MultipartFile> toMultipart() async =>
+      MultipartFile.fromBytes(await file.readAsBytes(), filename: file.name);
 }
 
 class Lampiran {
-  /// Buka pemilih berkas. null = dibatalkan atau tidak lolos cek (pesan dikirim ke [onError]).
+  /// Opens the file picker. Returns null when cancelled or when the file fails
+  /// the checks (the reason is passed to [onError]).
   static Future<LampiranTerpilih?> pilih({
     required List<String> ekstensi,
     required int maksByte,
     required void Function(String pesan) onError,
   }) async {
-    final file = await FilePicker.pickFile(type: FileType.custom, allowedExtensions: ekstensi);
+    final file = await FilePicker.pickFile(
+      type: FileType.custom,
+      allowedExtensions: ekstensi,
+    );
     if (file == null) return null;
 
     if (!ekstensi.contains(file.extension?.toLowerCase())) {
-      onError('Format lampiran harus ${ekstensi.map((e) => e.toUpperCase()).join(', ')}.');
+      onError(
+        'Format lampiran harus ${ekstensi.map((e) => e.toUpperCase()).join(', ')}.',
+      );
       return null;
     }
 
@@ -40,7 +47,7 @@ class Lampiran {
     return LampiranTerpilih(file, ukuran);
   }
 
-  /// "193 B", "250 KB", "1,5 MB"
+  /// Human-readable size, e.g. `193 B`, `250 KB`, `1,5 MB`.
   static String formatUkuran(int byte) {
     if (byte < 1024) return '$byte B';
     if (byte < 1024 * 1024) return '${(byte / 1024).toStringAsFixed(0)} KB';

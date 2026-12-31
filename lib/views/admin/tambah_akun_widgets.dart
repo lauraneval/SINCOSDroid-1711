@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../../constants/app_colors.dart';
 
 class TambahAkunWidgets {
-  // 1. Widget Header Info Tambah Akun Baru
   static Widget buildHeaderInfo() {
     return Container(
       padding: const EdgeInsets.all(14),
@@ -16,7 +15,11 @@ class TambahAkunWidgets {
           CircleAvatar(
             radius: 20,
             backgroundColor: AppColors.adminCyanLight,
-            child: Icon(Icons.person_add_alt_1, color: AppColors.adminCyan, size: 20),
+            child: Icon(
+              Icons.person_add_alt_1,
+              color: AppColors.adminCyan,
+              size: 20,
+            ),
           ),
           SizedBox(width: 12),
           Expanded(
@@ -25,7 +28,11 @@ class TambahAkunWidgets {
               children: [
                 Text(
                   'Tambah Akun Baru',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.textDark),
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textDark,
+                  ),
                 ),
                 SizedBox(height: 2),
                 Text(
@@ -40,7 +47,6 @@ class TambahAkunWidgets {
     );
   }
 
-  // 2. Widget Cetakan Input Teks Reusable
   static Widget buildInputField({
     required String label,
     required String hint,
@@ -55,7 +61,11 @@ class TambahAkunWidgets {
       children: [
         Text(
           label,
-          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textDark),
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.bold,
+            color: AppColors.textDark,
+          ),
         ),
         const SizedBox(height: 6),
         TextField(
@@ -66,7 +76,10 @@ class TambahAkunWidgets {
           decoration: InputDecoration(
             hintText: hint,
             hintStyle: const TextStyle(fontSize: 12, color: AppColors.textGrey),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 12,
+            ),
             filled: true,
             fillColor: Colors.white,
             suffixIcon: isPassword
@@ -79,16 +92,27 @@ class TambahAkunWidgets {
                     onPressed: onTogglePassword,
                   )
                 : null,
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: AppColors.cardBorder)),
-            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: AppColors.cardBorder)),
-            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: AppColors.adminCyan, width: 1.5)),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: const BorderSide(color: AppColors.cardBorder),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: const BorderSide(color: AppColors.cardBorder),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: const BorderSide(
+                color: AppColors.adminCyan,
+                width: 1.5,
+              ),
+            ),
           ),
         ),
       ],
     );
   }
 
-  // 3. Widget Cetakan Dropdown Pilihan Reusable
   static Widget buildDropdownField({
     required String label,
     required String value,
@@ -100,26 +124,55 @@ class TambahAkunWidgets {
       children: [
         Text(
           label,
-          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textDark),
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.bold,
+            color: AppColors.textDark,
+          ),
         ),
         const SizedBox(height: 6),
         DropdownButtonFormField<String>(
-          value: value,
-          icon: const Icon(Icons.keyboard_arrow_down, color: AppColors.textGrey),
+          key: ValueKey(value),
+          initialValue: value,
+          icon: const Icon(
+            Icons.keyboard_arrow_down,
+            color: AppColors.textGrey,
+          ),
           style: const TextStyle(fontSize: 13, color: AppColors.textDark),
           decoration: InputDecoration(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 12,
+            ),
             filled: true,
             fillColor: Colors.white,
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: AppColors.cardBorder)),
-            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: AppColors.cardBorder)),
-            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: AppColors.adminCyan, width: 1.5)),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: const BorderSide(color: AppColors.cardBorder),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: const BorderSide(color: AppColors.cardBorder),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: const BorderSide(
+                color: AppColors.adminCyan,
+                width: 1.5,
+              ),
+            ),
           ),
-          items: items.map((e) => DropdownMenuItem(value: e, child: Text(e, style: const TextStyle(fontSize: 13)))).toList(),
+          items: items
+              .map(
+                (e) => DropdownMenuItem(
+                  value: e,
+                  child: Text(e, style: const TextStyle(fontSize: 13)),
+                ),
+              )
+              .toList(),
           onChanged: onChanged,
         ),
       ],
     );
   }
 }
-

@@ -2,9 +2,6 @@ import 'package:flutter/material.dart';
 import '../../constants/app_colors.dart';
 
 class LogbookPklWidgets {
-  // ==========================================
-  // 1. STAT CARDS (3 Cards Sesuai Image 3)
-  // ==========================================
   static Widget buildStatCards({
     required int menungguPeninjauan,
     required int logbookDisetujui,
@@ -114,9 +111,6 @@ class LogbookPklWidgets {
     );
   }
 
-  // ==========================================
-  // 2. FILTER CARD (Sesuai Image 3)
-  // ==========================================
   static Widget buildFilterCard({
     required String selectedStatus,
     required List<String> listStatus,
@@ -143,10 +137,13 @@ class LogbookPklWidgets {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Status Peninjauan
           const Text(
             'Status Peninjauan',
-            style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFF334155)),
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF334155),
+            ),
           ),
           const SizedBox(height: 6),
           DropdownButtonFormField<String>(
@@ -154,7 +151,10 @@ class LogbookPklWidgets {
             isExpanded: true,
             style: const TextStyle(fontSize: 12.5, color: Color(0xFF1E293B)),
             decoration: InputDecoration(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 10,
+              ),
               filled: true,
               fillColor: const Color(0xFFF8FAFC),
               border: OutlineInputBorder(
@@ -167,18 +167,26 @@ class LogbookPklWidgets {
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
-                borderSide: const BorderSide(color: AppColors.adminCyan, width: 1.5),
+                borderSide: const BorderSide(
+                  color: AppColors.adminCyan,
+                  width: 1.5,
+                ),
               ),
             ),
-            items: listStatus.map((e) => DropdownMenuItem(value: e, child: Text(e))).toList(),
+            items: listStatus
+                .map((e) => DropdownMenuItem(value: e, child: Text(e)))
+                .toList(),
             onChanged: onStatusChanged,
           ),
           const SizedBox(height: 12),
 
-          // Tanggal Kegiatan
           const Text(
             'Tanggal Kegiatan',
-            style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFF334155)),
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF334155),
+            ),
           ),
           const SizedBox(height: 6),
           InkWell(
@@ -200,20 +208,29 @@ class LogbookPklWidgets {
                         : '${selectedDate.day.toString().padLeft(2, '0')}/${selectedDate.month.toString().padLeft(2, '0')}/${selectedDate.year}',
                     style: TextStyle(
                       fontSize: 12.5,
-                      color: selectedDate == null ? const Color(0xFF94A3B8) : const Color(0xFF1E293B),
+                      color: selectedDate == null
+                          ? const Color(0xFF94A3B8)
+                          : const Color(0xFF1E293B),
                     ),
                   ),
-                  const Icon(Icons.calendar_month_outlined, size: 18, color: AppColors.adminCyan),
+                  const Icon(
+                    Icons.calendar_month_outlined,
+                    size: 18,
+                    color: AppColors.adminCyan,
+                  ),
                 ],
               ),
             ),
           ),
           const SizedBox(height: 12),
 
-          // Pencarian
           const Text(
             'Pencarian',
-            style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFF334155)),
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF334155),
+            ),
           ),
           const SizedBox(height: 6),
           TextField(
@@ -221,9 +238,19 @@ class LogbookPklWidgets {
             style: const TextStyle(fontSize: 13),
             decoration: InputDecoration(
               hintText: 'Judul / Mahasiswa...',
-              hintStyle: const TextStyle(fontSize: 12, color: Color(0xFF94A3B8)),
-              prefixIcon: const Icon(Icons.search, size: 18, color: Color(0xFF64748B)),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              hintStyle: const TextStyle(
+                fontSize: 12,
+                color: Color(0xFF94A3B8),
+              ),
+              prefixIcon: const Icon(
+                Icons.search,
+                size: 18,
+                color: Color(0xFF64748B),
+              ),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 10,
+              ),
               filled: true,
               fillColor: const Color(0xFFF8FAFC),
               border: OutlineInputBorder(
@@ -236,13 +263,15 @@ class LogbookPklWidgets {
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
-                borderSide: const BorderSide(color: AppColors.adminCyan, width: 1.5),
+                borderSide: const BorderSide(
+                  color: AppColors.adminCyan,
+                  width: 1.5,
+                ),
               ),
             ),
           ),
           const SizedBox(height: 16),
 
-          // Tombol Terapkan Filter
           SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
@@ -254,7 +283,9 @@ class LogbookPklWidgets {
                 foregroundColor: Colors.white,
                 elevation: 0,
                 padding: const EdgeInsets.symmetric(vertical: 12),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
               ),
             ),
           ),
@@ -263,9 +294,6 @@ class LogbookPklWidgets {
     );
   }
 
-  // ==========================================
-  // 3. DAFTAR LOGBOOK MAHASISWA CARD (Sesuai Image 3)
-  // ==========================================
   static Widget buildDaftarLogbookCard({
     required BuildContext context,
     required List<Map<String, dynamic>> items,
@@ -290,7 +318,11 @@ class LogbookPklWidgets {
         children: [
           Row(
             children: [
-              const Icon(Icons.menu_book_rounded, color: AppColors.adminCyan, size: 20),
+              const Icon(
+                Icons.menu_book_rounded,
+                color: AppColors.adminCyan,
+                size: 20,
+              ),
               const SizedBox(width: 8),
               const Expanded(
                 child: Text(
@@ -348,7 +380,6 @@ class LogbookPklWidgets {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Row Atas: Mahasiswa & Status
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -378,12 +409,19 @@ class LogbookPklWidgets {
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
-                  color: isDisetujui ? const Color(0xFFECFDF5) : const Color(0xFFFEF3C7),
+                  color: isDisetujui
+                      ? const Color(0xFFECFDF5)
+                      : const Color(0xFFFEF3C7),
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
-                    color: isDisetujui ? const Color(0xFFA7F3D0) : const Color(0xFFFDE68A),
+                    color: isDisetujui
+                        ? const Color(0xFFA7F3D0)
+                        : const Color(0xFFFDE68A),
                   ),
                 ),
                 child: Text(
@@ -391,7 +429,9 @@ class LogbookPklWidgets {
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
-                    color: isDisetujui ? const Color(0xFF10B981) : const Color(0xFFD97706),
+                    color: isDisetujui
+                        ? const Color(0xFF10B981)
+                        : const Color(0xFFD97706),
                   ),
                 ),
               ),
@@ -401,20 +441,25 @@ class LogbookPklWidgets {
           const Divider(color: Color(0xFFE2E8F0), height: 1),
           const SizedBox(height: 10),
 
-          // Tanggal & Waktu
           Row(
             children: [
-              const Icon(Icons.access_time_rounded, size: 14, color: Color(0xFF64748B)),
+              const Icon(
+                Icons.access_time_rounded,
+                size: 14,
+                color: Color(0xFF64748B),
+              ),
               const SizedBox(width: 6),
               Text(
                 '${item['tanggal'] ?? '-'} · ${item['waktu'] ?? '-'}',
-                style: const TextStyle(fontSize: 11.5, color: Color(0xFF64748B)),
+                style: const TextStyle(
+                  fontSize: 11.5,
+                  color: Color(0xFF64748B),
+                ),
               ),
             ],
           ),
           const SizedBox(height: 8),
 
-          // Judul Kegiatan
           Text(
             item['judul'] ?? '-',
             style: const TextStyle(
@@ -425,23 +470,34 @@ class LogbookPklWidgets {
           ),
           const SizedBox(height: 8),
 
-          // Ringkasan Aktivitas & Hasil
           RichText(
             text: TextSpan(
-              style: const TextStyle(fontSize: 11.5, color: Color(0xFF334155), height: 1.4),
+              style: const TextStyle(
+                fontSize: 11.5,
+                color: Color(0xFF334155),
+                height: 1.4,
+              ),
               children: [
-                const TextSpan(text: 'Aktivitas: ', style: TextStyle(fontWeight: FontWeight.bold)),
+                const TextSpan(
+                  text: 'Aktivitas: ',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
                 TextSpan(text: '${item['aktivitas'] ?? '-'}\n'),
-                const TextSpan(text: 'Hasil: ', style: TextStyle(fontWeight: FontWeight.bold)),
+                const TextSpan(
+                  text: 'Hasil: ',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
                 TextSpan(text: '${item['hasil'] ?? '-'}\n'),
-                const TextSpan(text: 'Kendala: ', style: TextStyle(fontWeight: FontWeight.bold)),
+                const TextSpan(
+                  text: 'Kendala: ',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
                 TextSpan(text: '${item['kendala'] ?? '-'}'),
               ],
             ),
           ),
           const SizedBox(height: 12),
 
-          // Tombol Review
           Align(
             alignment: Alignment.centerRight,
             child: ElevatedButton.icon(
@@ -452,8 +508,13 @@ class LogbookPklWidgets {
                 backgroundColor: AppColors.adminCyan,
                 foregroundColor: Colors.white,
                 elevation: 0,
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 8,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
               ),
             ),
           ),
@@ -462,31 +523,33 @@ class LogbookPklWidgets {
     );
   }
 
-  // ==========================================
-  // 4. MODAL REVIEW & FEEDBACK (Sesuai Image 4)
-  // ==========================================
   static void showReviewModal({
     required BuildContext context,
     required Map<String, dynamic> item,
     required Function(String status, String catatan, String komentar) onSave,
   }) {
-    String keputusan = item['status'] == 'Disetujui' ? 'Setujui Logbook (Approved)' : 'Setujui Logbook (Approved)';
-    final catatanCtrl = TextEditingController(text: item['catatanResmi'] ?? 'Pekerjaan sangat baik dan deskriptif. Pertahankan!');
-    final komentarCtrl = TextEditingController(text: item['komentarTambahan'] ?? '');
+    String keputusan = item['status'] == 'Disetujui'
+        ? 'Setujui Logbook (Approved)'
+        : 'Setujui Logbook (Approved)';
+    final catatanCtrl = TextEditingController(text: item['catatanResmi'] ?? '');
+    final komentarCtrl = TextEditingController(
+      text: item['komentarTambahan'] ?? '',
+    );
 
     showDialog(
       context: context,
       barrierDismissible: false,
       builder: (ctx) => StatefulBuilder(
         builder: (context, setModalState) => Dialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(20),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Header Dialog (Sesuai Image 4)
                 Row(
                   children: [
                     Container(
@@ -495,17 +558,29 @@ class LogbookPklWidgets {
                         color: AppColors.adminCyanLight,
                         borderRadius: BorderRadius.circular(6),
                       ),
-                      child: const Icon(Icons.check_box_outlined, color: AppColors.adminCyan, size: 18),
+                      child: const Icon(
+                        Icons.check_box_outlined,
+                        color: AppColors.adminCyan,
+                        size: 18,
+                      ),
                     ),
                     const SizedBox(width: 10),
                     const Expanded(
                       child: Text(
                         'Review & Beri Feedback Logbook',
-                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Color(0xFF1E293B)),
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF1E293B),
+                        ),
                       ),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.close, size: 20, color: Color(0xFF64748B)),
+                      icon: const Icon(
+                        Icons.close,
+                        size: 20,
+                        color: Color(0xFF64748B),
+                      ),
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
                       onPressed: () => Navigator.pop(ctx),
@@ -514,7 +589,6 @@ class LogbookPklWidgets {
                 ),
                 const SizedBox(height: 14),
 
-                // Card Rincian Logbook Abu-abu (Sesuai Image 4)
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(12),
@@ -528,7 +602,10 @@ class LogbookPklWidgets {
                     children: [
                       _buildDetailRow('Mahasiswa:', item['nama'] ?? '-'),
                       const SizedBox(height: 4),
-                      _buildDetailRow('Tanggal Kegiatan:', item['tanggalIso'] ?? '2026-11-01T17:00:00.000000Z'),
+                      _buildDetailRow(
+                        'Tanggal Kegiatan:',
+                        item['tanggalIso'] ?? '-',
+                      ),
                       const SizedBox(height: 4),
                       _buildDetailRow('Judul:', item['judul'] ?? '-'),
                       const SizedBox(height: 4),
@@ -544,7 +621,7 @@ class LogbookPklWidgets {
                       const SizedBox(height: 4),
                       _buildDetailRow(
                         'Solusi:',
-                        item['solusi'] ?? 'Melakukan koordinasi aktif bersama tim divisi.',
+                        item['solusi'] ?? '-',
                         labelColor: const Color(0xFF16A34A),
                       ),
                     ],
@@ -552,18 +629,27 @@ class LogbookPklWidgets {
                 ),
                 const SizedBox(height: 14),
 
-                // Form Keputusan Peninjauan * (Image 4)
                 const Text(
                   'Keputusan Peninjauan *',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF334155)),
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF334155),
+                  ),
                 ),
                 const SizedBox(height: 6),
                 DropdownButtonFormField<String>(
                   initialValue: keputusan,
                   isExpanded: true,
-                  style: const TextStyle(fontSize: 13, color: Color(0xFF1E293B)),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: Color(0xFF1E293B),
+                  ),
                   decoration: InputDecoration(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
                     filled: true,
                     fillColor: Colors.white,
                     border: OutlineInputBorder(
@@ -571,28 +657,39 @@ class LogbookPklWidgets {
                       borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
                     ),
                   ),
-                  items: [
-                    'Setujui Logbook (Approved)',
-                    'Perlu Revisi (Need Revision)',
-                    'Tolak Logbook (Rejected)',
-                  ].map((e) => DropdownMenuItem(value: e, child: Text(e))).toList(),
+                  items:
+                      [
+                            'Setujui Logbook (Approved)',
+                            'Perlu Revisi (Need Revision)',
+                            'Tolak Logbook (Rejected)',
+                          ]
+                          .map(
+                            (e) => DropdownMenuItem(value: e, child: Text(e)),
+                          )
+                          .toList(),
                   onChanged: (val) {
                     if (val != null) setModalState(() => keputusan = val);
                   },
                 ),
                 const SizedBox(height: 12),
 
-                // Catatan Peninjauan Resmi (Image 4)
                 const Text(
                   'Catatan Peninjauan Resmi',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF334155)),
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF334155),
+                  ),
                 ),
                 const SizedBox(height: 6),
                 TextField(
                   controller: catatanCtrl,
                   style: const TextStyle(fontSize: 13),
                   decoration: InputDecoration(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
                       borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
@@ -601,10 +698,13 @@ class LogbookPklWidgets {
                 ),
                 const SizedBox(height: 12),
 
-                // Komentar Pembimbing Tambahan (Opsional) (Image 4)
                 const Text(
                   'Komentar Pembimbing Tambahan (Opsional)',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF334155)),
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF334155),
+                  ),
                 ),
                 const SizedBox(height: 6),
                 TextField(
@@ -613,8 +713,14 @@ class LogbookPklWidgets {
                   style: const TextStyle(fontSize: 13),
                   decoration: InputDecoration(
                     hintText: 'Tuliskan feedback langsung untuk mahasiswa...',
-                    hintStyle: const TextStyle(fontSize: 12, color: Color(0xFF94A3B8)),
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    hintStyle: const TextStyle(
+                      fontSize: 12,
+                      color: Color(0xFF94A3B8),
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
                       borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
@@ -623,7 +729,6 @@ class LogbookPklWidgets {
                 ),
                 const SizedBox(height: 18),
 
-                // Tombol Batal & Simpan Review (Image 4)
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
@@ -632,15 +737,24 @@ class LogbookPklWidgets {
                       style: OutlinedButton.styleFrom(
                         foregroundColor: const Color(0xFF475569),
                         side: const BorderSide(color: Color(0xFFCBD5E1)),
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 10,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
                       ),
                       child: const Text('Batal'),
                     ),
                     const SizedBox(width: 10),
                     ElevatedButton.icon(
                       onPressed: () {
-                        onSave(keputusan, catatanCtrl.text.trim(), komentarCtrl.text.trim());
+                        onSave(
+                          keputusan,
+                          catatanCtrl.text.trim(),
+                          komentarCtrl.text.trim(),
+                        );
                         Navigator.pop(ctx);
                       },
                       icon: const Icon(Icons.check, size: 16),
@@ -649,8 +763,13 @@ class LogbookPklWidgets {
                         backgroundColor: AppColors.adminCyan,
                         foregroundColor: Colors.white,
                         elevation: 0,
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 10,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
                       ),
                     ),
                   ],
@@ -663,10 +782,18 @@ class LogbookPklWidgets {
     );
   }
 
-  static Widget _buildDetailRow(String label, String value, {Color? labelColor}) {
+  static Widget _buildDetailRow(
+    String label,
+    String value, {
+    Color? labelColor,
+  }) {
     return RichText(
       text: TextSpan(
-        style: const TextStyle(fontSize: 11.5, color: Color(0xFF334155), height: 1.35),
+        style: const TextStyle(
+          fontSize: 11.5,
+          color: Color(0xFF334155),
+          height: 1.35,
+        ),
         children: [
           TextSpan(
             text: '$label ',

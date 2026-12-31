@@ -14,13 +14,8 @@ import '../user_common.dart';
 import 'user_presensi_widgets.dart';
 import 'user_selfie_presensi.dart';
 
-/// ============================================================================
-/// FILE: user_presensi_page.dart
-/// FOLDER: lib/views/user/presensi/
-/// DESKRIPSI:
-/// Halaman Presensi & Kehadiran / Koreksi Peserta Magang (Gambar 1, 2, 3, dan 4).
-/// Check-in/out memakai GPS (geofence sama dengan web) + selfie jika diwajibkan kebijakan.
-/// ============================================================================
+/// Attendance and corrections. Check-in and check-out use GPS with the same
+/// geofence as the web, plus a selfie when the office policy requires one.
 
 class UserPresensiPage extends StatefulWidget {
   const UserPresensiPage({super.key});
@@ -40,12 +35,12 @@ class _UserPresensiPageState extends State<UserPresensiPage> {
   Position? _posisi;
   bool _memproses = false;
 
-  // Selfie presensi (sama dengan web): check-in wajib, check-out opsional; catatan tugas opsional
+  // Attendance selfie (as on the web): required for check-in, optional for
+  // check-out. The task note is optional.
   Uint8List? _selfieMasuk;
   Uint8List? _selfiePulang;
   final _catatanCtrl = TextEditingController();
 
-  // Riwayat (ber-halaman) & koreksi
   final List<Absensi> _riwayat = [];
   int _page = 1;
   bool _adaLagi = true;
@@ -53,7 +48,7 @@ class _UserPresensiPageState extends State<UserPresensiPage> {
   List<KoreksiAbsensi> _koreksi = [];
   int _totalKoreksi = 0;
 
-  // Filter (bulan dikirim ke server seperti web, status disaring di aplikasi)
+  // The month filter is sent to the server as on the web; status is filtered locally.
   String _selectedStatus = 'Semua Status';
   DateTime? _filterBulan;
   final List<String> _statusList = ['Semua Status', 'Hadir', 'Terlambat'];
@@ -62,7 +57,9 @@ class _UserPresensiPageState extends State<UserPresensiPage> {
   void initState() {
     super.initState();
     _scroll.addListener(() {
-      if (_scroll.position.pixels > _scroll.position.maxScrollExtent - 300) _muatRiwayat();
+      if (_scroll.position.pixels > _scroll.position.maxScrollExtent - 300) {
+        _muatRiwayat();
+      }
     });
     _muatSemua();
   }
@@ -114,7 +111,11 @@ class _UserPresensiPageState extends State<UserPresensiPage> {
     if (_memuatRiwayat || !_adaLagi) return;
     setState(() => _memuatRiwayat = true);
     try {
-      final halaman = await PresensiService.riwayat(page: _page, bulan: _filterBulan?.month, tahun: _filterBulan?.year);
+      final halaman = await PresensiService.riwayat(
+        page: _page,
+        bulan: _filterBulan?.month,
+        tahun: _filterBulan?.year,
+      );
       if (!mounted) return;
       setState(() {
         _riwayat.addAll(halaman.items);
@@ -134,7 +135,14 @@ class _UserPresensiPageState extends State<UserPresensiPage> {
       _posisi = await LokasiService.posisiSaatIni();
       _hitungJarak();
     } on LokasiException catch (e) {
-      if (mounted) setState(() => _gps = InfoGps(error: e.message, bukaPengaturan: e.bukaPengaturan));
+      if (mounted) {
+        setState(
+          () => _gps = InfoGps(
+            error: e.message,
+            bukaPengaturan: e.bukaPengaturan,
+          ),
+        );
+      }
     }
   }
 
@@ -142,13 +150,15 @@ class _UserPresensiPageState extends State<UserPresensiPage> {
     final posisi = _posisi;
     final kantor = _status?.kantor;
     if (posisi == null || kantor == null || !mounted) return;
-    setState(() => _gps = InfoGps(
-          jarak: LokasiService.jarakKe(posisi, kantor.latitude, kantor.longitude),
-          akurasi: posisi.accuracy,
-        ));
+    setState(
+      () => _gps = InfoGps(
+        jarak: LokasiService.jarakKe(posisi, kantor.latitude, kantor.longitude),
+        akurasi: posisi.accuracy,
+      ),
+    );
   }
 
-  /// Data watermark foto (akun, koordinat & status geofence saat foto diambil — sama dengan web).
+  /// Watermark data: account, coordinates and geofence status when the photo is taken (as on the web).
   InfoWatermark get _infoWatermark {
     final akun = AuthService.currentUser;
     final kantor = _status?.kantor;
@@ -163,7 +173,7 @@ class _UserPresensiPageState extends State<UserPresensiPage> {
     );
   }
 
-  /// Buka kamera depan → foto ber-watermark. [pulang] = selfie kepulangan.
+  /// Opens the front camera and returns a watermarked photo. [pulang] marks the check-out selfie.
   Future<Uint8List?> _ambilFoto({required bool pulang}) async {
     try {
       final foto = await SelfiePresensi.ambil(_infoWatermark);
@@ -172,35 +182,50 @@ class _UserPresensiPageState extends State<UserPresensiPage> {
       }
       return foto;
     } catch (e) {
-      if (mounted) UserUi.pesan(context, 'Kamera tidak dapat dibuka: $e', error: true);
+      if (mounted) {
+        UserUi.pesan(context, 'Kamera tidak dapat dibuka: $e', error: true);
+      }
       return null;
     }
   }
 
   Future<void> _handleCheckIn() async {
-    // Selfie wajib untuk check-in (sama dengan form web)
+    // A selfie is required for check-in (as on the web form).
     if (_selfieMasuk == null) {
       final foto = await _ambilFoto(pulang: false);
       if (foto == null) {
-        if (mounted) UserUi.pesan(context, 'Foto selfie wajib diambil untuk check-in.', error: true);
+        if (mounted) {
+          UserUi.pesan(
+            context,
+            'Foto selfie wajib diambil untuk check-in.',
+            error: true,
+          );
+        }
         return;
       }
     }
     setState(() => _memproses = true);
     try {
-      // Ambil lokasi terbaru tepat sebelum check-in
       final posisi = await LokasiService.posisiSaatIni();
       _posisi = posisi;
       _hitungJarak();
       final kantor = _status!.kantor;
       if (!_gps.dalamJangkauan(kantor.radiusMeter)) {
         if (mounted) {
-          UserUi.pesan(context, 'Anda berada di luar area kantor (${LokasiService.formatJarak(_gps.jarak ?? 0)} dari titik kantor, radius ${kantor.radiusMeter} m).', error: true);
+          UserUi.pesan(
+            context,
+            'Anda berada di luar area kantor (${LokasiService.formatJarak(_gps.jarak ?? 0)} dari titik kantor, radius ${kantor.radiusMeter} m).',
+            error: true,
+          );
         }
         return;
       }
 
-      final pesan = await PresensiService.checkIn(posisi, selfie: _selfieMasuk, catatan: _catatanCtrl.text);
+      final pesan = await PresensiService.checkIn(
+        posisi,
+        selfie: _selfieMasuk,
+        catatan: _catatanCtrl.text,
+      );
       if (mounted) {
         UserUi.pesan(context, pesan);
         setState(() {
@@ -222,12 +247,19 @@ class _UserPresensiPageState extends State<UserPresensiPage> {
     final kantor = _status!.kantor;
     final sekarang = Fmt.nowWib();
     final jamSelesai = kantor.jamSelesai.split(':');
-    final batas = DateTime(sekarang.year, sekarang.month, sekarang.day, int.tryParse(jamSelesai[0]) ?? 16, int.tryParse(jamSelesai.length > 1 ? jamSelesai[1] : '0') ?? 0);
+    final batas = DateTime(
+      sekarang.year,
+      sekarang.month,
+      sekarang.day,
+      int.tryParse(jamSelesai[0]) ?? 16,
+      int.tryParse(jamSelesai.length > 1 ? jamSelesai[1] : '0') ?? 0,
+    );
     if (sekarang.isBefore(batas)) {
       final ya = await UserUi.konfirmasi(
         context,
         judul: 'Pulang lebih awal?',
-        isi: 'Jam kerja selesai pukul ${kantor.jamSelesai} WIB. Tetap lakukan check-out sekarang?',
+        isi:
+            'Jam kerja selesai pukul ${kantor.jamSelesai} WIB. Tetap lakukan check-out sekarang?',
         ya: 'Check-out',
       );
       if (!ya) return;
@@ -239,11 +271,15 @@ class _UserPresensiPageState extends State<UserPresensiPage> {
       try {
         posisi = await LokasiService.posisiSaatIni();
       } on LokasiException {
-        posisi = null; // Check-out tetap boleh tanpa lokasi (sama dengan web)
+        posisi =
+            null; // Check-out is allowed without a location (as on the web).
       }
 
-      // Selfie kepulangan opsional (sama dengan web)
-      final pesan = await PresensiService.checkOut(posisi, selfie: _selfiePulang);
+      // The check-out selfie is optional (as on the web).
+      final pesan = await PresensiService.checkOut(
+        posisi,
+        selfie: _selfiePulang,
+      );
       if (mounted) {
         UserUi.pesan(context, pesan);
         setState(() => _selfiePulang = null);
@@ -313,10 +349,10 @@ class _UserPresensiPageState extends State<UserPresensiPage> {
   }
 
   List<Absensi> get _filteredRiwayat => switch (_selectedStatus) {
-        'Hadir' => _riwayat.where((a) => a.status == 'present').toList(),
-        'Terlambat' => _riwayat.where((a) => a.status == 'late').toList(),
-        _ => _riwayat,
-      };
+    'Hadir' => _riwayat.where((a) => a.status == 'present').toList(),
+    'Terlambat' => _riwayat.where((a) => a.status == 'late').toList(),
+    _ => _riwayat,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -334,7 +370,6 @@ class _UserPresensiPageState extends State<UserPresensiPage> {
       ),
       body: Column(
         children: [
-          // 1. Topbar Header
           UserPresensiWidgets.buildHeader(
             context: context,
             scaffoldKey: _scaffoldKey,
@@ -342,7 +377,6 @@ class _UserPresensiPageState extends State<UserPresensiPage> {
             nama: AuthService.currentUser?.nama ?? '',
           ),
 
-          // 2. Konten Scrollable
           Expanded(
             child: RefreshIndicator(
               color: AppColors.userLimeAccent,
@@ -354,9 +388,10 @@ class _UserPresensiPageState extends State<UserPresensiPage> {
                 padding: const EdgeInsets.all(16),
                 children: [
                   if (status == null)
-                    _error != null ? UserUi.gagal(_error!, _muatSemua) : UserUi.memuat()
+                    _error != null
+                        ? UserUi.gagal(_error!, _muatSemua)
+                        : UserUi.memuat()
                   else ...[
-                    // 4 Kartu Metrik Kehadiran (Gambar 1)
                     UserPresensiWidgets.buildMetricCardsGrid(
                       totalHadir: ringkasan?.totalHadir ?? 0,
                       terlambat: ringkasan?.totalTerlambat ?? 0,
@@ -365,57 +400,79 @@ class _UserPresensiPageState extends State<UserPresensiPage> {
                     ),
                     const SizedBox(height: 14),
 
-                    // Status alumni / sedang cuti (presensi dikunci, sama dengan web)
-                    if (UserPresensiWidgets.buildStatusKhusus(status) case final banner?) ...[
+                    // Alumni or approved leave: attendance is locked, as on the web.
+                    if (UserPresensiWidgets.buildStatusKhusus(status)
+                        case final banner?) ...[
                       banner,
                       const SizedBox(height: 14),
                     ],
 
-                    // Kartu GPS Radius Check-In / Check-Out
                     UserPresensiWidgets.buildGpsStatusCard(
                       status: status,
                       gps: _gps,
                       memproses: _memproses,
                       onCheckIn: _handleCheckIn,
                       onCheckOut: _handleCheckOut,
-                      onPerbaruiGps: _gps.bukaPengaturan ? LokasiService.bukaPengaturan : _perbaruiGps,
+                      onPerbaruiGps: _gps.bukaPengaturan
+                          ? LokasiService.bukaPengaturan
+                          : _perbaruiGps,
                     ),
                     const SizedBox(height: 14),
 
-                    // Presensi Selfie & Verifikasi Kehadiran (fitur web)
                     if (status.bisaCheckIn || status.bisaCheckOut) ...[
                       KartuSelfiePresensi(
                         modePulang: !status.bisaCheckIn,
                         foto: status.bisaCheckIn ? _selfieMasuk : _selfiePulang,
                         catatanCtrl: status.bisaCheckIn ? _catatanCtrl : null,
                         memproses: _memproses,
-                        bisaKirim: status.bisaCheckIn ? _selfieMasuk != null && _gps.dalamJangkauan(status.kantor.radiusMeter) : true,
-                        alasanTidakBisa: status.bisaCheckIn && !_gps.dalamJangkauan(status.kantor.radiusMeter)
+                        bisaKirim: status.bisaCheckIn
+                            ? _selfieMasuk != null &&
+                                  _gps.dalamJangkauan(status.kantor.radiusMeter)
+                            : true,
+                        alasanTidakBisa:
+                            status.bisaCheckIn &&
+                                !_gps.dalamJangkauan(status.kantor.radiusMeter)
                             ? 'Check-in hanya bisa dilakukan di dalam radius ${status.kantor.radiusMeter} m dari titik PLTU Adipala.'
                             : null,
-                        onAmbilFoto: () => _ambilFoto(pulang: !status.bisaCheckIn),
-                        onHapusFoto: () => setState(() => status.bisaCheckIn ? _selfieMasuk = null : _selfiePulang = null),
-                        onKonfirmasi: status.bisaCheckIn ? _handleCheckIn : _handleCheckOut,
+                        onAmbilFoto: () =>
+                            _ambilFoto(pulang: !status.bisaCheckIn),
+                        onHapusFoto: () => setState(
+                          () => status.bisaCheckIn
+                              ? _selfieMasuk = null
+                              : _selfiePulang = null,
+                        ),
+                        onKonfirmasi: status.bisaCheckIn
+                            ? _handleCheckIn
+                            : _handleCheckOut,
                       ),
                       const SizedBox(height: 14),
                     ],
 
-                    // Riwayat pengajuan koreksi (seperti tabel koreksi di web)
+                    // Correction request history (the correction table on the web).
                     if (_koreksi.isNotEmpty) ...[
                       const Text(
                         'Pengajuan Koreksi Terakhir',
-                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.userTextWhite),
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.userTextWhite,
+                        ),
                       ),
                       const SizedBox(height: 8),
-                      for (final k in _koreksi.take(3)) UserPresensiWidgets.buildKoreksiCard(data: k, context: context),
+                      for (final k in _koreksi.take(3))
+                        UserPresensiWidgets.buildKoreksiCard(
+                          data: k,
+                          context: context,
+                        ),
                       const SizedBox(height: 6),
                     ],
 
-                    // Header Riwayat Presensi & Filter (Gambar 1)
                     UserPresensiWidgets.buildRiwayatHeaderSection(
                       context: context,
                       onAjukanKoreksi: status.alumni ? null : _bukaModalKoreksi,
-                      filterBulan: _filterBulan != null ? Fmt.bulanTahun(_filterBulan!) : null,
+                      filterBulan: _filterBulan != null
+                          ? Fmt.bulanTahun(_filterBulan!)
+                          : null,
                       onPickBulan: _pilihBulanFilter,
                       onHapusBulan: _filterBulan == null
                           ? null
@@ -431,14 +488,17 @@ class _UserPresensiPageState extends State<UserPresensiPage> {
                     ),
                     const SizedBox(height: 14),
 
-                    // List Data Riwayat Presensi atau Empty State (Gambar 1 & Gambar 4)
                     if (listData.isEmpty && !_memuatRiwayat)
                       UserPresensiWidgets.buildEmptyState()
                     else
                       ...listData.map(
                         (item) => UserPresensiWidgets.buildPresensiItemCard(
                           data: item,
-                          onDetail: () => UserPresensiWidgets.showDetailPresensiModal(context: context, data: item),
+                          onDetail: () =>
+                              UserPresensiWidgets.showDetailPresensiModal(
+                                context: context,
+                                data: item,
+                              ),
                         ),
                       ),
                     if (_memuatRiwayat) UserUi.memuat(),

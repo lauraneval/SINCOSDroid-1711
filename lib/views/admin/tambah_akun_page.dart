@@ -17,16 +17,13 @@ class TambahAkunPage extends StatefulWidget {
 }
 
 class _TambahAkunPageState extends State<TambahAkunPage> {
-  // Controller Input Formulir Akun
   final _namaCtrl = TextEditingController();
   final _usernameCtrl = TextEditingController();
   final _emailCtrl = TextEditingController();
   final _passwordCtrl = TextEditingController();
 
-  // Status Sembunyikan Password
   bool _obscurePassword = true;
 
-  // Nilai Pilihan Dropdown
   String _selectedDivisi = 'Belum Diatur';
   String? _namaDivisiBaru;
   String _selectedMhs = _tanpaMhs;
@@ -36,37 +33,62 @@ class _TambahAkunPageState extends State<TambahAkunPage> {
   String _selectedRole = 'Admin';
   String _selectedStatus = 'Aktif';
 
-  // Daftar Opsi Dropdown
-  List<String> get _divisiList => ['Belum Diatur', ..._divisiRef.map((d) => d.nama), ?_namaDivisiBaru, _divisiBaru];
+  List<String> get _divisiList => [
+    'Belum Diatur',
+    ..._divisiRef.map((d) => d.nama),
+    ?_namaDivisiBaru,
+    _divisiBaru,
+  ];
   final _roleList = [...SuperAdminService.roles];
-  List<String> get _mhsList => [_tanpaMhs, ..._mhsTanpaAkun.map((m) => '${m['nama_lengkap']} - ${m['nim']}')];
+  List<String> get _mhsList => [
+    _tanpaMhs,
+    ..._mhsTanpaAkun.map((m) => '${m['nama_lengkap']} - ${m['nim']}'),
+  ];
 
   @override
   void initState() {
     super.initState();
-    SuperAdminService.referensi().then((d) {
-      if (!mounted) return;
-      setState(() {
-        _divisiRef = daftar(d['divisi'], ItemRef.fromJson);
-        _mhsTanpaAkun = ((d['mahasiswa_tanpa_akun'] as List?) ?? []).cast<Map<String, dynamic>>();
-      });
-    }).catchError((e) {
-      if (mounted) AdminUi.pesan(context, 'Gagal memuat pilihan: $e', error: true);
-    });
+    SuperAdminService.referensi()
+        .then((d) {
+          if (!mounted) return;
+          setState(() {
+            _divisiRef = daftar(d['divisi'], ItemRef.fromJson);
+            _mhsTanpaAkun = ((d['mahasiswa_tanpa_akun'] as List?) ?? [])
+                .cast<Map<String, dynamic>>();
+          });
+        })
+        .catchError((e) {
+          if (mounted) {
+            AdminUi.pesan(context, 'Gagal memuat pilihan: $e', error: true);
+          }
+        });
   }
 
   Future<void> _pilihDivisi(String? val) async {
     if (val == _divisiBaru) {
-      final n = await AdminUi.mintaTeks(context, judul: 'Nama Divisi Baru', tombol: 'Gunakan', wajib: true);
-      if (n != null && n.isNotEmpty) setState(() => _selectedDivisi = _namaDivisiBaru = n);
+      final n = await AdminUi.mintaTeks(
+        context,
+        judul: 'Nama Divisi Baru',
+        tombol: 'Gunakan',
+        wajib: true,
+      );
+      if (n != null && n.isNotEmpty) {
+        setState(() => _selectedDivisi = _namaDivisiBaru = n);
+      }
       return;
     }
     setState(() => _selectedDivisi = val!);
   }
 
   Future<void> _simpan() async {
-    if (_namaCtrl.text.trim().isEmpty || _usernameCtrl.text.trim().isEmpty || _emailCtrl.text.trim().isEmpty) {
-      AdminUi.pesan(context, 'Nama, username, dan email wajib diisi.', error: true);
+    if (_namaCtrl.text.trim().isEmpty ||
+        _usernameCtrl.text.trim().isEmpty ||
+        _emailCtrl.text.trim().isEmpty) {
+      AdminUi.pesan(
+        context,
+        'Nama, username, dan email wajib diisi.',
+        error: true,
+      );
       return;
     }
     if (_passwordCtrl.text.length < 6) {
@@ -74,7 +96,9 @@ class _TambahAkunPageState extends State<TambahAkunPage> {
       return;
     }
     final baru = _namaDivisiBaru != null && _selectedDivisi == _namaDivisiBaru;
-    final divisi = _divisiRef.where((d) => d.nama == _selectedDivisi).firstOrNull;
+    final divisi = _divisiRef
+        .where((d) => d.nama == _selectedDivisi)
+        .firstOrNull;
     final idx = _mhsList.indexOf(_selectedMhs) - 1;
     setState(() => _menyimpan = true);
     try {
@@ -86,7 +110,9 @@ class _TambahAkunPageState extends State<TambahAkunPage> {
         role: _selectedRole,
         divisiId: baru ? 'new' : (divisi != null ? '${divisi.id}' : ''),
         divisiBaru: baru ? _namaDivisiBaru : null,
-        mahasiswaId: _selectedRole == 'Peserta' && idx >= 0 ? _mhsTanpaAkun[idx]['id'] as int : null,
+        mahasiswaId: _selectedRole == 'Peserta' && idx >= 0
+            ? _mhsTanpaAkun[idx]['id'] as int
+            : null,
         aktif: _selectedStatus == 'Aktif',
       );
       if (!mounted) return;
@@ -98,6 +124,7 @@ class _TambahAkunPageState extends State<TambahAkunPage> {
       if (mounted) setState(() => _menyimpan = false);
     }
   }
+
   final _statusList = ['Aktif', 'Nonaktif'];
 
   @override
@@ -114,7 +141,6 @@ class _TambahAkunPageState extends State<TambahAkunPage> {
     return Scaffold(
       backgroundColor: AppColors.scaffoldBackground,
 
-      // Bagian AppBar Mobile
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
@@ -124,17 +150,9 @@ class _TambahAkunPageState extends State<TambahAkunPage> {
         ),
         title: Row(
           children: [
-            Image.asset(
-              'assets/logo-pln.png',
-              height: 24,
-              fit: BoxFit.contain,
-            ),
+            Image.asset('assets/logo-pln.png', height: 24, fit: BoxFit.contain),
             const SizedBox(width: 8),
-            Container(
-              height: 18,
-              width: 1,
-              color: const Color(0xFFCBD5E1),
-            ),
+            Container(height: 18, width: 1, color: const Color(0xFFCBD5E1)),
             const SizedBox(width: 8),
             const Expanded(
               child: Column(
@@ -142,7 +160,11 @@ class _TambahAkunPageState extends State<TambahAkunPage> {
                 children: [
                   Text(
                     'Tambah Akun',
-                    style: TextStyle(color: AppColors.textDark, fontSize: 15.5, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      color: AppColors.textDark,
+                      fontSize: 15.5,
+                      fontWeight: FontWeight.bold,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -159,18 +181,15 @@ class _TambahAkunPageState extends State<TambahAkunPage> {
         ),
       ),
 
-      // Form Utama yang Dapat Di-scroll
       body: SingleChildScrollView(
         physics: const BouncingScrollPhysics(),
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // 1. Kotak Informasi Tambah Akun Baru
             TambahAkunWidgets.buildHeaderInfo(),
             const SizedBox(height: 16),
 
-            // 2. Input Nama Lengkap Admin
             TambahAkunWidgets.buildInputField(
               label: 'Nama Lengkap Admin *',
               hint: 'Contoh: Ahmad Rizki',
@@ -178,7 +197,6 @@ class _TambahAkunPageState extends State<TambahAkunPage> {
             ),
             const SizedBox(height: 12),
 
-            // 3. Input Username
             TambahAkunWidgets.buildInputField(
               label: 'Username *',
               hint: 'Contoh: ahmadrizki',
@@ -186,7 +204,6 @@ class _TambahAkunPageState extends State<TambahAkunPage> {
             ),
             const SizedBox(height: 12),
 
-            // 4. Input Alamat Email
             TambahAkunWidgets.buildInputField(
               label: 'Alamat Email *',
               hint: 'admin@perusahaan.com',
@@ -195,18 +212,17 @@ class _TambahAkunPageState extends State<TambahAkunPage> {
             ),
             const SizedBox(height: 12),
 
-            // 5. Input Kata Sandi (Password) dengan Toggle Sembunyikan
             TambahAkunWidgets.buildInputField(
               label: 'Kata Sandi (Password) *',
               hint: '••••••••',
               controller: _passwordCtrl,
               isPassword: true,
               obscureText: _obscurePassword,
-              onTogglePassword: () => setState(() => _obscurePassword = !_obscurePassword),
+              onTogglePassword: () =>
+                  setState(() => _obscurePassword = !_obscurePassword),
             ),
             const SizedBox(height: 12),
 
-            // 6. Dropdown Bagian / Divisi Penugasan
             TambahAkunWidgets.buildDropdownField(
               label: 'Bagian / Divisi Penugasan *',
               value: _selectedDivisi,
@@ -215,7 +231,6 @@ class _TambahAkunPageState extends State<TambahAkunPage> {
             ),
             const SizedBox(height: 12),
 
-            // 7. Dropdown Hak Akses (Role)
             TambahAkunWidgets.buildDropdownField(
               label: 'Hak Akses (Role) *',
               value: _selectedRole,
@@ -226,14 +241,16 @@ class _TambahAkunPageState extends State<TambahAkunPage> {
               const SizedBox(height: 12),
               TambahAkunWidgets.buildDropdownField(
                 label: 'Tautkan ke Mahasiswa (belum punya akun)',
-                value: _mhsList.contains(_selectedMhs) ? _selectedMhs : _tanpaMhs,
+                value: _mhsList.contains(_selectedMhs)
+                    ? _selectedMhs
+                    : _tanpaMhs,
                 items: _mhsList,
-                onChanged: (val) => setState(() => _selectedMhs = val ?? _tanpaMhs),
+                onChanged: (val) =>
+                    setState(() => _selectedMhs = val ?? _tanpaMhs),
               ),
             ],
             const SizedBox(height: 12),
 
-            // 8. Dropdown Status Akun Saat Ini
             TambahAkunWidgets.buildDropdownField(
               label: 'Status Akun Saat Ini *',
               value: _selectedStatus,
@@ -242,7 +259,6 @@ class _TambahAkunPageState extends State<TambahAkunPage> {
             ),
             const SizedBox(height: 24),
 
-            // 9. Tombol Aksi: Batal & Simpan Akun
             Row(
               children: [
                 Expanded(
@@ -252,10 +268,18 @@ class _TambahAkunPageState extends State<TambahAkunPage> {
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       side: const BorderSide(color: AppColors.cardBorder),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
                       backgroundColor: Colors.white,
                     ),
-                    child: const Text('Batal', style: TextStyle(color: AppColors.textDark, fontWeight: FontWeight.bold)),
+                    child: const Text(
+                      'Batal',
+                      style: TextStyle(
+                        color: AppColors.textDark,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -264,11 +288,19 @@ class _TambahAkunPageState extends State<TambahAkunPage> {
                   child: ElevatedButton.icon(
                     onPressed: _menyimpan ? null : _simpan,
                     icon: const Icon(Icons.save, size: 18, color: Colors.white),
-                    label: Text(_menyimpan ? 'Menyimpan...' : 'Simpan Akun', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                    label: Text(
+                      _menyimpan ? 'Menyimpan...' : 'Simpan Akun',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.adminCyan,
                       padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
                     ),
                   ),
                 ),
@@ -281,4 +313,3 @@ class _TambahAkunPageState extends State<TambahAkunPage> {
     );
   }
 }
-

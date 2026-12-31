@@ -2,9 +2,6 @@ import 'package:flutter/material.dart';
 import '../../constants/app_colors.dart';
 
 class PresensiKoreksiWidgets {
-  // ==========================================
-  // 1. STAT CARDS (4 Summary Cards Sesuai Image 2)
-  // ==========================================
   static Widget buildStatCards({
     required int hadirTepat,
     required int terlambat,
@@ -116,10 +113,7 @@ class PresensiKoreksiWidgets {
           ),
           Container(
             padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: bgColor,
-              shape: BoxShape.circle,
-            ),
+            decoration: BoxDecoration(color: bgColor, shape: BoxShape.circle),
             child: Icon(icon, color: iconColor, size: 20),
           ),
         ],
@@ -127,9 +121,6 @@ class PresensiKoreksiWidgets {
     );
   }
 
-  // ==========================================
-  // 2. FILTER CARD (Sesuai Image 2)
-  // ==========================================
   static Widget buildFilterCard({
     required DateTime selectedDate,
     required String selectedStatus,
@@ -139,7 +130,8 @@ class PresensiKoreksiWidgets {
     required ValueChanged<String?> onStatusChanged,
     required VoidCallback onApply,
   }) {
-    final dateStr = '${selectedDate.year}-${selectedDate.month.toString().padLeft(2, '0')}-${selectedDate.day.toString().padLeft(2, '0')}';
+    final dateStr =
+        '${selectedDate.year}-${selectedDate.month.toString().padLeft(2, '0')}-${selectedDate.day.toString().padLeft(2, '0')}';
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -158,10 +150,13 @@ class PresensiKoreksiWidgets {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Pilih Tanggal
           const Text(
             'Pilih Tanggal',
-            style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFF334155)),
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF334155),
+            ),
           ),
           const SizedBox(height: 6),
           InkWell(
@@ -179,19 +174,29 @@ class PresensiKoreksiWidgets {
                 children: [
                   Text(
                     dateStr,
-                    style: const TextStyle(fontSize: 13, color: Color(0xFF1E293B)),
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: Color(0xFF1E293B),
+                    ),
                   ),
-                  const Icon(Icons.calendar_month_outlined, size: 18, color: AppColors.adminCyan),
+                  const Icon(
+                    Icons.calendar_month_outlined,
+                    size: 18,
+                    color: AppColors.adminCyan,
+                  ),
                 ],
               ),
             ),
           ),
           const SizedBox(height: 12),
 
-          // Status Kehadiran
           const Text(
             'Status Kehadiran',
-            style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFF334155)),
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF334155),
+            ),
           ),
           const SizedBox(height: 6),
           DropdownButtonFormField<String>(
@@ -199,7 +204,10 @@ class PresensiKoreksiWidgets {
             isExpanded: true,
             style: const TextStyle(fontSize: 13, color: Color(0xFF1E293B)),
             decoration: InputDecoration(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 10,
+              ),
               filled: true,
               fillColor: const Color(0xFFF8FAFC),
               border: OutlineInputBorder(
@@ -212,18 +220,26 @@ class PresensiKoreksiWidgets {
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
-                borderSide: const BorderSide(color: AppColors.adminCyan, width: 1.5),
+                borderSide: const BorderSide(
+                  color: AppColors.adminCyan,
+                  width: 1.5,
+                ),
               ),
             ),
-            items: listStatus.map((e) => DropdownMenuItem(value: e, child: Text(e))).toList(),
+            items: listStatus
+                .map((e) => DropdownMenuItem(value: e, child: Text(e)))
+                .toList(),
             onChanged: onStatusChanged,
           ),
           const SizedBox(height: 12),
 
-          // Cari Nama / NIM
           const Text(
             'Cari Nama / NIM',
-            style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFF334155)),
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF334155),
+            ),
           ),
           const SizedBox(height: 6),
           TextField(
@@ -231,9 +247,19 @@ class PresensiKoreksiWidgets {
             style: const TextStyle(fontSize: 13),
             decoration: InputDecoration(
               hintText: 'Ketik nama atau NIM...',
-              hintStyle: const TextStyle(fontSize: 12, color: Color(0xFF94A3B8)),
-              prefixIcon: const Icon(Icons.search, size: 18, color: Color(0xFF64748B)),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              hintStyle: const TextStyle(
+                fontSize: 12,
+                color: Color(0xFF94A3B8),
+              ),
+              prefixIcon: const Icon(
+                Icons.search,
+                size: 18,
+                color: Color(0xFF64748B),
+              ),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 10,
+              ),
               filled: true,
               fillColor: const Color(0xFFF8FAFC),
               border: OutlineInputBorder(
@@ -246,13 +272,15 @@ class PresensiKoreksiWidgets {
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
-                borderSide: const BorderSide(color: AppColors.adminCyan, width: 1.5),
+                borderSide: const BorderSide(
+                  color: AppColors.adminCyan,
+                  width: 1.5,
+                ),
               ),
             ),
           ),
           const SizedBox(height: 16),
 
-          // Tombol Terapkan Filter
           SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
@@ -264,7 +292,9 @@ class PresensiKoreksiWidgets {
                 foregroundColor: Colors.white,
                 elevation: 0,
                 padding: const EdgeInsets.symmetric(vertical: 12),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
               ),
             ),
           ),
@@ -273,9 +303,6 @@ class PresensiKoreksiWidgets {
     );
   }
 
-  // ==========================================
-  // 3. DAFTAR KEHADIRAN (Sesuai Image 2)
-  // ==========================================
   static Widget buildDaftarKehadiranCard({
     required BuildContext context,
     required String tanggalJudul,
@@ -301,7 +328,11 @@ class PresensiKoreksiWidgets {
         children: [
           Row(
             children: [
-              const Icon(Icons.list_alt_rounded, color: AppColors.adminCyan, size: 20),
+              const Icon(
+                Icons.list_alt_rounded,
+                color: AppColors.adminCyan,
+                size: 20,
+              ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -359,7 +390,6 @@ class PresensiKoreksiWidgets {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header Mahasiswa & Status
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -388,12 +418,19 @@ class PresensiKoreksiWidgets {
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
-                  color: isHadirTepat ? const Color(0xFFECFDF5) : const Color(0xFFFEF3C7),
+                  color: isHadirTepat
+                      ? const Color(0xFFECFDF5)
+                      : const Color(0xFFFEF3C7),
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
-                    color: isHadirTepat ? const Color(0xFFA7F3D0) : const Color(0xFFFDE68A),
+                    color: isHadirTepat
+                        ? const Color(0xFFA7F3D0)
+                        : const Color(0xFFFDE68A),
                   ),
                 ),
                 child: Text(
@@ -401,7 +438,9 @@ class PresensiKoreksiWidgets {
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
-                    color: isHadirTepat ? const Color(0xFF10B981) : const Color(0xFFD97706),
+                    color: isHadirTepat
+                        ? const Color(0xFF10B981)
+                        : const Color(0xFFD97706),
                   ),
                 ),
               ),
@@ -411,7 +450,6 @@ class PresensiKoreksiWidgets {
           const Divider(color: Color(0xFFE2E8F0), height: 1),
           const SizedBox(height: 10),
 
-          // Detail Grid (Jam Masuk, Jam Pulang, Jam Kerja, Geofence)
           Row(
             children: [
               Expanded(
@@ -429,26 +467,33 @@ class PresensiKoreksiWidgets {
                 child: _buildInfoRow('Jam Kerja', item['jamKerja'] ?? '-'),
               ),
               Expanded(
-                child: _buildInfoRow('Jarak Geofence', item['geofence'] ?? '20 m'),
+                child: _buildInfoRow('Jarak Geofence', item['geofence'] ?? '-'),
               ),
             ],
           ),
           const SizedBox(height: 8),
-          _buildInfoRow('Catatan', item['catatan'] ?? 'Hadir tepat waktu di PLTU Adipala.'),
+          _buildInfoRow('Catatan', item['catatan'] ?? '-'),
           const SizedBox(height: 12),
 
-          // Tombol Koreksi Presensi
           Align(
             alignment: Alignment.centerRight,
             child: OutlinedButton.icon(
               onPressed: onKoreksi,
               icon: const Icon(Icons.edit_note_rounded, size: 16),
-              label: const Text('Validasi & Koreksi', style: TextStyle(fontSize: 11.5)),
+              label: const Text(
+                'Validasi & Koreksi',
+                style: TextStyle(fontSize: 11.5),
+              ),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.adminCyan,
                 side: const BorderSide(color: AppColors.adminCyan),
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 8,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
               ),
             ),
           ),

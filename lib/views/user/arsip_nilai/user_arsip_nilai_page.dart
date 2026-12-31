@@ -9,13 +9,8 @@ import '../dashboard/user_dashboard_widgets.dart';
 import '../user_common.dart';
 import 'user_arsip_nilai_widgets.dart';
 
-/// ============================================================================
-/// FILE: user_arsip_nilai_page.dart
-/// FOLDER: lib/views/user/arsip_nilai/
-/// DESKRIPSI:
-/// Halaman Arsip Nilai & Rekapitulasi Evaluasi Peserta Magang (Gambar 6).
-/// Hanya evaluasi berstatus dipublikasikan yang tampil (sama dengan web).
-/// ============================================================================
+/// Evaluation archive and score recap. As on the web, only published
+/// evaluations are shown.
 
 class UserArsipNilaiPage extends StatefulWidget {
   const UserArsipNilaiPage({super.key});
@@ -44,7 +39,7 @@ class _UserArsipNilaiPageState extends State<UserArsipNilaiPage> {
       try {
         sertifikat = await NilaiService.sertifikat();
       } on ApiException {
-        sertifikat = null; // daftar nilai tetap tampil walau info sertifikat gagal dimuat
+        sertifikat = null;
       }
       if (!mounted) return;
       setState(() {
@@ -72,7 +67,6 @@ class _UserArsipNilaiPageState extends State<UserArsipNilaiPage> {
       ),
       body: Column(
         children: [
-          // 1. Topbar Header PLN & Profil
           UserArsipNilaiWidgets.buildHeader(
             context: context,
             scaffoldKey: _scaffoldKey,
@@ -80,7 +74,6 @@ class _UserArsipNilaiPageState extends State<UserArsipNilaiPage> {
             nama: AuthService.currentUser?.nama ?? '',
           ),
 
-          // 2. Konten Scrollable
           Expanded(
             child: RefreshIndicator(
               color: AppColors.userLimeAccent,
@@ -90,22 +83,23 @@ class _UserArsipNilaiPageState extends State<UserArsipNilaiPage> {
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.all(16),
                 children: [
-                  // 3 Kartu Ringkasan Nilai (Sesuai Gambar 6)
-                  // Ringkasan sama dengan web: skor akhir, predikat, status mahasiswa
+                  // Same summary as the web: final score, grade and student status.
                   UserArsipNilaiWidgets.buildSummaryCards(
-                    skorAkhir: adaNilai ? Fmt.skor(daftar.first.totalNilai) : '-',
+                    skorAkhir: adaNilai
+                        ? Fmt.skor(daftar.first.totalNilai)
+                        : '-',
                     predikat: adaNilai ? 'Grade ${daftar.first.grade}' : '-',
                     statusMagang: UserUi.alumni ? 'Alumni' : 'Sedang Magang',
                   ),
                   const SizedBox(height: 16),
 
-                  // Kondisi: Jika kosong tampilkan Empty State Bintang (Gambar 6)
                   if (_daftarEvaluasi == null)
-                    _error != null ? UserUi.gagal(_error!, _muat) : UserUi.memuat()
+                    _error != null
+                        ? UserUi.gagal(_error!, _muat)
+                        : UserUi.memuat()
                   else if (daftar.isEmpty)
                     UserArsipNilaiWidgets.buildEmptyState()
                   else ...[
-                    // Sertifikat magang (diterbitkan admin dari Penilaian Akhir)
                     if (_sertifikat == null && UserUi.alumni) ...[
                       UserArsipNilaiWidgets.buildSertifikatMenungguCard(),
                       const SizedBox(height: 12),
@@ -113,18 +107,25 @@ class _UserArsipNilaiPageState extends State<UserArsipNilaiPage> {
                     if (_sertifikat != null) ...[
                       UserArsipNilaiWidgets.buildSertifikatCard(
                         data: _sertifikat!,
-                        onUnduh: () => UserUi.bukaUrl(context, _sertifikat!['url'] as String),
+                        onUnduh: () => UserUi.bukaUrl(
+                          context,
+                          _sertifikat!['url'] as String,
+                        ),
                       ),
                       const SizedBox(height: 12),
                     ],
-                    // Unduh transkrip nilai PDF (sama dengan web)
+                    // Download the PDF transcript (as on the web).
                     Align(
                       alignment: Alignment.centerRight,
-                      child: UserUi.tombolExport(context, pdf: ExportService.nilaiPdf),
+                      child: UserUi.tombolExport(
+                        context,
+                        pdf: ExportService.nilaiPdf,
+                      ),
                     ),
                     const SizedBox(height: 12),
                     ...daftar.map(
-                      (item) => UserArsipNilaiWidgets.buildEvaluasiCard(data: item),
+                      (item) =>
+                          UserArsipNilaiWidgets.buildEvaluasiCard(data: item),
                     ),
                   ],
                 ],

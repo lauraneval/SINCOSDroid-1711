@@ -2,9 +2,6 @@ import 'package:flutter/material.dart';
 import '../../constants/app_colors.dart';
 
 class SertifikatPklWidgets {
-  // ==========================================
-  // 1. FILTER CARD
-  // ==========================================
   static Widget buildFilterCard({
     required TextEditingController searchCtrl,
     required DateTime? tglMulai,
@@ -57,7 +54,11 @@ class SertifikatPklWidgets {
                   color: AppColors.adminCyanLight,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(Icons.filter_alt_outlined, color: AppColors.adminCyan, size: 20),
+                child: const Icon(
+                  Icons.filter_alt_outlined,
+                  color: AppColors.adminCyan,
+                  size: 20,
+                ),
               ),
               const SizedBox(width: 10),
               const Expanded(
@@ -74,10 +75,7 @@ class SertifikatPklWidgets {
                     ),
                     Text(
                       'Saring data mahasiswa berdasarkan kriteria kelulusan',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: Color(0xFF64748B),
-                      ),
+                      style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
                     ),
                   ],
                 ),
@@ -88,7 +86,6 @@ class SertifikatPklWidgets {
           const Divider(color: Color(0xFFF1F5F9), height: 1),
           const SizedBox(height: 14),
 
-          // Pencarian
           _buildFieldLabel('Pencarian'),
           const SizedBox(height: 6),
           TextField(
@@ -101,7 +98,6 @@ class SertifikatPklWidgets {
           ),
           const SizedBox(height: 12),
 
-          // Tanggal Mulai & Selesai
           Row(
             children: [
               Expanded(
@@ -129,25 +125,25 @@ class SertifikatPklWidgets {
           ),
           const SizedBox(height: 12),
 
-          // Jurusan
           _buildFieldLabel('Jurusan'),
           const SizedBox(height: 6),
           _buildDropdown(selectedJurusan, listJurusan, onJurusanChanged),
           const SizedBox(height: 12),
 
-          // Universitas
           _buildFieldLabel('Universitas'),
           const SizedBox(height: 6),
-          _buildDropdown(selectedUniversitas, listUniversitas, onUniversitasChanged),
+          _buildDropdown(
+            selectedUniversitas,
+            listUniversitas,
+            onUniversitasChanged,
+          ),
           const SizedBox(height: 12),
 
-          // Divisi
           _buildFieldLabel('Divisi'),
           const SizedBox(height: 6),
           _buildDropdown(selectedDivisi, listDivisi, onDivisiChanged),
           const SizedBox(height: 12),
 
-          // Status & Jenis Kelamin
           Row(
             children: [
               Expanded(
@@ -167,7 +163,11 @@ class SertifikatPklWidgets {
                   children: [
                     _buildFieldLabel('Jenis Kelamin'),
                     const SizedBox(height: 6),
-                    _buildDropdown(selectedJenisKelamin, listJenisKelamin, onJkChanged),
+                    _buildDropdown(
+                      selectedJenisKelamin,
+                      listJenisKelamin,
+                      onJkChanged,
+                    ),
                   ],
                 ),
               ),
@@ -175,13 +175,11 @@ class SertifikatPklWidgets {
           ),
           const SizedBox(height: 12),
 
-          // Urutkan
           _buildFieldLabel('Urutkan Berdasarkan'),
           const SizedBox(height: 6),
           _buildDropdown(selectedUrutan, listUrutan, onUrutanChanged),
           const SizedBox(height: 16),
 
-          // Tombol Reset & Terapkan Filter
           Row(
             children: [
               Expanded(
@@ -193,7 +191,9 @@ class SertifikatPklWidgets {
                     foregroundColor: const Color(0xFF475569),
                     side: const BorderSide(color: Color(0xFFCBD5E1)),
                     padding: const EdgeInsets.symmetric(vertical: 12),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
                   ),
                 ),
               ),
@@ -208,7 +208,9 @@ class SertifikatPklWidgets {
                     foregroundColor: Colors.white,
                     elevation: 0,
                     padding: const EdgeInsets.symmetric(vertical: 12),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
                   ),
                 ),
               ),
@@ -219,9 +221,6 @@ class SertifikatPklWidgets {
     );
   }
 
-  // ==========================================
-  // 2. DATA SERTIFIKAT CARD / TABLE
-  // ==========================================
   static Widget buildDataCard({
     required BuildContext context,
     required List<Map<String, dynamic>> items,
@@ -256,10 +255,7 @@ class SertifikatPklWidgets {
           const SizedBox(height: 2),
           const Text(
             'Kelola laporan PKL, verifikasi ID Card, dan penerbitan sertifikat digital.',
-            style: TextStyle(
-              fontSize: 11.5,
-              color: Color(0xFF64748B),
-            ),
+            style: TextStyle(fontSize: 11.5, color: Color(0xFF64748B)),
           ),
           const SizedBox(height: 16),
 
@@ -295,7 +291,11 @@ class SertifikatPklWidgets {
               color: const Color(0xFFF1F5F9),
               borderRadius: BorderRadius.circular(50),
             ),
-            child: const Icon(Icons.folder_open_rounded, size: 44, color: Color(0xFF94A3B8)),
+            child: const Icon(
+              Icons.folder_open_rounded,
+              size: 44,
+              color: Color(0xFF94A3B8),
+            ),
           ),
           const SizedBox(height: 12),
           const Text(
@@ -372,7 +372,9 @@ class SertifikatPklWidgets {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: isSelesai ? const Color(0xFFECFDF5) : AppColors.adminCyanLight,
+                  color: isSelesai
+                      ? const Color(0xFFECFDF5)
+                      : AppColors.adminCyanLight,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
@@ -380,7 +382,9 @@ class SertifikatPklWidgets {
                   style: TextStyle(
                     fontSize: 10.5,
                     fontWeight: FontWeight.w600,
-                    color: isSelesai ? const Color(0xFF10B981) : AppColors.adminCyan,
+                    color: isSelesai
+                        ? const Color(0xFF10B981)
+                        : AppColors.adminCyan,
                   ),
                 ),
               ),
@@ -390,32 +394,36 @@ class SertifikatPklWidgets {
           const Divider(color: Color(0xFFE2E8F0), height: 1),
           const SizedBox(height: 10),
 
-          // Detail Info
           Row(
             children: [
+              Expanded(child: _buildMiniInfo('Divisi', item['divisi'] ?? '-')),
               Expanded(
-                child: _buildMiniInfo('Divisi', item['divisi'] ?? '-'),
-              ),
-              Expanded(
-                child: _buildMiniInfo('ID Card', item['idCard'] ?? 'Terverifikasi'),
+                child: _buildMiniInfo(
+                  'ID Card',
+                  item['idCard'] ?? 'Terverifikasi',
+                ),
               ),
             ],
           ),
           const SizedBox(height: 12),
 
-          // Action Buttons
           Row(
             children: [
               Expanded(
                 child: OutlinedButton.icon(
                   onPressed: onViewLaporan,
                   icon: const Icon(Icons.file_copy_outlined, size: 14),
-                  label: const Text('File Laporan', style: TextStyle(fontSize: 11)),
+                  label: const Text(
+                    'File Laporan',
+                    style: TextStyle(fontSize: 11),
+                  ),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: const Color(0xFF334155),
                     side: const BorderSide(color: Color(0xFFCBD5E1)),
                     padding: const EdgeInsets.symmetric(vertical: 8),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
                   ),
                 ),
               ),
@@ -432,11 +440,15 @@ class SertifikatPklWidgets {
                     style: const TextStyle(fontSize: 11),
                   ),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: sertifikatReady ? AppColors.adminCyan : const Color(0xFF94A3B8),
+                    backgroundColor: sertifikatReady
+                        ? AppColors.adminCyan
+                        : const Color(0xFF94A3B8),
                     foregroundColor: Colors.white,
                     elevation: 0,
                     padding: const EdgeInsets.symmetric(vertical: 8),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
                   ),
                 ),
               ),
@@ -471,15 +483,24 @@ class SertifikatPklWidgets {
   static Widget _buildFieldLabel(String label) {
     return Text(
       label,
-      style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFF334155)),
+      style: const TextStyle(
+        fontSize: 11.5,
+        fontWeight: FontWeight.bold,
+        color: Color(0xFF334155),
+      ),
     );
   }
 
-  static InputDecoration _inputDecoration({required String hint, IconData? prefixIcon}) {
+  static InputDecoration _inputDecoration({
+    required String hint,
+    IconData? prefixIcon,
+  }) {
     return InputDecoration(
       hintText: hint,
       hintStyle: const TextStyle(fontSize: 12, color: Color(0xFF94A3B8)),
-      prefixIcon: prefixIcon != null ? Icon(prefixIcon, color: const Color(0xFF64748B), size: 17) : null,
+      prefixIcon: prefixIcon != null
+          ? Icon(prefixIcon, color: const Color(0xFF64748B), size: 17)
+          : null,
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       filled: true,
       fillColor: const Color(0xFFF8FAFC),
@@ -513,26 +534,41 @@ class SertifikatPklWidgets {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              date == null ? 'Pilih Tanggal' : '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}',
+              date == null
+                  ? 'Pilih Tanggal'
+                  : '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}',
               style: TextStyle(
                 fontSize: 12,
-                color: date == null ? const Color(0xFF94A3B8) : const Color(0xFF1E293B),
+                color: date == null
+                    ? const Color(0xFF94A3B8)
+                    : const Color(0xFF1E293B),
               ),
             ),
-            const Icon(Icons.calendar_today_outlined, size: 15, color: Color(0xFF64748B)),
+            const Icon(
+              Icons.calendar_today_outlined,
+              size: 15,
+              color: Color(0xFF64748B),
+            ),
           ],
         ),
       ),
     );
   }
 
-  static Widget _buildDropdown(String value, List<String> items, ValueChanged<String?> onChanged) {
+  static Widget _buildDropdown(
+    String value,
+    List<String> items,
+    ValueChanged<String?> onChanged,
+  ) {
     return DropdownButtonFormField<String>(
       initialValue: value,
       isExpanded: true,
       style: const TextStyle(fontSize: 12.5, color: Color(0xFF1E293B)),
       decoration: InputDecoration(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 10,
+        ),
         filled: true,
         fillColor: const Color(0xFFF8FAFC),
         border: OutlineInputBorder(
@@ -548,7 +584,14 @@ class SertifikatPklWidgets {
           borderSide: const BorderSide(color: AppColors.adminCyan, width: 1.5),
         ),
       ),
-      items: items.map((e) => DropdownMenuItem(value: e, child: Text(e, overflow: TextOverflow.ellipsis))).toList(),
+      items: items
+          .map(
+            (e) => DropdownMenuItem(
+              value: e,
+              child: Text(e, overflow: TextOverflow.ellipsis),
+            ),
+          )
+          .toList(),
       onChanged: onChanged,
     );
   }

@@ -15,21 +15,16 @@ import '../../admin/edit_admin_page.dart';
 class PembimbingPage extends StatefulWidget {
   final bool isAdmin;
 
-  const PembimbingPage({
-    super.key,
-    this.isAdmin = false,
-  });
+  const PembimbingPage({super.key, this.isAdmin = false});
 
   @override
   State<PembimbingPage> createState() => _PembimbingPageState();
 }
 
 class _PembimbingPageState extends State<PembimbingPage> {
-  // Controller Pencarian
   final TextEditingController _searchCtrl = TextEditingController();
 
-  // Data Dummy Pembimbing & Mahasiswa Bimbingannya
-  // Data pembimbing + mahasiswa bimbingan dari API /superadmin/pembimbing
+  // Supervisors with their students, from /superadmin/pembimbing.
   final List<Map<String, dynamic>> _daftarPembimbing = [];
   Map<String, dynamic> _meta = {};
   bool _memuat = true;
@@ -43,26 +38,27 @@ class _PembimbingPageState extends State<PembimbingPage> {
   }
 
   Map<String, dynamic> _baris(PembimbingSA p) => {
-        'id': p.akun.id,
-        'nama': p.akun.nama.isEmpty ? '-' : p.akun.nama,
-        'divisi': p.akun.divisi ?? 'Belum Diatur',
-        'email': p.akun.email,
-        'username': p.akun.username,
-        'role': p.akun.role,
-        'beban': '${p.totalMahasiswa} Mahasiswa (${p.sedangMagang} Aktif)',
-        'status': p.akun.aktif ? 'Aktif' : 'Nonaktif',
-        'daftarMahasiswa': [
-          for (final b in p.bimbingan)
-            {
-              'nama': b.mahasiswa?.nama ?? '-',
-              'prodi': b.mahasiswa?.jurusan ?? '-',
-              'nim': b.mahasiswa?.nim ?? '-',
-              'kampus': b.mahasiswa?.universitas ?? '-',
-              'periode': '${AdminUi.tanggal(b.mulai)} s/d ${AdminUi.tanggal(b.selesai)}',
-              'status': b.status,
-            },
-        ],
-      };
+    'id': p.akun.id,
+    'nama': p.akun.nama.isEmpty ? '-' : p.akun.nama,
+    'divisi': p.akun.divisi ?? 'Belum Diatur',
+    'email': p.akun.email,
+    'username': p.akun.username,
+    'role': p.akun.role,
+    'beban': '${p.totalMahasiswa} Mahasiswa (${p.sedangMagang} Aktif)',
+    'status': p.akun.aktif ? 'Aktif' : 'Nonaktif',
+    'daftarMahasiswa': [
+      for (final b in p.bimbingan)
+        {
+          'nama': b.mahasiswa?.nama ?? '-',
+          'prodi': b.mahasiswa?.jurusan ?? '-',
+          'nim': b.mahasiswa?.nim ?? '-',
+          'kampus': b.mahasiswa?.universitas ?? '-',
+          'periode':
+              '${AdminUi.tanggal(b.mulai)} s/d ${AdminUi.tanggal(b.selesai)}',
+          'status': b.status,
+        },
+    ],
+  };
 
   Future<void> _muat() async {
     setState(() {
@@ -94,9 +90,15 @@ class _PembimbingPageState extends State<PembimbingPage> {
     final q = _searchCtrl.text.trim().toLowerCase();
     if (q.isEmpty) return _daftarPembimbing;
     return _daftarPembimbing
-        .where((m) =>
-            '${m['nama']} ${m['username']} ${m['email']} ${m['divisi']}'.toLowerCase().contains(q) ||
-            (m['daftarMahasiswa'] as List).any((x) => '${x['nama']} ${x['nim']}'.toLowerCase().contains(q)))
+        .where(
+          (m) =>
+              '${m['nama']} ${m['username']} ${m['email']} ${m['divisi']}'
+                  .toLowerCase()
+                  .contains(q) ||
+              (m['daftarMahasiswa'] as List).any(
+                (x) => '${x['nama']} ${x['nim']}'.toLowerCase().contains(q),
+              ),
+        )
         .toList();
   }
 
@@ -106,8 +108,10 @@ class _PembimbingPageState extends State<PembimbingPage> {
     super.dispose();
   }
 
-  // Fungsi Membuka Form Edit Data Admin / Pembimbing Lapangan
-  Future<void> _bukaEditPembimbing(Map<String, dynamic> mentor, int index) async {
+  Future<void> _bukaEditPembimbing(
+    Map<String, dynamic> mentor,
+    int index,
+  ) async {
     final account = AdminAccount(
       no: mentor['id'] as int,
       nama: mentor['nama'],
@@ -120,9 +124,7 @@ class _PembimbingPageState extends State<PembimbingPage> {
 
     final updated = await Navigator.push<AdminAccount>(
       context,
-      MaterialPageRoute(
-        builder: (_) => EditAdminPage(account: account),
-      ),
+      MaterialPageRoute(builder: (_) => EditAdminPage(account: account)),
     );
 
     if (updated != null) _muat();
@@ -134,86 +136,93 @@ class _PembimbingPageState extends State<PembimbingPage> {
       backgroundColor: AppColors.scaffoldBackground,
       endDrawer: widget.isAdmin
           ? AdminDashboardWidgets.buildDrawer(context)
-          : AdminKelolaAkunWidgets.buildDrawer(context, currentRoute: 'pembimbing'),
+          : AdminKelolaAkunWidgets.buildDrawer(
+              context,
+              currentRoute: 'pembimbing',
+            ),
       body: Column(
         children: [
           AppHeader(
             onBack: () {
-            if (widget.isAdmin) {
-              if (Navigator.canPop(context)) {
-                Navigator.pop(context);
+              if (widget.isAdmin) {
+                if (Navigator.canPop(context)) {
+                  Navigator.pop(context);
+                } else {
+                  Navigator.pushReplacement(
+                    context,
+                    PageRouteBuilder(
+                      pageBuilder: (context, anim1, anim2) =>
+                          const AdminDashboardPage(),
+                      transitionDuration: Duration.zero,
+                    ),
+                  );
+                }
               } else {
                 Navigator.pushReplacement(
                   context,
                   PageRouteBuilder(
-                    pageBuilder: (context, anim1, anim2) => const AdminDashboardPage(),
+                    pageBuilder: (context, anim1, anim2) =>
+                        const AdminKelolaAkunPage(),
                     transitionDuration: Duration.zero,
                   ),
                 );
               }
-            } else {
-              Navigator.pushReplacement(
-                context,
-                PageRouteBuilder(
-                  pageBuilder: (context, anim1, anim2) => const AdminKelolaAkunPage(),
-                  transitionDuration: Duration.zero,
-                ),
-              );
-            }
-          },
+            },
             judul: 'Pembimbing Lapangan',
             deskripsi: 'Pantau beban pembimbingan dan mahasiswa',
           ),
           Expanded(
             child: RefreshIndicator(
-        color: AppColors.adminCyan,
-        onRefresh: _muat,
-        child: SingleChildScrollView(
-        physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // 1. Panggil Search Bar dari File Widget
-            PembimbingWidgets.buildSearchBar(controller: _searchCtrl),
-            if (_memuat && _daftarPembimbing.isEmpty) AdminUi.memuat(),
-            if (_error != null && _daftarPembimbing.isEmpty) AdminUi.gagal(_error!, _muat),
-            const SizedBox(height: 14),
+              color: AppColors.adminCyan,
+              onRefresh: _muat,
+              child: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(
+                  parent: BouncingScrollPhysics(),
+                ),
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    PembimbingWidgets.buildSearchBar(controller: _searchCtrl),
+                    if (_memuat && _daftarPembimbing.isEmpty) AdminUi.memuat(),
+                    if (_error != null && _daftarPembimbing.isEmpty)
+                      AdminUi.gagal(_error!, _muat),
+                    const SizedBox(height: 14),
 
-            // 2. Panggil 3 Kartu Statistik Horisontal
-            PembimbingWidgets.buildStatCards(
-              totalPembimbing: _stat('total_pembimbing'),
-              totalMahasiswa: _stat('total_mahasiswa_dibimbing'),
-              pembimbingAktif: _stat('pembimbing_aktif'),
+                    PembimbingWidgets.buildStatCards(
+                      totalPembimbing: _stat('total_pembimbing'),
+                      totalMahasiswa: _stat('total_mahasiswa_dibimbing'),
+                      pembimbingAktif: _stat('pembimbing_aktif'),
+                    ),
+                    const SizedBox(height: 18),
+
+                    const Text(
+                      'Data Pembimbing & Mahasiswa',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.textDark,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+
+                    ..._filtered.asMap().entries.map((entry) {
+                      final index = entry.key;
+                      final item = entry.value;
+                      return PembimbingWidgets.buildMentorExpansionCard(
+                        mentor: item,
+                        onEdit: () => _bukaEditPembimbing(item, index),
+                      );
+                    }),
+
+                    const SizedBox(height: 16),
+                  ],
+                ),
+              ),
             ),
-            const SizedBox(height: 18),
-
-            // Judul Bagian Daftar
-            const Text(
-              'Data Pembimbing & Mahasiswa',
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textDark),
-            ),
-            const SizedBox(height: 10),
-
-            // 3 & 4. Panggil Card Pembimbing Bersarang (ExpansionTile)
-            ..._filtered.asMap().entries.map((entry) {
-              final index = entry.key;
-              final item = entry.value;
-              return PembimbingWidgets.buildMentorExpansionCard(
-                mentor: item,
-                onEdit: () => _bukaEditPembimbing(item, index),
-              );
-            }),
-
-            const SizedBox(height: 16),
-          ],
-        ),
-      ),
-      ),
           ),
         ],
       ),
-
     );
   }
 }

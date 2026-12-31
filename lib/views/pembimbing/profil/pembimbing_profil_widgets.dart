@@ -2,22 +2,9 @@ import 'package:flutter/material.dart';
 import '../../common/app_header_bar.dart';
 import '../../../constants/app_colors.dart';
 
-/// ============================================================================
-/// FILE: pembimbing_profil_widgets.dart
-/// DESKRIPSI:
-/// Kumpulan widget untuk menu "Profil & Pengaturan Akun" versi Mobile App
-/// (Berdasarkan Gambar 4).
-///
-/// PANDUAN UNTUK FRONT-END PEMULA:
-/// 1. Widget ini memisahkan tampilan header profil (avatar, badge divisi, statistik)
-///    dan form pengaturan (data diri & ubah kata sandi opsional).
-/// 2. Menggunakan tema warna konsisten PLN Indonesia Power.
-/// ============================================================================
+/// Widgets for the supervisor profile page: identity card and account settings form.
 
 class PembimbingProfilWidgets {
-  // ===========================================================================
-  // 1. APP BAR / HEADER (LOGO PLN, BADGE PROFIL, DRAWER)
-  // ===========================================================================
   static Widget buildHeader({
     required BuildContext context,
     required GlobalKey<ScaffoldState> scaffoldKey,
@@ -29,9 +16,7 @@ class PembimbingProfilWidgets {
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
       decoration: const BoxDecoration(
         color: Colors.white,
-        border: Border(
-          bottom: BorderSide(color: Color(0xFFE2E8F0), width: 1),
-        ),
+        border: Border(bottom: BorderSide(color: Color(0xFFE2E8F0), width: 1)),
       ),
       child: SafeArea(
         bottom: false,
@@ -41,7 +26,6 @@ class PembimbingProfilWidgets {
             AppHeaderBar(onBack: onBack),
             const SizedBox(height: 14),
 
-            // Judul & Subtitle Sesuai Gambar 4
             const Text(
               'Profil & Pengaturan Akun',
               style: TextStyle(
@@ -66,9 +50,6 @@ class PembimbingProfilWidgets {
     );
   }
 
-  // ===========================================================================
-  // 2. KARTU IDENTITAS PROFIL PEMBIMBING (SESUAI KARTU KIRI GAMBAR 4)
-  // ===========================================================================
   static Widget buildIdentitasCard({
     required String nama,
     required String email,
@@ -94,7 +75,6 @@ class PembimbingProfilWidgets {
       ),
       child: Column(
         children: [
-          // Avatar Besar dengan Inisial 'K'
           CircleAvatar(
             radius: 36,
             backgroundColor: const Color(0xFFE0F7FA),
@@ -109,7 +89,6 @@ class PembimbingProfilWidgets {
           ),
           const SizedBox(height: 12),
 
-          // Nama Lengkap
           Text(
             nama,
             style: const TextStyle(
@@ -120,25 +99,22 @@ class PembimbingProfilWidgets {
           ),
           const SizedBox(height: 3),
 
-          // Email
           Text(
             email,
-            style: const TextStyle(
-              fontSize: 12.5,
-              color: Color(0xFF64748B),
-            ),
+            style: const TextStyle(fontSize: 12.5, color: Color(0xFF64748B)),
           ),
           const SizedBox(height: 10),
 
-          // Badges: Role & Divisi
           Wrap(
             alignment: WrapAlignment.center,
             spacing: 8,
             runSpacing: 6,
             children: [
-              // Badge Role: Pembimbing (Amber)
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: const Color(0xFFFEF3C7),
                   borderRadius: BorderRadius.circular(20),
@@ -146,7 +122,11 @@ class PembimbingProfilWidgets {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.person_rounded, size: 14, color: Color(0xFFD97706)),
+                    const Icon(
+                      Icons.person_rounded,
+                      size: 14,
+                      color: Color(0xFFD97706),
+                    ),
                     const SizedBox(width: 4),
                     Text(
                       role,
@@ -160,9 +140,11 @@ class PembimbingProfilWidgets {
                 ),
               ),
 
-              // Badge Divisi: Sistem Informasi (Cyan Light)
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: const Color(0xFFE0F7FA),
                   borderRadius: BorderRadius.circular(20),
@@ -171,7 +153,11 @@ class PembimbingProfilWidgets {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.business_rounded, size: 14, color: AppColors.adminCyan),
+                    const Icon(
+                      Icons.business_rounded,
+                      size: 14,
+                      color: AppColors.adminCyan,
+                    ),
                     const SizedBox(width: 4),
                     Text(
                       'Divisi: $divisi',
@@ -191,11 +177,9 @@ class PembimbingProfilWidgets {
           const Divider(height: 1, color: Color(0xFFF1F5F9)),
           const SizedBox(height: 14),
 
-          // Statistik Bawah: Jumlah Bimbingan & Status Akun Aktif
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              // Stat 1: Bimbingan
               Column(
                 children: [
                   Text(
@@ -220,7 +204,6 @@ class PembimbingProfilWidgets {
               ),
               Container(width: 1, height: 32, color: const Color(0xFFE2E8F0)),
 
-              // Stat 2: Akun Aktif
               Column(
                 children: [
                   const Icon(
@@ -247,9 +230,6 @@ class PembimbingProfilWidgets {
     );
   }
 
-  // ===========================================================================
-  // 3. KARTU FORM PENGATURAN DATA AKUN & SANDI (SESUAI KARTU KANAN GAMBAR 4)
-  // ===========================================================================
   static Widget buildFormCard({
     required TextEditingController namaCtrl,
     required TextEditingController usernameCtrl,
@@ -278,7 +258,6 @@ class PembimbingProfilWidgets {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Subheader: Perbarui Data Akun & Sandi (Gambar 4)
           Row(
             children: [
               Container(
@@ -287,7 +266,11 @@ class PembimbingProfilWidgets {
                   color: const Color(0xFFE0F7FA),
                   borderRadius: BorderRadius.circular(6),
                 ),
-                child: const Icon(Icons.manage_accounts_rounded, color: AppColors.adminCyan, size: 18),
+                child: const Icon(
+                  Icons.manage_accounts_rounded,
+                  color: AppColors.adminCyan,
+                  size: 18,
+                ),
               ),
               const SizedBox(width: 8),
               const Expanded(
@@ -304,13 +287,11 @@ class PembimbingProfilWidgets {
           ),
           const SizedBox(height: 14),
 
-          // 1. Nama Lengkap *
           _buildFieldLabel('Nama Lengkap', isRequired: true),
           const SizedBox(height: 4),
           _buildTextField(controller: namaCtrl, hintText: 'Nama lengkap'),
           const SizedBox(height: 12),
 
-          // 2. Username / ID Karyawan (Read-Only)
           _buildFieldLabel('Username / ID Karyawan', isRequired: false),
           const SizedBox(height: 4),
           _buildTextField(
@@ -326,7 +307,6 @@ class PembimbingProfilWidgets {
           ),
           const SizedBox(height: 12),
 
-          // 3. Email Perusahaan / Pribadi *
           _buildFieldLabel('Email Perusahaan / Pribadi', isRequired: true),
           const SizedBox(height: 4),
           _buildTextField(
@@ -336,7 +316,6 @@ class PembimbingProfilWidgets {
           ),
           const SizedBox(height: 12),
 
-          // 4. Nomor Telepon / WhatsApp
           _buildFieldLabel('Nomor Telepon / WhatsApp', isRequired: false),
           const SizedBox(height: 4),
           _buildTextField(
@@ -346,7 +325,6 @@ class PembimbingProfilWidgets {
           ),
           const SizedBox(height: 20),
 
-          // Section 2: Ganti Password Akun (Opsional) - Gambar 4
           Row(
             children: [
               Container(
@@ -355,7 +333,11 @@ class PembimbingProfilWidgets {
                   color: const Color(0xFFE0F7FA),
                   borderRadius: BorderRadius.circular(6),
                 ),
-                child: const Icon(Icons.lock_outline_rounded, color: AppColors.adminCyan, size: 18),
+                child: const Icon(
+                  Icons.lock_outline_rounded,
+                  color: AppColors.adminCyan,
+                  size: 18,
+                ),
               ),
               const SizedBox(width: 8),
               const Expanded(
@@ -372,8 +354,10 @@ class PembimbingProfilWidgets {
           ),
           const SizedBox(height: 12),
 
-          // Password Saat Ini
-          _buildFieldLabel('Password Saat Ini (Wajib diisi jika ingin mengganti sandi baru)', isRequired: false),
+          _buildFieldLabel(
+            'Password Saat Ini (Wajib diisi jika ingin mengganti sandi baru)',
+            isRequired: false,
+          ),
           const SizedBox(height: 4),
           _buildTextField(
             controller: passwordLamaCtrl,
@@ -382,7 +366,6 @@ class PembimbingProfilWidgets {
           ),
           const SizedBox(height: 12),
 
-          // Password Baru
           _buildFieldLabel('Password Baru', isRequired: false),
           const SizedBox(height: 4),
           _buildTextField(
@@ -392,7 +375,6 @@ class PembimbingProfilWidgets {
           ),
           const SizedBox(height: 12),
 
-          // Konfirmasi Password Baru
           _buildFieldLabel('Konfirmasi Password Baru', isRequired: false),
           const SizedBox(height: 4),
           _buildTextField(
@@ -402,7 +384,6 @@ class PembimbingProfilWidgets {
           ),
           const SizedBox(height: 20),
 
-          // Tombol Simpan Perubahan (Gambar 4)
           SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
@@ -417,7 +398,9 @@ class PembimbingProfilWidgets {
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 elevation: 0,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
               ),
             ),
           ),
@@ -432,12 +415,19 @@ class PembimbingProfilWidgets {
         children: [
           TextSpan(
             text: label,
-            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF334155)),
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: Color(0xFF334155),
+            ),
           ),
           if (isRequired)
             const TextSpan(
               text: ' *',
-              style: TextStyle(color: Color(0xFFEF4444), fontWeight: FontWeight.bold),
+              style: TextStyle(
+                color: Color(0xFFEF4444),
+                fontWeight: FontWeight.bold,
+              ),
             ),
         ],
       ),
@@ -463,7 +453,10 @@ class PembimbingProfilWidgets {
         hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 12.5),
         filled: true,
         fillColor: fillColor ?? Colors.white,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 10,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
           borderSide: const BorderSide(color: Color(0xFFCBD5E1)),

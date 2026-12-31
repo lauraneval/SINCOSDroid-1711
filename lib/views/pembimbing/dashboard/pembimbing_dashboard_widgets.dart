@@ -8,12 +8,9 @@ import '../logbook/pembimbing_logbook_page.dart';
 import '../presensi/pembimbing_presensi_page.dart';
 import '../penilaian/pembimbing_penilaian_page.dart';
 import '../profil/pembimbing_profil_page.dart';
-/// Class ini berisi kumpulan widget UI untuk halaman Dashboard Pembimbing.
-/// Dibuat terpisah agar kodenya modular, rapi, dan sangat mudah dipelajari oleh pemula.
+
+/// UI building blocks for the supervisor dashboard.
 class PembimbingDashboardWidgets {
-  // =========================================================================
-  // 1. TOP BAR / APP BAR DENGAN LOGO PLN & PROFIL KANG CIHUY (SESUAI GAMBAR 1)
-  // =========================================================================
   static Widget buildHeader({
     required BuildContext context,
     required GlobalKey<ScaffoldState> scaffoldKey,
@@ -25,20 +22,16 @@ class PembimbingDashboardWidgets {
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
       decoration: const BoxDecoration(
         color: Colors.white,
-        border: Border(
-          bottom: BorderSide(color: Color(0xFFE2E8F0), width: 1),
-        ),
+        border: Border(bottom: BorderSide(color: Color(0xFFE2E8F0), width: 1)),
       ),
       child: SafeArea(
         bottom: false,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Baris Atas: Logo PLN di kiri, Profil Pembimbing & Hamburger di kanan
             const AppHeaderBar(),
             const SizedBox(height: 12),
 
-            // Judul & Subtitle Dashboard Pembimbing Lapangan (Gambar 1)
             const Text(
               'Dashboard Pembimbing Lapangan',
               style: TextStyle(
@@ -63,9 +56,6 @@ class PembimbingDashboardWidgets {
     );
   }
 
-  // =========================================================================
-  // 2. SIDEBAR DRAWER MENU PEMBIMBING (PERSIS SEPERTI SIDEBAR GAMBAR 1 & 2)
-  // =========================================================================
   static Widget buildDrawer({
     required BuildContext context,
     required String activeRoute,
@@ -76,13 +66,10 @@ class PembimbingDashboardWidgets {
       child: SafeArea(
         child: Column(
           children: [
-            // Header Drawer: Logo PLN & Info Akun Pembimbing
             Container(
               padding: const EdgeInsets.all(16),
               decoration: const BoxDecoration(
-                border: Border(
-                  bottom: BorderSide(color: Color(0xFFE2E8F0)),
-                ),
+                border: Border(bottom: BorderSide(color: Color(0xFFE2E8F0))),
               ),
               child: Row(
                 children: [
@@ -100,12 +87,13 @@ class PembimbingDashboardWidgets {
               ),
             ),
 
-            // Daftar Menu Sidebar (Bisa di-scroll)
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
                 children: [
-                  // Label Bagian: MENU UTAMA
                   _buildSectionHeader('Menu Utama'),
                   _buildDrawerItem(
                     context: context,
@@ -143,7 +131,6 @@ class PembimbingDashboardWidgets {
                   ),
 
                   const SizedBox(height: 12),
-                  // Label Bagian: MONITORING & VALIDASI
                   _buildSectionHeader('Monitoring & Validasi'),
                   _buildDrawerItem(
                     context: context,
@@ -232,7 +219,6 @@ class PembimbingDashboardWidgets {
                   ),
 
                   const SizedBox(height: 12),
-                  // Label Bagian: AKUN & PROFIL
                   _buildSectionHeader('Akun & Profil'),
                   _buildDrawerItem(
                     context: context,
@@ -255,13 +241,10 @@ class PembimbingDashboardWidgets {
               ),
             ),
 
-            // Tombol Logout di Bawah Sidebar (Gambar 1 & 2)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: const BoxDecoration(
-                border: Border(
-                  top: BorderSide(color: Color(0xFFE2E8F0)),
-                ),
+                border: Border(top: BorderSide(color: Color(0xFFE2E8F0))),
               ),
               child: Column(
                 children: [
@@ -269,10 +252,17 @@ class PembimbingDashboardWidgets {
                     onTap: onLogout,
                     borderRadius: BorderRadius.circular(8),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 8,
+                        horizontal: 8,
+                      ),
                       child: Row(
                         children: const [
-                          Icon(Icons.logout_rounded, color: Colors.redAccent, size: 20),
+                          Icon(
+                            Icons.logout_rounded,
+                            color: Colors.redAccent,
+                            size: 20,
+                          ),
                           SizedBox(width: 12),
                           Text(
                             'Keluar',
@@ -289,10 +279,7 @@ class PembimbingDashboardWidgets {
                   const SizedBox(height: 8),
                   const Text(
                     '© 2026 PT PLN Indonesia Power UBP Jawa Tengah 2 Adipala.',
-                    style: TextStyle(
-                      fontSize: 9.5,
-                      color: Color(0xFF94A3B8),
-                    ),
+                    style: TextStyle(fontSize: 9.5, color: Color(0xFF94A3B8)),
                     textAlign: TextAlign.center,
                   ),
                 ],
@@ -304,7 +291,6 @@ class PembimbingDashboardWidgets {
     );
   }
 
-  // Label Header Seksi pada Sidebar
   static Widget _buildSectionHeader(String title) {
     return Padding(
       padding: const EdgeInsets.only(left: 12, top: 10, bottom: 6),
@@ -320,7 +306,6 @@ class PembimbingDashboardWidgets {
     );
   }
 
-  // Item Navigasi pada Sidebar Drawer
   static Widget _buildDrawerItem({
     required BuildContext context,
     required IconData icon,
@@ -364,9 +349,6 @@ class PembimbingDashboardWidgets {
     );
   }
 
-  // =========================================================================
-  // 3. EMPAT KARTU STATISTIK RINGKASAN (SESUAI GAMBAR 1)
-  // =========================================================================
   static Widget buildStatCards({
     int mahasiswaCount = 1,
     int logbookPending = 0,
@@ -377,7 +359,6 @@ class PembimbingDashboardWidgets {
       children: [
         Row(
           children: [
-            // Kartu 1: Mahasiswa Bimbingan
             Expanded(
               child: _buildSingleStatCard(
                 title: 'Mahasiswa Bimbingan',
@@ -388,7 +369,6 @@ class PembimbingDashboardWidgets {
               ),
             ),
             const SizedBox(width: 12),
-            // Kartu 2: Logbook Pending
             Expanded(
               child: _buildSingleStatCard(
                 title: 'Logbook Pending',
@@ -403,7 +383,6 @@ class PembimbingDashboardWidgets {
         const SizedBox(height: 12),
         Row(
           children: [
-            // Kartu 3: Koreksi Absensi
             Expanded(
               child: _buildSingleStatCard(
                 title: 'Koreksi Absensi',
@@ -414,7 +393,6 @@ class PembimbingDashboardWidgets {
               ),
             ),
             const SizedBox(width: 12),
-            // Kartu 4: Pengajuan Cuti
             Expanded(
               child: _buildSingleStatCard(
                 title: 'Ketidakhadiran',
@@ -430,7 +408,6 @@ class PembimbingDashboardWidgets {
     );
   }
 
-  // Helper Pembuat Satuan Kartu Statistik
   static Widget _buildSingleStatCard({
     required String title,
     required String value,
@@ -496,9 +473,6 @@ class PembimbingDashboardWidgets {
     );
   }
 
-  // =========================================================================
-  // 4. KARTU SEKSI MAHASISWA BIMBINGAN AKTIF (SESUAI GAMBAR 1)
-  // =========================================================================
   static Widget buildMahasiswaBimbinganAktifCard({
     required BuildContext context,
     required VoidCallback onLihatSemua,
@@ -520,7 +494,6 @@ class PembimbingDashboardWidgets {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header Kartu: Icon Mahasiswa, Judul, Subtitle, dan Tombol "Lihat Semua ->"
           Padding(
             padding: const EdgeInsets.all(14),
             child: Row(
@@ -564,14 +537,16 @@ class PembimbingDashboardWidgets {
                   ),
                 ),
                 const SizedBox(width: 6),
-                // Tombol "Lihat Semua ->" (Gambar 1)
                 ElevatedButton(
                   onPressed: onLihatSemua,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF00A2B9),
                     foregroundColor: Colors.white,
                     elevation: 0,
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 8,
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
                     ),
@@ -595,7 +570,6 @@ class PembimbingDashboardWidgets {
 
           const Divider(height: 1, color: Color(0xFFF1F5F9)),
 
-          // Konten: Tampilkan Daftar Mahasiswa Aktif atau Empty State (Gambar 1)
           if (mahasiswaList.isEmpty)
             _buildEmptyState()
           else
@@ -603,7 +577,8 @@ class PembimbingDashboardWidgets {
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: mahasiswaList.length,
-              separatorBuilder: (context, index) => const Divider(height: 1, color: Color(0xFFF1F5F9)),
+              separatorBuilder: (context, index) =>
+                  const Divider(height: 1, color: Color(0xFFF1F5F9)),
               itemBuilder: (context, index) {
                 final mhs = mahasiswaList[index];
                 return Padding(
@@ -647,7 +622,10 @@ class PembimbingDashboardWidgets {
                             ),
                             const SizedBox(height: 4),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
                               decoration: BoxDecoration(
                                 color: const Color(0xFFE0F2FE),
                                 borderRadius: BorderRadius.circular(4),
@@ -665,7 +643,10 @@ class PembimbingDashboardWidgets {
                         ),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.chevron_right, color: Color(0xFF94A3B8)),
+                        icon: const Icon(
+                          Icons.chevron_right,
+                          color: Color(0xFF94A3B8),
+                        ),
                         onPressed: onLihatSemua,
                       ),
                     ],
@@ -678,25 +659,17 @@ class PembimbingDashboardWidgets {
     );
   }
 
-  // Tampilan Kosong Ketika Belum Ada Mahasiswa (Sesuai Gambar 1)
   static Widget _buildEmptyState() {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 20),
       child: Center(
         child: Column(
           children: const [
-            Icon(
-              Icons.person_off_outlined,
-              size: 44,
-              color: Color(0xFFCBD5E1),
-            ),
+            Icon(Icons.person_off_outlined, size: 44, color: Color(0xFFCBD5E1)),
             SizedBox(height: 10),
             Text(
               'Belum ada mahasiswa bimbingan yang terploting untuk Anda.',
-              style: TextStyle(
-                fontSize: 12,
-                color: Color(0xFF94A3B8),
-              ),
+              style: TextStyle(fontSize: 12, color: Color(0xFF94A3B8)),
               textAlign: TextAlign.center,
             ),
           ],
@@ -705,9 +678,6 @@ class PembimbingDashboardWidgets {
     );
   }
 
-  // =========================================================================
-  // 5. DIALOG MODAL HELPER
-  // =========================================================================
   static void showFiturDialog(BuildContext context, String title, String desc) {
     showDialog(
       context: context,
@@ -740,26 +710,47 @@ class PembimbingDashboardWidgets {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        title: const Text('Profil Pembimbing Lapangan', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+        title: const Text(
+          'Profil Pembimbing Lapangan',
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: const [
-            Text('Nama: Kang Cihuy, S.T.', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
+            Text(
+              'Nama: Kang Cihuy, S.T.',
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+            ),
             SizedBox(height: 4),
-            Text('Email: pembimbing@pltu.com', style: TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+            Text(
+              'Email: pembimbing@pltu.com',
+              style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+            ),
             SizedBox(height: 4),
-            Text('NIP: PLN-99201', style: TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+            Text(
+              'NIP: PLN-99201',
+              style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+            ),
             SizedBox(height: 4),
-            Text('Divisi: Sistem Informasi', style: TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+            Text(
+              'Divisi: Sistem Informasi',
+              style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+            ),
             SizedBox(height: 4),
-            Text('Unit: PT PLN IP UBP Jateng 2 Adipala', style: TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+            Text(
+              'Unit: PT PLN IP UBP Jateng 2 Adipala',
+              style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+            ),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Tutup', style: TextStyle(color: Color(0xFF00A2B9))),
+            child: const Text(
+              'Tutup',
+              style: TextStyle(color: Color(0xFF00A2B9)),
+            ),
           ),
         ],
       ),

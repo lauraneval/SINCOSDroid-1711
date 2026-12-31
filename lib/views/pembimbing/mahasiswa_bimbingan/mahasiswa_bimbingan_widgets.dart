@@ -1,12 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../common/app_header_bar.dart';
 
-/// Class ini berisi widget-widget modular untuk halaman Mahasiswa Bimbingan (Sesuai Gambar 2).
-/// Sangat mudah dipelajari oleh pemula dengan pemisahan komponen yang bersih.
+/// Widgets for the supervised students page.
 class MahasiswaBimbinganWidgets {
-  // =========================================================================
-  // 1. TOP BAR / APP BAR DENGAN LOGO PLN & PROFIL PEMBIMBING (GAMBAR 2)
-  // =========================================================================
   static Widget buildHeader({
     required BuildContext context,
     required GlobalKey<ScaffoldState> scaffoldKey,
@@ -18,20 +14,16 @@ class MahasiswaBimbinganWidgets {
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
       decoration: const BoxDecoration(
         color: Colors.white,
-        border: Border(
-          bottom: BorderSide(color: Color(0xFFE2E8F0), width: 1),
-        ),
+        border: Border(bottom: BorderSide(color: Color(0xFFE2E8F0), width: 1)),
       ),
       child: SafeArea(
         bottom: false,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Baris Atas: Tombol Back, Logo PLN, Profil, dan Hamburger Menu
             AppHeaderBar(onBack: onBack),
             const SizedBox(height: 12),
 
-            // Judul & Subtitle Sesuai Gambar 2
             const Text(
               'Daftar Peserta Magang yang Dibimbing',
               style: TextStyle(
@@ -56,9 +48,6 @@ class MahasiswaBimbinganWidgets {
     );
   }
 
-  // =========================================================================
-  // 2. KARTU HEADER & FILTER: "DATABASE MAHASISWA BIMBINGAN" (GAMBAR 2)
-  // =========================================================================
   static Widget buildFilterCard({
     required TextEditingController searchController,
     required String selectedStatus,
@@ -83,7 +72,6 @@ class MahasiswaBimbinganWidgets {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header Seksi: Icon Group & Judul
           Row(
             children: [
               Container(
@@ -129,7 +117,6 @@ class MahasiswaBimbinganWidgets {
           const Divider(height: 1, color: Color(0xFFF1F5F9)),
           const SizedBox(height: 16),
 
-          // Label: Pencarian
           const Text(
             'Pencarian',
             style: TextStyle(
@@ -139,17 +126,26 @@ class MahasiswaBimbinganWidgets {
             ),
           ),
           const SizedBox(height: 6),
-          // TextField Pencarian Nama atau NIM (Gambar 2)
           TextField(
             controller: searchController,
             style: const TextStyle(fontSize: 13, color: Color(0xFF1E293B)),
             decoration: InputDecoration(
               hintText: 'Cari nama mahasiswa atau NIM...',
-              hintStyle: const TextStyle(fontSize: 12.5, color: Color(0xFF94A3B8)),
-              prefixIcon: const Icon(Icons.search, color: Color(0xFF94A3B8), size: 20),
+              hintStyle: const TextStyle(
+                fontSize: 12.5,
+                color: Color(0xFF94A3B8),
+              ),
+              prefixIcon: const Icon(
+                Icons.search,
+                color: Color(0xFF94A3B8),
+                size: 20,
+              ),
               filled: true,
               fillColor: const Color(0xFFF8FAFC),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 12,
+              ),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
                 borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
@@ -160,18 +156,19 @@ class MahasiswaBimbinganWidgets {
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(color: Color(0xFF00A2B9), width: 1.5),
+                borderSide: const BorderSide(
+                  color: Color(0xFF00A2B9),
+                  width: 1.5,
+                ),
               ),
             ),
           ),
 
           const SizedBox(height: 14),
 
-          // Baris Dropdown Status Magang & Tombol Filter (Gambar 2)
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              // Dropdown Status Magang
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -197,8 +194,15 @@ class MahasiswaBimbinganWidgets {
                         child: DropdownButton<String>(
                           value: selectedStatus,
                           isExpanded: true,
-                          icon: const Icon(Icons.keyboard_arrow_down, color: Color(0xFF64748B), size: 20),
-                          style: const TextStyle(fontSize: 12.5, color: Color(0xFF1E293B)),
+                          icon: const Icon(
+                            Icons.keyboard_arrow_down,
+                            color: Color(0xFF64748B),
+                            size: 20,
+                          ),
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            color: Color(0xFF1E293B),
+                          ),
                           items: statusList.map((String status) {
                             return DropdownMenuItem<String>(
                               value: status,
@@ -214,7 +218,6 @@ class MahasiswaBimbinganWidgets {
               ),
               const SizedBox(width: 10),
 
-              // Tombol "Filter" Berwarna Cyan (Gambar 2)
               SizedBox(
                 height: 44,
                 child: ElevatedButton.icon(
@@ -229,7 +232,10 @@ class MahasiswaBimbinganWidgets {
                       borderRadius: BorderRadius.circular(10),
                     ),
                     padding: const EdgeInsets.symmetric(horizontal: 16),
-                    textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+                    textStyle: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               ),
@@ -240,9 +246,6 @@ class MahasiswaBimbinganWidgets {
     );
   }
 
-  // =========================================================================
-  // 3. KARTU MAHASISWA BIMBINGAN LENGKAP (PERSIS KOLOM-KOLOM GAMBAR 2)
-  // =========================================================================
   static Widget buildStudentCard({
     required BuildContext context,
     required Map<String, dynamic> student,
@@ -279,7 +282,6 @@ class MahasiswaBimbinganWidgets {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // 1. PESERTA MAHASISWA & STATUS (Header Kartu)
           Container(
             padding: const EdgeInsets.all(14),
             decoration: const BoxDecoration(
@@ -326,9 +328,11 @@ class MahasiswaBimbinganWidgets {
                     ],
                   ),
                 ),
-                // Badge Status Magang Hijau (Gambar 2: "Sedang Magang")
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFFDCFCE7),
                     borderRadius: BorderRadius.circular(20),
@@ -347,13 +351,11 @@ class MahasiswaBimbinganWidgets {
             ),
           ),
 
-          // 2. KONTEN DETAIL: INSTITUSI, PENEMPATAN, KONTAK, PERIODE
           Padding(
             padding: const EdgeInsets.all(14),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // INSTITUSI & PENEMPATAN (Gambar 2)
                 _buildInfoRow(
                   label: 'INSTITUSI & PENEMPATAN',
                   child: Column(
@@ -376,9 +378,11 @@ class MahasiswaBimbinganWidgets {
                         ),
                       ),
                       const SizedBox(height: 6),
-                      // Badge Divisi Penempatan
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
                         decoration: BoxDecoration(
                           color: const Color(0xFFE0F2FE),
                           borderRadius: BorderRadius.circular(6),
@@ -399,45 +403,59 @@ class MahasiswaBimbinganWidgets {
                 const Divider(height: 1, color: Color(0xFFF1F5F9)),
                 const SizedBox(height: 12),
 
-                // KONTAK & DARURAT (Gambar 2)
                 _buildInfoRow(
                   label: 'KONTAK & DARURAT',
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Telepon
                       Row(
                         children: [
-                          const Icon(Icons.phone_outlined, size: 14, color: Color(0xFF00A2B9)),
+                          const Icon(
+                            Icons.phone_outlined,
+                            size: 14,
+                            color: Color(0xFF00A2B9),
+                          ),
                           const SizedBox(width: 6),
                           Expanded(
                             child: Text(
                               telepon,
-                              style: const TextStyle(fontSize: 12, color: Color(0xFF1E293B)),
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: Color(0xFF1E293B),
+                              ),
                             ),
                           ),
                         ],
                       ),
                       const SizedBox(height: 4),
-                      // Email
                       Row(
                         children: [
-                          const Icon(Icons.email_outlined, size: 14, color: Color(0xFF00A2B9)),
+                          const Icon(
+                            Icons.email_outlined,
+                            size: 14,
+                            color: Color(0xFF00A2B9),
+                          ),
                           const SizedBox(width: 6),
                           Expanded(
                             child: Text(
                               email,
-                              style: const TextStyle(fontSize: 12, color: Color(0xFF1E293B)),
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: Color(0xFF1E293B),
+                              ),
                             ),
                           ),
                         ],
                       ),
                       const SizedBox(height: 6),
-                      // Kontak Wali / Darurat (Warna Merah Sesuai Gambar 2)
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Icon(Icons.medical_services_outlined, size: 14, color: Color(0xFFDC2626)),
+                          const Icon(
+                            Icons.medical_services_outlined,
+                            size: 14,
+                            color: Color(0xFFDC2626),
+                          ),
                           const SizedBox(width: 6),
                           Expanded(
                             child: Text(
@@ -458,12 +476,15 @@ class MahasiswaBimbinganWidgets {
                 const Divider(height: 1, color: Color(0xFFF1F5F9)),
                 const SizedBox(height: 12),
 
-                // PERIODE MAGANG (Gambar 2)
                 _buildInfoRow(
                   label: 'PERIODE MAGANG',
                   child: Row(
                     children: [
-                      const Icon(Icons.calendar_today_outlined, size: 14, color: Color(0xFF64748B)),
+                      const Icon(
+                        Icons.calendar_today_outlined,
+                        size: 14,
+                        color: Color(0xFF64748B),
+                      ),
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
@@ -482,7 +503,6 @@ class MahasiswaBimbinganWidgets {
             ),
           ),
 
-          // 3. TINDAKAN (4 TOMBOL AKSI SESUAI GAMBAR 2)
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: const BoxDecoration(
@@ -503,7 +523,6 @@ class MahasiswaBimbinganWidgets {
                 ),
                 const Spacer(),
 
-                // Tombol 1: Detail Mahasiswa (Icon ID Card / Badge)
                 _buildActionButton(
                   icon: Icons.badge_outlined,
                   tooltip: 'Detail Mahasiswa',
@@ -511,7 +530,6 @@ class MahasiswaBimbinganWidgets {
                 ),
                 const SizedBox(width: 8),
 
-                // Tombol 2: Presensi & Lokasi (Icon Pin Maps)
                 _buildActionButton(
                   icon: Icons.location_on_outlined,
                   tooltip: 'Presensi Mahasiswa',
@@ -519,7 +537,6 @@ class MahasiswaBimbinganWidgets {
                 ),
                 const SizedBox(width: 8),
 
-                // Tombol 3: Logbook PKL (Icon Buku Terbuka)
                 _buildActionButton(
                   icon: Icons.menu_book_outlined,
                   tooltip: 'Logbook Harian',
@@ -527,7 +544,6 @@ class MahasiswaBimbinganWidgets {
                 ),
                 const SizedBox(width: 8),
 
-                // Tombol 4: Penilaian Magang (Icon Bintang)
                 _buildActionButton(
                   icon: Icons.star_outline_rounded,
                   tooltip: 'Evaluasi & Nilai',
@@ -541,7 +557,6 @@ class MahasiswaBimbinganWidgets {
     );
   }
 
-  // Helper Label Seksi Kolom Tabel
   static Widget _buildInfoRow({required String label, required Widget child}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -561,7 +576,6 @@ class MahasiswaBimbinganWidgets {
     );
   }
 
-  // Helper Pembuat Tombol Aksi Kotak Sesuai Gambar 2
   static Widget _buildActionButton({
     required IconData icon,
     required String tooltip,
@@ -586,9 +600,6 @@ class MahasiswaBimbinganWidgets {
     );
   }
 
-  // =========================================================================
-  // 4. BOTTOM SHEET DETAIL MAHASISWA (AKSI 1)
-  // =========================================================================
   static void showDetailMahasiswaBottomSheet(
     BuildContext context,
     Map<String, dynamic> student,
@@ -645,24 +656,37 @@ class MahasiswaBimbinganWidgets {
                       children: [
                         Text(
                           student['nama'] ?? '-',
-                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                         Text(
                           'NIM: ${student['nim'] ?? '-'}',
-                          style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Color(0xFF64748B),
+                          ),
                         ),
                       ],
                     ),
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: const Color(0xFFDCFCE7),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
                       student['status'] ?? 'Sedang Magang',
-                      style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF15803D)),
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF15803D),
+                      ),
                     ),
                   ),
                 ],
@@ -683,10 +707,15 @@ class MahasiswaBimbinganWidgets {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF00A2B9),
                     foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
                     padding: const EdgeInsets.symmetric(vertical: 12),
                   ),
-                  child: const Text('Tutup', style: TextStyle(fontWeight: FontWeight.bold)),
+                  child: const Text(
+                    'Tutup',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
                 ),
               ),
             ],
@@ -696,9 +725,6 @@ class MahasiswaBimbinganWidgets {
     );
   }
 
-  // =========================================================================
-  // 5. BOTTOM SHEET PRESENSI (AKSI 2)
-  // =========================================================================
   static void showPresensiBottomSheet(
     BuildContext context,
     Map<String, dynamic> student,
@@ -722,7 +748,10 @@ class MahasiswaBimbinganWidgets {
                   Expanded(
                     child: Text(
                       'Riwayat Presensi Mahasiswa',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ],
@@ -746,10 +775,23 @@ class MahasiswaBimbinganWidgets {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: const [
                         Flexible(
-                          child: Text('Hari Ini (08:00 WIB)', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                          child: Text(
+                            'Hari Ini (08:00 WIB)',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                         ),
                         SizedBox(width: 8),
-                        Text('Hadir (Tepat Waktu)', style: TextStyle(fontSize: 11, color: Colors.green, fontWeight: FontWeight.bold)),
+                        Text(
+                          'Hadir (Tepat Waktu)',
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: Colors.green,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                       ],
                     ),
                     SizedBox(height: 4),
@@ -768,7 +810,9 @@ class MahasiswaBimbinganWidgets {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF00A2B9),
                     foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
                   ),
                   child: const Text('Tutup'),
                 ),
@@ -780,9 +824,6 @@ class MahasiswaBimbinganWidgets {
     );
   }
 
-  // =========================================================================
-  // 6. BOTTOM SHEET LOGBOOK PKL (AKSI 3)
-  // =========================================================================
   static void showLogbookBottomSheet(
     BuildContext context,
     Map<String, dynamic> student,
@@ -806,7 +847,10 @@ class MahasiswaBimbinganWidgets {
                   Expanded(
                     child: Text(
                       'Logbook Harian Mahasiswa',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ],
@@ -827,14 +871,27 @@ class MahasiswaBimbinganWidgets {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: const [
-                    Text('Aktivitas Terakhir:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                    Text(
+                      'Aktivitas Terakhir:',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                     SizedBox(height: 4),
                     Text(
                       'Mempelajari arsitektur jaringan lokal dan pemeliharaan server data PLTU.',
                       style: TextStyle(fontSize: 12, color: Color(0xFF334155)),
                     ),
                     SizedBox(height: 8),
-                    Text('Status: Disetujui Pembimbing', style: TextStyle(fontSize: 11, color: Colors.green, fontWeight: FontWeight.bold)),
+                    Text(
+                      'Status: Disetujui Pembimbing',
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: Colors.green,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -846,7 +903,9 @@ class MahasiswaBimbinganWidgets {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF00A2B9),
                     foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
                   ),
                   child: const Text('Tutup'),
                 ),
@@ -858,9 +917,6 @@ class MahasiswaBimbinganWidgets {
     );
   }
 
-  // =========================================================================
-  // 7. BOTTOM SHEET PENILAIAN MAGANG (AKSI 4)
-  // =========================================================================
   static void showPenilaianBottomSheet(
     BuildContext context,
     Map<String, dynamic> student,
@@ -890,7 +946,10 @@ class MahasiswaBimbinganWidgets {
                   Expanded(
                     child: Text(
                       'Evaluasi & Nilai Mahasiswa',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ],
@@ -901,11 +960,20 @@ class MahasiswaBimbinganWidgets {
                 style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
               ),
               const SizedBox(height: 16),
-              const Text('Disiplin & Kehadiran: 90 / 100', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+              const Text(
+                'Disiplin & Kehadiran: 90 / 100',
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+              ),
               const SizedBox(height: 6),
-              const Text('Kualitas Pekerjaan: 88 / 100', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+              const Text(
+                'Kualitas Pekerjaan: 88 / 100',
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+              ),
               const SizedBox(height: 6),
-              const Text('Inisiatif & Kerjasama: 92 / 100', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+              const Text(
+                'Inisiatif & Kerjasama: 92 / 100',
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+              ),
               const SizedBox(height: 20),
               SizedBox(
                 width: double.infinity,
@@ -922,7 +990,9 @@ class MahasiswaBimbinganWidgets {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF00A2B9),
                     foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
                   ),
                   child: const Text('Simpan Nilai'),
                 ),
@@ -934,7 +1004,6 @@ class MahasiswaBimbinganWidgets {
     );
   }
 
-  // Helper Baris Detail
   static Widget _buildDetailItem(String title, String value) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8.0),
@@ -948,11 +1017,18 @@ class MahasiswaBimbinganWidgets {
               style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
             ),
           ),
-          const Text(': ', style: TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+          const Text(
+            ': ',
+            style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+          ),
           Expanded(
             child: Text(
               value,
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF1E293B)),
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF1E293B),
+              ),
             ),
           ),
         ],

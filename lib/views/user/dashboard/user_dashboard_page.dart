@@ -16,15 +16,9 @@ import '../profil/user_profil_page.dart';
 import '../user_common.dart';
 import 'user_dashboard_widgets.dart';
 
-/// ============================================================================
-/// FILE: user_dashboard_page.dart
-/// FOLDER: lib/views/user/dashboard/
-/// DESKRIPSI:
-/// Halaman Dashboard Utama Khusus Peserta Magang (Gambar 1 & Gambar 2).
-/// Menampilkan greeting, status kegiatan harian, rekap kehadiran, logbook,
-/// pengumuman perusahaan, pintasan aksi cepat, notifikasi, dan floating chatbot.
-/// Data diambil dari API GET /peserta/dashboard.
-/// ============================================================================
+/// Participant dashboard (GET /peserta/dashboard): greeting, today's activity,
+/// attendance recap, logbook, announcements, quick actions, notifications and
+/// the FAQ chatbot.
 
 class UserDashboardPage extends StatefulWidget {
   const UserDashboardPage({super.key});
@@ -59,7 +53,8 @@ class _UserDashboardPageState extends State<UserDashboardPage> {
     }
   }
 
-  /// Buka halaman lalu muat ulang dashboard saat kembali (data bisa berubah, mis. setelah presensi).
+  /// Opens a page and reloads the dashboard on return, since the data may have
+  /// changed (for example after checking in).
   Future<void> _buka(Widget halaman) async {
     await Navigator.push(context, MaterialPageRoute(builder: (_) => halaman));
     if (mounted) _muat();
@@ -80,18 +75,29 @@ class _UserDashboardPageState extends State<UserDashboardPage> {
             SizedBox(width: 8),
             Text(
               'Konfirmasi Keluar',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.userTextWhite),
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: AppColors.userTextWhite,
+              ),
             ),
           ],
         ),
         content: const Text(
           'Apakah Anda yakin ingin keluar dari Portal Peserta Magang?',
-          style: TextStyle(fontSize: 13, height: 1.4, color: AppColors.userTextMuted),
+          style: TextStyle(
+            fontSize: 13,
+            height: 1.4,
+            color: AppColors.userTextMuted,
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Batal', style: TextStyle(color: AppColors.userTextMuted)),
+            child: const Text(
+              'Batal',
+              style: TextStyle(color: AppColors.userTextMuted),
+            ),
           ),
           ElevatedButton(
             onPressed: () async {
@@ -107,7 +113,9 @@ class _UserDashboardPageState extends State<UserDashboardPage> {
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFFEF4444),
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
             ),
             child: const Text('Keluar'),
           ),
@@ -131,7 +139,10 @@ class _UserDashboardPageState extends State<UserDashboardPage> {
         children: [
           Container(
             padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(color: warna.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(10)),
+            decoration: BoxDecoration(
+              color: warna.withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(10),
+            ),
             child: const Icon(Icons.school_rounded, color: warna, size: 20),
           ),
           const SizedBox(width: 12),
@@ -139,19 +150,35 @@ class _UserDashboardPageState extends State<UserDashboardPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Masa Magang Telah Selesai',
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: warna)),
+                const Text(
+                  'Masa Magang Telah Selesai',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                    color: warna,
+                  ),
+                ),
                 const SizedBox(height: 3),
                 Text(
                   'Status Anda: ${statusMagang ?? 'Alumni'}. Presensi, logbook baru, dan aduan sudah ditutup. '
                   'Riwayat, transkrip nilai, dan sertifikat tetap dapat diakses.',
-                  style: const TextStyle(fontSize: 11.5, color: AppColors.userTextMuted, height: 1.4),
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    color: AppColors.userTextMuted,
+                    height: 1.4,
+                  ),
                 ),
                 const SizedBox(height: 8),
                 InkWell(
                   onTap: () => _buka(const UserArsipNilaiPage()),
-                  child: const Text('Lihat nilai & sertifikat →',
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: warna)),
+                  child: const Text(
+                    'Lihat nilai & sertifikat →',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: warna,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -165,7 +192,6 @@ class _UserDashboardPageState extends State<UserDashboardPage> {
     final mhs = data.mahasiswa ?? AuthService.currentUser?.mahasiswa;
 
     return [
-      // Greeting Banner (Gambar 1)
       UserDashboardWidgets.buildGreetingBanner(
         nama: mhs?.nama ?? AuthService.currentUser?.nama ?? '',
         nim: mhs?.nim ?? '-',
@@ -176,13 +202,12 @@ class _UserDashboardPageState extends State<UserDashboardPage> {
       ),
       const SizedBox(height: 14),
 
-      // Masa magang selesai (alumni) — sama dengan banner di dashboard web
+      // Internship finished (alumni): same banner as the web dashboard.
       if (data.alumni) ...[
         _bannerAlumni(data.statusMagang),
         const SizedBox(height: 14),
       ],
 
-      // Status Kegiatan Hari Ini (Gambar 1)
       UserDashboardWidgets.buildStatusKegiatanCard(
         data: data,
         onCheckInTap: () => _buka(const UserPresensiPage()),
@@ -190,21 +215,18 @@ class _UserDashboardPageState extends State<UserDashboardPage> {
       ),
       const SizedBox(height: 14),
 
-      // Rekap Kehadiran (Bar Chart Hadir, Telat, Izin - Gambar 1 & 2)
       UserDashboardWidgets.buildRekapKehadiranCard(
         ringkasan: data.ringkasan,
         onTapDetail: () => _buka(const UserPresensiPage()),
       ),
       const SizedBox(height: 14),
 
-      // Pengumuman Perusahaan (Gambar 1)
       UserDashboardWidgets.buildPengumumanCard(
         pengumuman: data.pengumuman,
         onTapDetail: () => _buka(const UserInfoPerusahaanPage()),
       ),
       const SizedBox(height: 14),
 
-      // Summary Metric Cards (Logbook, Aduan, Rata-rata Nilai, Izin - Gambar 1 & 2)
       UserDashboardWidgets.buildMetricCardsGrid(
         ringkasan: data.ringkasan,
         onLogbookTap: () => _buka(const UserLogbookPage()),
@@ -214,7 +236,6 @@ class _UserDashboardPageState extends State<UserDashboardPage> {
       ),
       const SizedBox(height: 14),
 
-      // Aksi Cepat / Pintasan Menu (Gambar 1 & 2)
       UserDashboardWidgets.buildAksiCepatCard(
         onPresensi: () => _buka(const UserPresensiPage()),
         onLogbook: () => _buka(const UserLogbookPage()),
@@ -225,7 +246,6 @@ class _UserDashboardPageState extends State<UserDashboardPage> {
       ),
       const SizedBox(height: 14),
 
-      // Aktivitas & Notifikasi Terbaru (Gambar 1 & 2)
       UserDashboardWidgets.buildAktivitasNotifikasiCard(
         notifikasi: data.notifikasi,
         onTapDetail: () => _buka(const UserNotifikasiPage()),
@@ -251,7 +271,6 @@ class _UserDashboardPageState extends State<UserDashboardPage> {
       ),
       body: Column(
         children: [
-          // 1. Topbar PLN & Profil Peserta (Gambar 1 & 2)
           UserDashboardWidgets.buildHeader(
             context: context,
             scaffoldKey: _scaffoldKey,
@@ -262,7 +281,6 @@ class _UserDashboardPageState extends State<UserDashboardPage> {
             onProfilTap: () => _buka(const UserProfilPage()),
           ),
 
-          // 2. Konten Dashboard (Scrollable)
           Expanded(
             child: RefreshIndicator(
               color: AppColors.userLimeAccent,
@@ -270,10 +288,14 @@ class _UserDashboardPageState extends State<UserDashboardPage> {
               onRefresh: _muat,
               child: ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 80), // extra bottom padding for floating chatbot
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 80),
                 children: data != null
                     ? _isiDashboard(data)
-                    : [_error != null ? UserUi.gagal(_error!, _muat) : UserUi.memuat()],
+                    : [
+                        _error != null
+                            ? UserUi.gagal(_error!, _muat)
+                            : UserUi.memuat(),
+                      ],
               ),
             ),
           ),

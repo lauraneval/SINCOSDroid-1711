@@ -2,9 +2,6 @@ import 'package:flutter/material.dart';
 import '../../constants/app_colors.dart';
 
 class CutiIzinWidgets {
-  // ==========================================
-  // 1. STAT CARDS (3 Cards Sesuai Image 5)
-  // ==========================================
   static Widget buildStatCards({
     required int menungguPersetujuan,
     required int disetujui,
@@ -114,9 +111,6 @@ class CutiIzinWidgets {
     );
   }
 
-  // ==========================================
-  // 2. FILTER CARD (Sesuai Image 5)
-  // ==========================================
   static Widget buildFilterCard({
     required String selectedStatus,
     required List<String> listStatus,
@@ -144,10 +138,13 @@ class CutiIzinWidgets {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Status Pengajuan
           const Text(
             'Status Pengajuan',
-            style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFF334155)),
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF334155),
+            ),
           ),
           const SizedBox(height: 6),
           DropdownButtonFormField<String>(
@@ -155,7 +152,10 @@ class CutiIzinWidgets {
             isExpanded: true,
             style: const TextStyle(fontSize: 12.5, color: Color(0xFF1E293B)),
             decoration: InputDecoration(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 10,
+              ),
               filled: true,
               fillColor: const Color(0xFFF8FAFC),
               border: OutlineInputBorder(
@@ -168,18 +168,26 @@ class CutiIzinWidgets {
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
-                borderSide: const BorderSide(color: AppColors.adminCyan, width: 1.5),
+                borderSide: const BorderSide(
+                  color: AppColors.adminCyan,
+                  width: 1.5,
+                ),
               ),
             ),
-            items: listStatus.map((e) => DropdownMenuItem(value: e, child: Text(e))).toList(),
+            items: listStatus
+                .map((e) => DropdownMenuItem(value: e, child: Text(e)))
+                .toList(),
             onChanged: onStatusChanged,
           ),
           const SizedBox(height: 12),
 
-          // Jenis Cuti / Izin
           const Text(
             'Jenis Cuti / Izin',
-            style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFF334155)),
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF334155),
+            ),
           ),
           const SizedBox(height: 6),
           DropdownButtonFormField<String>(
@@ -187,7 +195,10 @@ class CutiIzinWidgets {
             isExpanded: true,
             style: const TextStyle(fontSize: 12.5, color: Color(0xFF1E293B)),
             decoration: InputDecoration(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 10,
+              ),
               filled: true,
               fillColor: const Color(0xFFF8FAFC),
               border: OutlineInputBorder(
@@ -200,18 +211,26 @@ class CutiIzinWidgets {
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
-                borderSide: const BorderSide(color: AppColors.adminCyan, width: 1.5),
+                borderSide: const BorderSide(
+                  color: AppColors.adminCyan,
+                  width: 1.5,
+                ),
               ),
             ),
-            items: listJenis.map((e) => DropdownMenuItem(value: e, child: Text(e))).toList(),
+            items: listJenis
+                .map((e) => DropdownMenuItem(value: e, child: Text(e)))
+                .toList(),
             onChanged: onJenisChanged,
           ),
           const SizedBox(height: 12),
 
-          // Cari Nama / NIM
           const Text(
             'Cari Nama / NIM',
-            style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFF334155)),
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF334155),
+            ),
           ),
           const SizedBox(height: 6),
           TextField(
@@ -219,9 +238,19 @@ class CutiIzinWidgets {
             style: const TextStyle(fontSize: 13),
             decoration: InputDecoration(
               hintText: 'Ketik nama mahasiswa...',
-              hintStyle: const TextStyle(fontSize: 12, color: Color(0xFF94A3B8)),
-              prefixIcon: const Icon(Icons.search, size: 18, color: Color(0xFF64748B)),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              hintStyle: const TextStyle(
+                fontSize: 12,
+                color: Color(0xFF94A3B8),
+              ),
+              prefixIcon: const Icon(
+                Icons.search,
+                size: 18,
+                color: Color(0xFF64748B),
+              ),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 10,
+              ),
               filled: true,
               fillColor: const Color(0xFFF8FAFC),
               border: OutlineInputBorder(
@@ -234,13 +263,15 @@ class CutiIzinWidgets {
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
-                borderSide: const BorderSide(color: AppColors.adminCyan, width: 1.5),
+                borderSide: const BorderSide(
+                  color: AppColors.adminCyan,
+                  width: 1.5,
+                ),
               ),
             ),
           ),
           const SizedBox(height: 16),
 
-          // Tombol Filter Pengajuan
           SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
@@ -252,7 +283,9 @@ class CutiIzinWidgets {
                 foregroundColor: Colors.white,
                 elevation: 0,
                 padding: const EdgeInsets.symmetric(vertical: 12),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
               ),
             ),
           ),
@@ -261,9 +294,6 @@ class CutiIzinWidgets {
     );
   }
 
-  // ==========================================
-  // 3. DAFTAR PENGAJUAN CUTI & IZIN CARD (Sesuai Image 5)
-  // ==========================================
   static Widget buildDaftarPengajuanCard({
     required BuildContext context,
     required List<Map<String, dynamic>> items,
@@ -288,7 +318,11 @@ class CutiIzinWidgets {
         children: [
           Row(
             children: [
-              const Icon(Icons.calendar_today_rounded, color: AppColors.adminCyan, size: 18),
+              const Icon(
+                Icons.calendar_today_rounded,
+                color: AppColors.adminCyan,
+                size: 18,
+              ),
               const SizedBox(width: 8),
               const Expanded(
                 child: Text(
@@ -334,7 +368,11 @@ class CutiIzinWidgets {
               color: const Color(0xFFF1F5F9),
               borderRadius: BorderRadius.circular(50),
             ),
-            child: const Icon(Icons.folder_open_rounded, size: 44, color: Color(0xFF94A3B8)),
+            child: const Icon(
+              Icons.folder_open_rounded,
+              size: 44,
+              color: Color(0xFF94A3B8),
+            ),
           ),
           const SizedBox(height: 12),
           const Text(
@@ -427,15 +465,12 @@ class CutiIzinWidgets {
           const Divider(color: Color(0xFFE2E8F0), height: 1),
           const SizedBox(height: 10),
 
-          // Detail Grid
           Row(
             children: [
               Expanded(
                 child: _buildMiniRow('Jenis Izin', item['jenisIzin'] ?? '-'),
               ),
-              Expanded(
-                child: _buildMiniRow('Durasi', item['durasi'] ?? '1 Hari'),
-              ),
+              Expanded(child: _buildMiniRow('Durasi', item['durasi'] ?? '-')),
             ],
           ),
           const SizedBox(height: 8),
@@ -446,19 +481,26 @@ class CutiIzinWidgets {
           _buildMiniRow('Kontak Darurat', item['kontakDarurat'] ?? '-'),
           const SizedBox(height: 12),
 
-          // Tombol Tindakan / Aksi
           Align(
             alignment: Alignment.centerRight,
             child: ElevatedButton.icon(
               onPressed: onAksi,
               icon: const Icon(Icons.rule_folder_outlined, size: 15),
-              label: const Text('Verifikasi Pengajuan', style: TextStyle(fontSize: 11.5)),
+              label: const Text(
+                'Verifikasi Pengajuan',
+                style: TextStyle(fontSize: 11.5),
+              ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.adminCyan,
                 foregroundColor: Colors.white,
                 elevation: 0,
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 8,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
               ),
             ),
           ),

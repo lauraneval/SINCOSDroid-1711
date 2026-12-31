@@ -1,12 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../common/app_header_bar.dart';
 
-/// Kumpulan widget untuk halaman Presensi & Koreksi Pembimbing Lapangan (Gambar 1).
-/// Didesain modular, bersih, responsif di layar mobile, dan mudah dipahami.
+/// Widgets for the supervisor's attendance and correction pages.
 class PembimbingPresensiWidgets {
-  // =========================================================================
-  // 1. APP BAR / HEADER DENGAN LOGO PLN & PROFIL KANG CIHUY
-  // =========================================================================
   static Widget buildHeader({
     required BuildContext context,
     required GlobalKey<ScaffoldState> scaffoldKey,
@@ -18,20 +14,16 @@ class PembimbingPresensiWidgets {
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
       decoration: const BoxDecoration(
         color: Colors.white,
-        border: Border(
-          bottom: BorderSide(color: Color(0xFFE2E8F0), width: 1),
-        ),
+        border: Border(bottom: BorderSide(color: Color(0xFFE2E8F0), width: 1)),
       ),
       child: SafeArea(
         bottom: false,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Baris Atas: Back, Logo PLN, Profil Kang Cihuy, Hamburger Menu
             AppHeaderBar(onBack: onBack),
             const SizedBox(height: 12),
 
-            // Judul & Subtitle Sesuai Gambar 1
             const Text(
               'Monitoring Presensi & Validasi',
               style: TextStyle(
@@ -56,9 +48,6 @@ class PembimbingPresensiWidgets {
     );
   }
 
-  // =========================================================================
-  // 2. 4 KARTU STATISTIK (TOTAL, HADIR TEPAT, TERLAMBAT, IZIN/SAKIT)
-  // =========================================================================
   static Widget buildStatCards({
     required int totalBimbingan,
     required int hadirTepat,
@@ -170,10 +159,7 @@ class PembimbingPresensiWidgets {
           ),
           Container(
             padding: const EdgeInsets.all(9),
-            decoration: BoxDecoration(
-              color: bgColor,
-              shape: BoxShape.circle,
-            ),
+            decoration: BoxDecoration(color: bgColor, shape: BoxShape.circle),
             child: Icon(icon, color: iconColor, size: 20),
           ),
         ],
@@ -181,9 +167,6 @@ class PembimbingPresensiWidgets {
     );
   }
 
-  // =========================================================================
-  // 3. CARD FILTER & JUDUL DAFTAR KEHADIRAN HARIAN (GAMBAR 1)
-  // =========================================================================
   static Widget buildFilterSection({
     required BuildContext context,
     required DateTime selectedDate,
@@ -196,8 +179,10 @@ class PembimbingPresensiWidgets {
     required ValueChanged<String?> onStatusChanged,
     required VoidCallback onFilterTap,
   }) {
-    final tglStr = '${selectedDate.year}-${selectedDate.month.toString().padLeft(2, '0')}-${selectedDate.day.toString().padLeft(2, '0')}';
-    final headerDateStr = '${selectedDate.day.toString().padLeft(2, '0')} ${_getBulanName(selectedDate.month)} ${selectedDate.year}';
+    final tglStr =
+        '${selectedDate.year}-${selectedDate.month.toString().padLeft(2, '0')}-${selectedDate.day.toString().padLeft(2, '0')}';
+    final headerDateStr =
+        '${selectedDate.day.toString().padLeft(2, '0')} ${_getBulanName(selectedDate.month)} ${selectedDate.year}';
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -209,7 +194,6 @@ class PembimbingPresensiWidgets {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header Card: Icon Checklist & Judul Daftar Kehadiran Harian
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -256,10 +240,13 @@ class PembimbingPresensiWidgets {
           const Divider(color: Color(0xFFF1F5F9), height: 1),
           const SizedBox(height: 14),
 
-          // 1. Pilih Tanggal
           const Text(
             'Pilih Tanggal',
-            style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFF334155)),
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF334155),
+            ),
           ),
           const SizedBox(height: 6),
           InkWell(
@@ -286,20 +273,30 @@ class PembimbingPresensiWidgets {
                 children: [
                   Text(
                     tglStr,
-                    style: const TextStyle(fontSize: 13, color: Color(0xFF1E293B)),
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: Color(0xFF1E293B),
+                    ),
                   ),
                   const Spacer(),
-                  const Icon(Icons.calendar_month_rounded, size: 18, color: Color(0xFF00A2B9)),
+                  const Icon(
+                    Icons.calendar_month_rounded,
+                    size: 18,
+                    color: Color(0xFF00A2B9),
+                  ),
                 ],
               ),
             ),
           ),
           const SizedBox(height: 12),
 
-          // 2. Filter Mahasiswa
           const Text(
             'Filter Mahasiswa',
-            style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFF334155)),
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF334155),
+            ),
           ),
           const SizedBox(height: 6),
           Container(
@@ -313,12 +310,19 @@ class PembimbingPresensiWidgets {
               child: DropdownButton<String>(
                 value: selectedMahasiswa,
                 isExpanded: true,
-                icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF64748B)),
+                icon: const Icon(
+                  Icons.keyboard_arrow_down_rounded,
+                  color: Color(0xFF64748B),
+                ),
                 style: const TextStyle(fontSize: 13, color: Color(0xFF1E293B)),
                 items: listMahasiswa.map((mhs) {
                   return DropdownMenuItem<String>(
                     value: mhs,
-                    child: Text(mhs, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    child: Text(
+                      mhs,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   );
                 }).toList(),
                 onChanged: onMahasiswaChanged,
@@ -327,10 +331,13 @@ class PembimbingPresensiWidgets {
           ),
           const SizedBox(height: 12),
 
-          // 3. Status Kehadiran
           const Text(
             'Status Kehadiran',
-            style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFF334155)),
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF334155),
+            ),
           ),
           const SizedBox(height: 6),
           Container(
@@ -344,13 +351,13 @@ class PembimbingPresensiWidgets {
               child: DropdownButton<String>(
                 value: selectedStatus,
                 isExpanded: true,
-                icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF64748B)),
+                icon: const Icon(
+                  Icons.keyboard_arrow_down_rounded,
+                  color: Color(0xFF64748B),
+                ),
                 style: const TextStyle(fontSize: 13, color: Color(0xFF1E293B)),
                 items: listStatus.map((st) {
-                  return DropdownMenuItem<String>(
-                    value: st,
-                    child: Text(st),
-                  );
+                  return DropdownMenuItem<String>(value: st, child: Text(st));
                 }).toList(),
                 onChanged: onStatusChanged,
               ),
@@ -358,18 +365,22 @@ class PembimbingPresensiWidgets {
           ),
           const SizedBox(height: 14),
 
-          // Tombol Filter (Cyan / Teal PLN)
           SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
               onPressed: onFilterTap,
               icon: const Icon(Icons.filter_alt_rounded, size: 16),
-              label: const Text('Filter', style: TextStyle(fontWeight: FontWeight.bold)),
+              label: const Text(
+                'Filter',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF00A2B9),
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 11),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
                 elevation: 0,
               ),
             ),
@@ -379,9 +390,6 @@ class PembimbingPresensiWidgets {
     );
   }
 
-  // =========================================================================
-  // 4. KARTU PRESENSI MAHASISWA (MOBILE CARD SESUAI GAMBAR 1)
-  // =========================================================================
   static Widget buildPresensiCard({
     required BuildContext context,
     required Map<String, dynamic> item,
@@ -393,7 +401,7 @@ class PembimbingPresensiWidgets {
     final jamMasuk = item['jamMasuk'] ?? '-';
     final jamPulang = item['jamPulang'] ?? '-';
     final status = item['status'] ?? 'Hadir Tepat';
-    final jarak = item['jarak'] ?? '20m dari area';
+    final jarak = item['jarak'] ?? '-';
     final catatan = item['catatan'] ?? '-';
 
     return Container(
@@ -418,7 +426,6 @@ class PembimbingPresensiWidgets {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Header Mahasiswa & Status Badge
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -459,7 +466,6 @@ class PembimbingPresensiWidgets {
                       ],
                     ),
                   ),
-                  // Status Badge: ✓ Hadir Tepat
                   _buildStatusBadge(status),
                 ],
               ),
@@ -467,13 +473,16 @@ class PembimbingPresensiWidgets {
               const Divider(color: Color(0xFFF1F5F9), height: 1),
               const SizedBox(height: 10),
 
-              // Info Tanggal & Jam Masuk / Jam Pulang (Warna Hijau & Biru)
               Row(
                 children: [
                   Expanded(
                     child: Row(
                       children: [
-                        const Icon(Icons.event_note_rounded, size: 14, color: Color(0xFF64748B)),
+                        const Icon(
+                          Icons.event_note_rounded,
+                          size: 14,
+                          color: Color(0xFF64748B),
+                        ),
                         const SizedBox(width: 4),
                         Flexible(
                           child: Text(
@@ -490,9 +499,11 @@ class PembimbingPresensiWidgets {
                       ],
                     ),
                   ),
-                  // Jam Masuk
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
                     decoration: BoxDecoration(
                       color: const Color(0xFFE6F4EA),
                       borderRadius: BorderRadius.circular(6),
@@ -500,7 +511,11 @@ class PembimbingPresensiWidgets {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.login_rounded, size: 12, color: Color(0xFF0F9D58)),
+                        const Icon(
+                          Icons.login_rounded,
+                          size: 12,
+                          color: Color(0xFF0F9D58),
+                        ),
                         const SizedBox(width: 4),
                         Text(
                           jamMasuk,
@@ -514,9 +529,11 @@ class PembimbingPresensiWidgets {
                     ),
                   ),
                   const SizedBox(width: 6),
-                  // Jam Pulang
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
                     decoration: BoxDecoration(
                       color: const Color(0xFFE0F2FE),
                       borderRadius: BorderRadius.circular(6),
@@ -524,7 +541,11 @@ class PembimbingPresensiWidgets {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.logout_rounded, size: 12, color: Color(0xFF0284C7)),
+                        const Icon(
+                          Icons.logout_rounded,
+                          size: 12,
+                          color: Color(0xFF0284C7),
+                        ),
                         const SizedBox(width: 4),
                         Text(
                           jamPulang,
@@ -541,10 +562,13 @@ class PembimbingPresensiWidgets {
               ),
               const SizedBox(height: 8),
 
-              // Bukti & Jarak Geofencing
               Row(
                 children: [
-                  const Icon(Icons.location_on_outlined, size: 14, color: Color(0xFF00A2B9)),
+                  const Icon(
+                    Icons.location_on_outlined,
+                    size: 14,
+                    color: Color(0xFF00A2B9),
+                  ),
                   const SizedBox(width: 4),
                   Text(
                     jarak,
@@ -558,10 +582,12 @@ class PembimbingPresensiWidgets {
               ),
               const SizedBox(height: 6),
 
-              // Catatan
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   color: const Color(0xFFF8FAFC),
                   borderRadius: BorderRadius.circular(8),
@@ -583,7 +609,6 @@ class PembimbingPresensiWidgets {
     );
   }
 
-  // Helper Badge Status
   static Widget _buildStatusBadge(String status) {
     Color bg = const Color(0xFFE6F4EA);
     Color text = const Color(0xFF0F9D58);
@@ -621,10 +646,10 @@ class PembimbingPresensiWidgets {
     );
   }
 
-  // =========================================================================
-  // 5. DETAIL POPUP / BOTTOM SHEET PRESENSI
-  // =========================================================================
-  static void showDetailPresensiModal(BuildContext context, Map<String, dynamic> item) {
+  static void showDetailPresensiModal(
+    BuildContext context,
+    Map<String, dynamic> item,
+  ) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -648,7 +673,11 @@ class PembimbingPresensiWidgets {
                 children: [
                   const Text(
                     'Rincian Presensi Mahasiswa',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF0F172A),
+                    ),
                   ),
                   const Spacer(),
                   IconButton(
@@ -665,7 +694,7 @@ class PembimbingPresensiWidgets {
               _buildDetailRow('Jam Masuk', item['jamMasuk'] ?? '-'),
               _buildDetailRow('Jam Pulang', item['jamPulang'] ?? '-'),
               _buildDetailRow('Status', item['status'] ?? '-'),
-              _buildDetailRow('Geofencing / Jarak', item['jarak'] ?? '20m dari area'),
+              _buildDetailRow('Geofencing / Jarak', item['jarak'] ?? '-'),
               _buildDetailRow('Catatan', item['catatan'] ?? '-'),
               const SizedBox(height: 16),
               SizedBox(
@@ -675,7 +704,9 @@ class PembimbingPresensiWidgets {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF00A2B9),
                     foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
                   ),
                   child: const Text('Tutup'),
                 ),
@@ -704,7 +735,11 @@ class PembimbingPresensiWidgets {
           Expanded(
             child: Text(
               value,
-              style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xFF1E293B)),
+              style: const TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF1E293B),
+              ),
             ),
           ),
         ],
@@ -714,8 +749,18 @@ class PembimbingPresensiWidgets {
 
   static String _getBulanName(int bulan) {
     const months = [
-      'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-      'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+      'Januari',
+      'Februari',
+      'Maret',
+      'April',
+      'Mei',
+      'Juni',
+      'Juli',
+      'Agustus',
+      'September',
+      'Oktober',
+      'November',
+      'Desember',
     ];
     if (bulan >= 1 && bulan <= 12) {
       return months[bulan - 1];

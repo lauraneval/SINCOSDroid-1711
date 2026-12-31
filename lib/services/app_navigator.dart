@@ -1,4 +1,4 @@
 import 'package:flutter/material.dart';
 
-/// Navigator global, dipakai untuk kembali ke halaman login saat sesi habis (dari luar widget).
+/// Global navigator, used to return to the login page from outside the widget tree.
 final GlobalKey<NavigatorState> appNavigatorKey = GlobalKey<NavigatorState>();

@@ -1,35 +1,41 @@
 import 'package:intl/intl.dart';
 
-/// Format tanggal & jam Bahasa Indonesia. Jam selalu ditampilkan dalam WIB (zona PLTU Adipala),
-/// apa pun zona waktu perangkat.
+/// Indonesian date and time formatting. Times are always shown in WIB
+/// (the plant's time zone), whatever the device time zone is.
 class Fmt {
-  static DateTime wib(DateTime dateTime) => dateTime.toUtc().add(const Duration(hours: 7));
+  static DateTime wib(DateTime dateTime) =>
+      dateTime.toUtc().add(const Duration(hours: 7));
 
   static DateTime nowWib() => wib(DateTime.now());
 
-  /// "Minggu, 1 November 2026"
-  static String tanggalPanjang(DateTime date) => DateFormat('EEEE, d MMMM y', 'id_ID').format(date);
+  /// `Minggu, 1 November 2026`
+  static String tanggalPanjang(DateTime date) =>
+      DateFormat('EEEE, d MMMM y', 'id_ID').format(date);
 
-  /// "1 Nov 2026"
-  /// Skor 0–100 maksimal 2 desimal tanpa nol berlebih (85.95, 86, 88.5) — sama dengan tampilan web.
+  /// `1 Nov 2026`
+  /// Score (0–100) with at most two decimals and no trailing zeros
+  /// (85.95, 86, 88.5), matching the web.
   static String skor(num nilai) {
     final teks = nilai.toStringAsFixed(2);
     return teks.contains('.') ? teks.replaceFirst(RegExp(r'\.?0+$'), '') : teks;
   }
 
-  static String tanggalPendek(DateTime date) => DateFormat('d MMM y', 'id_ID').format(date);
+  static String tanggalPendek(DateTime date) =>
+      DateFormat('d MMM y', 'id_ID').format(date);
 
-  /// "November 2026"
-  static String bulanTahun(DateTime date) => DateFormat('MMMM y', 'id_ID').format(date);
+  /// `November 2026`
+  static String bulanTahun(DateTime date) =>
+      DateFormat('MMMM y', 'id_ID').format(date);
 
-  /// "1 Okt – 31 Jan 2027"
+  /// `1 Okt – 31 Jan 2027`
   static String periode(DateTime mulai, DateTime selesai) =>
       '${DateFormat('d MMM', 'id_ID').format(mulai)} – ${DateFormat('d MMM y', 'id_ID').format(selesai)}';
 
-  /// "08:05" (WIB)
-  static String jam(DateTime dateTime) => DateFormat('HH:mm').format(wib(dateTime));
+  /// `08:05` (WIB)
+  static String jam(DateTime dateTime) =>
+      DateFormat('HH:mm').format(wib(dateTime));
 
-  /// "5 menit lalu", "3 jam lalu", "2 hari lalu", lalu tanggal pendek
+  /// `5 menit lalu`, `3 jam lalu`, `2 hari lalu`, then a short date.
   static String relatif(DateTime dateTime) {
     final diff = DateTime.now().difference(dateTime);
     if (diff.inMinutes < 1) return 'Baru saja';

@@ -7,8 +7,8 @@ import '../dashboard/pembimbing_dashboard_widgets.dart';
 import '../pembimbing_common.dart';
 import 'pembimbing_aduan_widgets.dart';
 
-/// Halaman Monitoring & Tanggapan Aduan Masalah Mahasiswa Bimbingan (Gambar 5).
-/// Data dari API /pembimbing/aduan; tanggapan dapat ditandai catatan internal seperti di web.
+/// Complaint monitoring and responses for the supervisor's students (/pembimbing/aduan).
+/// Responses can be flagged as internal notes, as on the web.
 class PembimbingAduanPage extends StatefulWidget {
   const PembimbingAduanPage({super.key});
 
@@ -22,7 +22,7 @@ class _PembimbingAduanPageState extends State<PembimbingAduanPage> {
   String _selectedStatus = '-- Semua Status --';
   String _selectedPrioritas = '-- Semua Prioritas --';
 
-  // Label filter → status aduan di server
+  // Filter label to server complaint status.
   static const Map<String, String?> _statusFilter = {
     '-- Semua Status --': null,
     'Aduan Baru': 'submitted',
@@ -85,7 +85,12 @@ class _PembimbingAduanPageState extends State<PembimbingAduanPage> {
       item: item,
       onSave: (newStatus, newTanggapan, internal) async {
         try {
-          final (_, pesan) = await PembimbingService.balasAduan(item['id'] as int, pesan: newTanggapan, status: newStatus, internal: internal);
+          final (_, pesan) = await PembimbingService.balasAduan(
+            item['id'] as int,
+            pesan: newTanggapan,
+            status: newStatus,
+            internal: internal,
+          );
           if (mounted) {
             PembimbingUi.pesan(context, '$pesan (${item['tiket']})');
             _muat();
@@ -112,7 +117,6 @@ class _PembimbingAduanPageState extends State<PembimbingAduanPage> {
       ),
       body: Column(
         children: [
-          // 1. Header PLN & Profil Kang Cihuy
           PembimbingAduanWidgets.buildHeader(
             context: context,
             scaffoldKey: _scaffoldKey,
@@ -121,76 +125,81 @@ class _PembimbingAduanPageState extends State<PembimbingAduanPage> {
             role: AuthService.currentUser?.role ?? 'Pembimbing Lapangan',
           ),
 
-          // 2. Konten Scrollable
           Expanded(
             child: RefreshIndicator(
               color: PembimbingUi.utama,
               onRefresh: _muat,
               child: ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              children: [
-                // 3 Kartu Statistik (Aduan Baru 00, Sedang Diproses 00, Selesai 00)
-                PembimbingAduanWidgets.buildStatCards(
-                  aduanBaru: _countAduanBaru,
-                  sedangDiproses: _countSedangDiproses,
-                  selesaiDitangani: _countSelesai,
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 14,
                 ),
-                const SizedBox(height: 16),
+                children: [
+                  PembimbingAduanWidgets.buildStatCards(
+                    aduanBaru: _countAduanBaru,
+                    sedangDiproses: _countSedangDiproses,
+                    selesaiDitangani: _countSelesai,
+                  ),
+                  const SizedBox(height: 16),
 
-                // Card Filter (Status Aduan, Tingkat Prioritas)
-                PembimbingAduanWidgets.buildFilterSection(
-                  context: context,
-                  selectedStatus: _selectedStatus,
-                  listStatus: _listStatus,
-                  selectedPrioritas: _selectedPrioritas,
-                  listPrioritas: _listPrioritas,
-                  onStatusChanged: (val) {
-                    setState(() => _selectedStatus = val ?? '-- Semua Status --');
-                    _muat();
-                  },
-                  onPrioritasChanged: (val) {
-                    setState(() => _selectedPrioritas = val ?? '-- Semua Prioritas --');
-                    _muat();
-                  },
-                ),
-                const SizedBox(height: 16),
+                  PembimbingAduanWidgets.buildFilterSection(
+                    context: context,
+                    selectedStatus: _selectedStatus,
+                    listStatus: _listStatus,
+                    selectedPrioritas: _selectedPrioritas,
+                    listPrioritas: _listPrioritas,
+                    onStatusChanged: (val) {
+                      setState(
+                        () => _selectedStatus = val ?? '-- Semua Status --',
+                      );
+                      _muat();
+                    },
+                    onPrioritasChanged: (val) {
+                      setState(
+                        () =>
+                            _selectedPrioritas = val ?? '-- Semua Prioritas --',
+                      );
+                      _muat();
+                    },
+                  ),
+                  const SizedBox(height: 16),
 
-                // Header Bagian Hasil
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Expanded(
-                      child: Text(
-                        'Daftar Tiket Kendala Mahasiswa',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF0F172A),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Expanded(
+                        child: Text(
+                          'Daftar Tiket Kendala Mahasiswa',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF0F172A),
+                          ),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
 
-                // Tampilan Empty State Sesuai Gambar 5 atau List Kartu Aduan
-                if (_dataAduan == null)
-                  (_error != null ? PembimbingUi.gagal(_error!, _muat) : PembimbingUi.memuat())
-                else if (listTampil.isEmpty)
-                  PembimbingAduanWidgets.buildEmptyState()
-                else
-                  ...listTampil.map((item) {
-                    return PembimbingAduanWidgets.buildAduanCard(
-                      context: context,
-                      item: item,
-                      onTanggapi: () => _bukaModalTanggapi(item),
-                    );
-                  }),
+                  if (_dataAduan == null)
+                    (_error != null
+                        ? PembimbingUi.gagal(_error!, _muat)
+                        : PembimbingUi.memuat())
+                  else if (listTampil.isEmpty)
+                    PembimbingAduanWidgets.buildEmptyState()
+                  else
+                    ...listTampil.map((item) {
+                      return PembimbingAduanWidgets.buildAduanCard(
+                        context: context,
+                        item: item,
+                        onTanggapi: () => _bukaModalTanggapi(item),
+                      );
+                    }),
 
-                const SizedBox(height: 20),
-              ],
-            ),
+                  const SizedBox(height: 20),
+                ],
+              ),
             ),
           ),
         ],

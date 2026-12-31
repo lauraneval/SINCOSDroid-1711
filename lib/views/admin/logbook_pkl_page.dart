@@ -8,7 +8,7 @@ import 'admin_common.dart';
 import 'admin_dashboard_widgets.dart';
 import 'logbook_pkl_widgets.dart';
 
-/// Pemeriksaan logbook seluruh mahasiswa (API /admin/logbook).
+/// Logbook review for all students (/admin/logbook).
 class LogbookPklPage extends StatefulWidget {
   const LogbookPklPage({super.key});
 
@@ -23,7 +23,7 @@ class _LogbookPklPageState extends State<LogbookPklPage> {
   DateTime? _selectedDate;
   final _searchCtrl = TextEditingController();
 
-  // Label tampilan → status logbook API
+  // Display label to API logbook status.
   static const Map<String, String?> _statusFilter = {
     'Semua Status': null,
     'Menunggu Review': 'submitted',
@@ -47,32 +47,32 @@ class _LogbookPklPageState extends State<LogbookPklPage> {
   }
 
   static String _label(String status) => switch (status) {
-        'submitted' => 'Menunggu Review',
-        'approved' => 'Disetujui',
-        'revision_required' => 'Perlu Revisi',
-        'rejected' => 'Ditolak',
-        'draft' => 'Draft',
-        _ => status,
-      };
+    'submitted' => 'Menunggu Review',
+    'approved' => 'Disetujui',
+    'revision_required' => 'Perlu Revisi',
+    'rejected' => 'Ditolak',
+    'draft' => 'Draft',
+    _ => status,
+  };
 
   Map<String, dynamic> _baris(Logbook l) => {
-        'id': l.id,
-        'nim': l.pemilik?.nim ?? '-',
-        'nama': l.pemilik?.nama ?? '-',
-        'tanggal': l.tanggal != null ? Fmt.tanggalPendek(l.tanggal!) : '-',
-        'waktu': l.jamKerja,
-        'tanggalIso': l.tanggal != null ? Fmt.tanggalPanjang(l.tanggal!) : '-',
-        'judul': l.judul,
-        'aktivitas': l.aktivitas,
-        'hasil': (l.hasil ?? '').isEmpty ? '-' : l.hasil,
-        'kendala': (l.kendala ?? '').isEmpty ? '-' : l.kendala,
-        'solusi': (l.solusi ?? '').isEmpty ? '-' : l.solusi,
-        'lampiran': l.lampiranNama ?? '-',
-        'lampiranUrl': l.lampiranUrl,
-        'status': _label(l.status),
-        'catatanResmi': l.catatanReview ?? '',
-        'komentarTambahan': '',
-      };
+    'id': l.id,
+    'nim': l.pemilik?.nim ?? '-',
+    'nama': l.pemilik?.nama ?? '-',
+    'tanggal': l.tanggal != null ? Fmt.tanggalPendek(l.tanggal!) : '-',
+    'waktu': l.jamKerja,
+    'tanggalIso': l.tanggal != null ? Fmt.tanggalPanjang(l.tanggal!) : '-',
+    'judul': l.judul,
+    'aktivitas': l.aktivitas,
+    'hasil': (l.hasil ?? '').isEmpty ? '-' : l.hasil,
+    'kendala': (l.kendala ?? '').isEmpty ? '-' : l.kendala,
+    'solusi': (l.solusi ?? '').isEmpty ? '-' : l.solusi,
+    'lampiran': l.lampiranNama ?? '-',
+    'lampiranUrl': l.lampiranUrl,
+    'status': _label(l.status),
+    'catatanResmi': l.catatanReview ?? '',
+    'komentarTambahan': '',
+  };
 
   Future<void> _muat({bool lanjut = false}) async {
     setState(() {
@@ -132,13 +132,17 @@ class _LogbookPklPageState extends State<LogbookPklPage> {
         );
       },
     );
-    // Batal memilih = hapus filter tanggal
+    // Cancelling the picker clears the date filter.
     setState(() => _selectedDate = picked);
   }
 
   void _bukaReviewModal(Map<String, dynamic> item) {
     if (item['status'] == 'Draft') {
-      AdminUi.pesan(context, 'Logbook masih draft dan belum dikirim peserta.', error: true);
+      AdminUi.pesan(
+        context,
+        'Logbook masih draft dan belum dikirim peserta.',
+        error: true,
+      );
       return;
     }
     LogbookPklWidgets.showReviewModal(
@@ -148,10 +152,15 @@ class _LogbookPklPageState extends State<LogbookPklPage> {
         final status = keputusan.contains('Revisi')
             ? 'revision_required'
             : keputusan.contains('Tolak')
-                ? 'rejected'
-                : 'approved';
+            ? 'rejected'
+            : 'approved';
         final ok = await AdminUi.jalankan(context, () async {
-          final (l, msg) = await PembimbingService.reviewLogbook(item['id'] as int, status: status, catatan: catatan, komentar: komentar);
+          final (l, msg) = await PembimbingService.reviewLogbook(
+            item['id'] as int,
+            status: status,
+            catatan: catatan,
+            komentar: komentar,
+          );
           final i = _dataLogbook.indexWhere((d) => d['id'] == l.id);
           if (i >= 0 && mounted) setState(() => _dataLogbook[i] = _baris(l));
           return msg;
@@ -168,21 +177,23 @@ class _LogbookPklPageState extends State<LogbookPklPage> {
     return Scaffold(
       key: _scaffoldKey,
       backgroundColor: AppColors.scaffoldBackground,
-      endDrawer: AdminDashboardWidgets.buildDrawer(context, currentRoute: 'logbook'),
+      endDrawer: AdminDashboardWidgets.buildDrawer(
+        context,
+        currentRoute: 'logbook',
+      ),
       body: Column(
         children: [
-          // 1. TOPBAR DENGAN LOGO PLN INDONESIA POWER (Image 3)
           AdminDashboardWidgets.buildHeader(
             context: context,
             onLogoutTap: _confirmLogout,
             scaffoldKey: _scaffoldKey,
             title: 'Pemeriksaan Logbook PKL',
-            subtitle: 'Tinjau laporan aktivitas harian mahasiswa magang dan berikan feedback',
+            subtitle:
+                'Tinjau laporan aktivitas harian mahasiswa magang dan berikan feedback',
             showBackButton: true,
             onBackTap: () => Navigator.pop(context),
           ),
 
-          // 2. KONTEN SCROLLABLE
           Expanded(
             child: RefreshIndicator(
               color: AppColors.adminCyan,
@@ -193,7 +204,6 @@ class _LogbookPklPageState extends State<LogbookPklPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // 3 SUMMARY STAT CARDS (statistik seluruh logbook)
                     LogbookPklWidgets.buildStatCards(
                       menungguPeninjauan: _stat('pending'),
                       logbookDisetujui: _stat('approved'),
@@ -201,13 +211,13 @@ class _LogbookPklPageState extends State<LogbookPklPage> {
                     ),
                     const SizedBox(height: 16),
 
-                    // FILTER CARD (Status, Tanggal, Cari)
                     LogbookPklWidgets.buildFilterCard(
                       selectedStatus: _selectedStatus,
                       listStatus: _listStatus,
                       selectedDate: _selectedDate,
                       searchCtrl: _searchCtrl,
-                      onStatusChanged: (v) => setState(() => _selectedStatus = v ?? 'Semua Status'),
+                      onStatusChanged: (v) =>
+                          setState(() => _selectedStatus = v ?? 'Semua Status'),
                       onPickDate: _pickDate,
                       onApply: () {
                         FocusScope.of(context).unfocus();
@@ -217,9 +227,9 @@ class _LogbookPklPageState extends State<LogbookPklPage> {
                     const SizedBox(height: 20),
 
                     if (_memuat && _dataLogbook.isEmpty) AdminUi.memuat(),
-                    if (_error != null && _dataLogbook.isEmpty) AdminUi.gagal(_error!, _muat),
+                    if (_error != null && _dataLogbook.isEmpty)
+                      AdminUi.gagal(_error!, _muat),
 
-                    // DAFTAR LOGBOOK MAHASISWA CARD (Sesuai Image 3 & Image 4)
                     if (!_memuat || _dataLogbook.isNotEmpty)
                       LogbookPklWidgets.buildDaftarLogbookCard(
                         context: context,
@@ -231,8 +241,12 @@ class _LogbookPklPageState extends State<LogbookPklPage> {
                         child: TextButton.icon(
                           onPressed: _memuat ? null : () => _muat(lanjut: true),
                           icon: const Icon(Icons.expand_more, size: 18),
-                          label: Text(_memuat ? 'Memuat...' : 'Muat lebih banyak'),
-                          style: TextButton.styleFrom(foregroundColor: AppColors.adminCyan),
+                          label: Text(
+                            _memuat ? 'Memuat...' : 'Muat lebih banyak',
+                          ),
+                          style: TextButton.styleFrom(
+                            foregroundColor: AppColors.adminCyan,
+                          ),
                         ),
                       ),
                     const SizedBox(height: 24),

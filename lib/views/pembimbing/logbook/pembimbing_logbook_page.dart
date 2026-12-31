@@ -9,8 +9,7 @@ import '../dashboard/pembimbing_dashboard_widgets.dart';
 import '../pembimbing_common.dart';
 import 'pembimbing_logbook_widgets.dart';
 
-/// Halaman Monitoring & Validasi Logbook Harian untuk Pembimbing Lapangan (Gambar 2).
-/// Data dari API /pembimbing/logbook; keputusan validasi dikirim ke server seperti di web.
+/// Daily logbook review for the supervisor's students (/pembimbing/logbook).
 class PembimbingLogbookPage extends StatefulWidget {
   const PembimbingLogbookPage({super.key});
 
@@ -21,7 +20,6 @@ class PembimbingLogbookPage extends StatefulWidget {
 class _PembimbingLogbookPageState extends State<PembimbingLogbookPage> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
-  // Filter & Pencarian
   String _selectedMahasiswa = '-- Semua Mahasiswa --';
   String _selectedStatus = '-- Semua Status --';
   DateTime? _selectedDate;
@@ -29,9 +27,12 @@ class _PembimbingLogbookPageState extends State<PembimbingLogbookPage> {
   Timer? _debounce;
 
   List<MhsRingkas> _bimbingan = [];
-  List<String> get _listMahasiswa => ['-- Semua Mahasiswa --', ..._bimbingan.map((m) => '${m.nama} (${m.nim})')];
+  List<String> get _listMahasiswa => [
+    '-- Semua Mahasiswa --',
+    ..._bimbingan.map((m) => '${m.nama} (${m.nim})'),
+  ];
 
-  // Label filter → status logbook di server
+  // Filter label to server logbook status.
   static const Map<String, String?> _statusFilter = {
     '-- Semua Status --': null,
     'Disetujui': 'approved',
@@ -98,7 +99,12 @@ class _PembimbingLogbookPageState extends State<PembimbingLogbookPage> {
 
   void _handleSearchTap() {
     _muat().then((_) {
-      if (mounted) PembimbingUi.pesan(context, 'Pencarian dijalankan (${_filteredLogbook.length} data ditemukan)');
+      if (mounted) {
+        PembimbingUi.pesan(
+          context,
+          'Pencarian dijalankan (${_filteredLogbook.length} data ditemukan)',
+        );
+      }
     });
   }
 
@@ -110,10 +116,14 @@ class _PembimbingLogbookPageState extends State<PembimbingLogbookPage> {
         final status = newStatus.contains('Revisi')
             ? 'revision_required'
             : newStatus.contains('Ditolak')
-                ? 'rejected'
-                : 'approved';
+            ? 'rejected'
+            : 'approved';
         try {
-          final (_, pesan) = await PembimbingService.reviewLogbook(item['id'] as int, status: status, catatan: newCatatan);
+          final (_, pesan) = await PembimbingService.reviewLogbook(
+            item['id'] as int,
+            status: status,
+            catatan: newCatatan,
+          );
           if (mounted) {
             PembimbingUi.pesan(context, '$pesan (${item['nama']})');
             _muat();
@@ -140,7 +150,6 @@ class _PembimbingLogbookPageState extends State<PembimbingLogbookPage> {
       ),
       body: Column(
         children: [
-          // 1. Header PLN & Profil Pembimbing
           PembimbingLogbookWidgets.buildHeader(
             context: context,
             scaffoldKey: _scaffoldKey,
@@ -149,111 +158,122 @@ class _PembimbingLogbookPageState extends State<PembimbingLogbookPage> {
             role: AuthService.currentUser?.role ?? 'Pembimbing Lapangan',
           ),
 
-          // 2. Konten Scrollable
           Expanded(
             child: RefreshIndicator(
               color: PembimbingUi.utama,
               onRefresh: _muat,
               child: ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              children: [
-                // 3 Kartu Statistik (Menunggu Validasi 00, Telah Disetujui 01, Perlu Revisi 00)
-                PembimbingLogbookWidgets.buildStatCards(
-                  menungguValidasi: _countMenunggu,
-                  telahDisetujui: _countDisetujui,
-                  perluRevisi: _countRevisi,
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 14,
                 ),
-                const SizedBox(height: 16),
+                children: [
+                  PembimbingLogbookWidgets.buildStatCards(
+                    menungguValidasi: _countMenunggu,
+                    telahDisetujui: _countDisetujui,
+                    perluRevisi: _countRevisi,
+                  ),
+                  const SizedBox(height: 16),
 
-                // Card Filter & Pencarian
-                PembimbingLogbookWidgets.buildFilterSection(
-                  context: context,
-                  selectedMahasiswa: _selectedMahasiswa,
-                  listMahasiswa: _listMahasiswa,
-                  selectedStatus: _selectedStatus,
-                  listStatus: _listStatus,
-                  selectedDate: _selectedDate,
-                  searchCtrl: _searchCtrl,
-                  onMahasiswaChanged: (val) {
-                    setState(() => _selectedMahasiswa = val ?? '-- Semua Mahasiswa --');
-                    _muat();
-                  },
-                  onStatusChanged: (val) {
-                    setState(() => _selectedStatus = val ?? '-- Semua Status --');
-                    _muat();
-                  },
-                  onDateChanged: (val) {
-                    setState(() => _selectedDate = val);
-                    _muat();
-                  },
-                  onSearchTap: _handleSearchTap,
-                ),
-                const SizedBox(height: 16),
+                  PembimbingLogbookWidgets.buildFilterSection(
+                    context: context,
+                    selectedMahasiswa: _selectedMahasiswa,
+                    listMahasiswa: _listMahasiswa,
+                    selectedStatus: _selectedStatus,
+                    listStatus: _listStatus,
+                    selectedDate: _selectedDate,
+                    searchCtrl: _searchCtrl,
+                    onMahasiswaChanged: (val) {
+                      setState(
+                        () =>
+                            _selectedMahasiswa = val ?? '-- Semua Mahasiswa --',
+                      );
+                      _muat();
+                    },
+                    onStatusChanged: (val) {
+                      setState(
+                        () => _selectedStatus = val ?? '-- Semua Status --',
+                      );
+                      _muat();
+                    },
+                    onDateChanged: (val) {
+                      setState(() => _selectedDate = val);
+                      _muat();
+                    },
+                    onSearchTap: _handleSearchTap,
+                  ),
+                  const SizedBox(height: 16),
 
-                // Header Hasil Logbook
-                Row(
-                  children: [
-                    const Expanded(
-                      child: Text(
-                        'Daftar Laporan Logbook',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF0F172A),
+                  Row(
+                    children: [
+                      const Expanded(
+                        child: Text(
+                          'Daftar Laporan Logbook',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF0F172A),
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFE0F7FA),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          '${listTampil.length} Logbook',
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF00A2B9),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+
+                  if (_dataLogbook == null)
+                    (_error != null
+                        ? PembimbingUi.gagal(_error!, _muat)
+                        : PembimbingUi.memuat())
+                  else if (listTampil.isEmpty)
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                      padding: const EdgeInsets.all(28),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFE0F7FA),
-                        borderRadius: BorderRadius.circular(10),
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: const Color(0xFFE2E8F0)),
                       ),
-                      child: Text(
-                        '${listTampil.length} Logbook',
-                        style: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF00A2B9),
+                      child: const Center(
+                        child: Text(
+                          'Tidak ada laporan logbook yang sesuai dengan filter.',
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            color: Color(0xFF64748B),
+                          ),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
+                    )
+                  else
+                    ...listTampil.map((item) {
+                      return PembimbingLogbookWidgets.buildLogbookCard(
+                        context: context,
+                        item: item,
+                        onTinjau: () => _bukaModalTinjau(item),
+                      );
+                    }),
 
-                // List Logbook
-                if (_dataLogbook == null)
-                  (_error != null ? PembimbingUi.gagal(_error!, _muat) : PembimbingUi.memuat())
-                else if (listTampil.isEmpty)
-                  Container(
-                    padding: const EdgeInsets.all(28),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: const Color(0xFFE2E8F0)),
-                    ),
-                    child: const Center(
-                      child: Text(
-                        'Tidak ada laporan logbook yang sesuai dengan filter.',
-                        style: TextStyle(fontSize: 12.5, color: Color(0xFF64748B)),
-                      ),
-                    ),
-                  )
-                else
-                  ...listTampil.map((item) {
-                    return PembimbingLogbookWidgets.buildLogbookCard(
-                      context: context,
-                      item: item,
-                      onTinjau: () => _bukaModalTinjau(item),
-                    );
-                  }),
-
-                const SizedBox(height: 20),
-              ],
-            ),
+                  const SizedBox(height: 20),
+                ],
+              ),
             ),
           ),
         ],
